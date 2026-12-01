@@ -1,0 +1,11 @@
+const fs=require("fs");
+const base="E:/Home PC/NetworkTV/";
+let t=fs.readFileSync(base+"tv_ui.html","utf8");
+const Q="?key=txiptv&playlive=1&authid=0";
+const neu="http://110.72.84.44:808/hls/54/index.m3u8|http://110.72.84.64:808/hls/54/index.m3u8|http://183.237.95.108:9901/tsfile/live/1013_1.m3u8"+Q;
+const old="http://183.237.95.108:9901/tsfile/live/1013_1.m3u8"+Q+"|http://110.72.84.44:808/hls/54/index.m3u8|http://110.72.84.64:808/hls/54/index.m3u8";
+if(t.indexOf(neu)>=0){ t=t.replace(neu,old); console.log("已回滚顺序"); } else console.log("顺序无需回滚");
+t=t.replace("'CCTV-1':'hls/54'","'CCTV-1':'tsfile/live/1013_1'");
+fs.writeFileSync(base+"tv_ui.html",t,"utf8");
+const m=fs.readFileSync(base+"tv_ui.html","utf8");
+const i=m.indexOf("var FORCE_SRC"); console.log(m.slice(i,i+150));

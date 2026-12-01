@@ -1,0 +1,11 @@
+const fs=require('fs');
+const p='E:/Home PC/NetworkTV/tv_ui.html';
+let s=fs.readFileSync(p,'utf8');
+const a="50|53|55|56|57|58|59|97|";
+const b="50|53|54|55|56|57|58|59|97|";
+const cnt=s.split(a).length-1;
+console.log('命中次数='+cnt);
+if(cnt<1)throw new Error('miss');
+s=s.split(a).join(b);
+fs.writeFileSync(p,s);
+console.log('PATCH OK');

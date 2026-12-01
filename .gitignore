@@ -1,0 +1,34 @@
+# 依赖与构建产物
+node_modules/
+dist/
+out/
+
+# 缓存 / 临时
+$cache/
+$test/
+$recycle.bin/
+.screenshots/
+_diag/
+
+# 备份文件（项目里存在大量 *.bak / *.bak_时间戳 等）
+*.bak
+*.bak*
+*.keep*
+*.pre614
+*.clean
+*.asp_experiment
+*.ok_*
+*.ok_20*
+*.broken_*
+*_safe_backup.html
+
+# 大体量运行时数据 / 二进制（不适合入库）
+data/
+bin/
+h265player/
+
+# 日志与一次性输出
+*.log
+_cand.txt
+_new_ok.json
+seg_test.js

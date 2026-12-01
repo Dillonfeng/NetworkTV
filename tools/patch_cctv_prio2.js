@@ -1,0 +1,11 @@
+const fs=require('fs');
+const P='G:\\Home PC\\NetworkTV\\tv_ui.html';
+let h=fs.readFileSync(P,'utf8'); const crlf=h.includes('\r\n'); let s=h.replace(/\r\n/g,'\n');
+const c1="  enableWorker:false,\n";
+console.log('c1 count', s.split(c1).length-1);
+s=s.replace(c1, c1+"  startLevel:0,\n");
+const c2="if(isBadSrc(urls[k]))t=9;";
+console.log('c2 count', s.split(c2).length-1);
+s=s.replace(c2, c2+" if(/volcfcdn\\.com/.test(urls[k]))t=0;");
+fs.writeFileSync(P, crlf?s.replace(/\n/g,'\r\n'):s,'utf8');
+console.log('done');

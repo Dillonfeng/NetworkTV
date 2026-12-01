@@ -1,0 +1,10 @@
+const fs=require('fs');
+let m=fs.readFileSync('E:/Home PC/NetworkTV/main.js','utf8');
+const a="'-f', 'hls', '-hls_time', '4', '-hls_init_time', '0.5', '-hls_list_size', '10',";
+const b="'-f', 'hls', '-hls_time', '2', '-hls_init_time', '0.5', '-hls_list_size', '20',";
+if(!m.includes(a))throw new Error('main miss'); m=m.replace(a,b); fs.writeFileSync('E:/Home PC/NetworkTV/main.js',m);
+let s=fs.readFileSync('E:/Home PC/NetworkTV/tv_ui.html','utf8');
+const c=" o.liveSyncDurationCount=6;o.liveMaxLatencyDurationCount=15;o.maxLiveSyncPlaybackRate=1.5;";
+const d=" o.liveSyncDurationCount=12;o.liveMaxLatencyDurationCount=24;o.maxLiveSyncPlaybackRate=1.5;";
+if(!s.includes(c))throw new Error('ui miss'); s=s.replace(c,d); fs.writeFileSync('E:/Home PC/NetworkTV/tv_ui.html',s);
+console.log('PATCH OK');

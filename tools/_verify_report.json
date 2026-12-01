@@ -1,0 +1,50 @@
+[
+  {
+    "ch": "CCTV-1",
+    "idx": 3,
+    "url": "http://192.151.150.154/live/cctv1hd.m3u8",
+    "total": 3,
+    "ok": false,
+    "reason": "单片过慢 10770ms",
+    "contentSec": 40,
+    "elapsedMs": 39305,
+    "margin": 1.35,
+    "fails": 0,
+    "maxSegMs": 10770,
+    "segN": 4,
+    "kbps": 1017,
+    "dur": 10
+  },
+  {
+    "ch": "CCTV-1",
+    "idx": 2,
+    "url": "http://198.204.228.26/live/cctv1hd.m3u8",
+    "total": 3,
+    "ok": false,
+    "reason": "单片过慢 14694ms",
+    "contentSec": 46.666667000000004,
+    "elapsedMs": 40725,
+    "margin": 1.41,
+    "fails": 0,
+    "maxSegMs": 14694,
+    "segN": 4,
+    "kbps": 928,
+    "dur": 11.7
+  },
+  {
+    "ch": "CCTV-1",
+    "idx": 1,
+    "url": "http://221.226.51.220:50081/newlive/live/hls/1/live.m3u8",
+    "total": 3,
+    "ok": false,
+    "reason": "余量不足 0.55x",
+    "contentSec": 40,
+    "elapsedMs": 73664,
+    "margin": 0.55,
+    "fails": 0,
+    "maxSegMs": 17443,
+    "segN": 5,
+    "kbps": 5036,
+    "dur": 8
+  }
+]

@@ -1,0 +1,13 @@
+const { spawn } = require('child_process');
+const fs=require('fs'); const path=require('path'); const os=require('os');
+const FF='G:/Home PC/NetworkTV/bin/ffmpeg.exe';
+const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+const url=process.argv[2];
+const mode=process.argv[3]||'full';
+const dir=path.join(os.tmpdir(),'trnode_'+Date.now());
+fs.mkdirSync(dir,{recursive:true});
+const args=['-hide_banner','-loglevel','error',...(mode==='full'||mode==='ua'?['-user_agent',UA]:[]),...(mode==='full'||mode==='rc'?['-reconnect','1','-reconnect_streamed','1','-reconnect_delay_max','5','-reconnect_at_eof','1']:[]),'-analyzeduration','2M','-probesize','2M','-rw_timeout','15000000','-fflags','+genpts','-i',url,'-map','0:v?','-map','0:a?','-c:v','copy','-c:a','aac','-b:a','128k','-ar','48000','-ac','2','-af','aresample=async=1:first_pts=0','-f','hls','-hls_time','2','-hls_init_time','0.5','-hls_list_size','10','-hls_flags','delete_segments+append_list+omit_endlist','-hls_segment_filename',path.join(dir,'seg%03d.ts'),path.join(dir,'index.m3u8')];
+const p=spawn(FF,args,{windowsHide:true});
+let err='';
+p.stderr.on('data',d=>{ err+=d; });
+setTimeout(()=>{ const files=fs.readdirSync(dir).filter(f=>f.endsWith('.ts')).length; console.log('DIR='+dir); console.log('segs='+files); console.log('ERR='+err.slice(-400).replace(/\s+/g,' ')); try{p.kill()}catch(e){}; process.exit(0); },20000);

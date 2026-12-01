@@ -1,0 +1,8 @@
+const cp=require('child_process'),path=require('path');
+const FF='G:\\Home PC\\NetworkTV\\bin\\ffmpeg.exe';
+const hosts=[{h:'http://120.198.84.146:9901/tsfile/live/',n:[1000,1001,1002,1003,1004,1005,1006,1007,1008,1009,1010,1011,1012,1013,1014,1015,1016,1017,1018,1019,1020],q:'_1.m3u8'},
+{h:'http://218.13.138.139:59901/tsfile/live/',n:[1000,1001,1002,1003,1004,1005,1006,1007,1008,1009,1010,1011],q:'_1.m3u8?key=txiptv&playlive=1&authid=0'},
+{h:'http://183.237.95.108:9901/tsfile/live/',n:[1030,1031,1032,1033,1038],q:'_1.m3u8?key=txiptv&playlive=1&authid=0'}];
+const jobs=[]; hosts.forEach(H=>H.n.forEach(k=>jobs.push({u:H.h+k+H.q,k})));
+function probe(x){return new Promise(res=>{const a=['-hide_banner','-loglevel','info','-analyzeduration','1M','-probesize','1M','-i',x.u,'-t','2','-map','0:v?','-f','null','-'];const p=cp.spawn(FF,a,{windowsHide:true});let o='';const t=setTimeout(()=>{try{p.kill()}catch(e){}},13000);p.stdout.on('data',b=>o+=b);p.stderr.on('data',b=>o+=b);p.on('close',()=>{clearTimeout(t);const fm=[...o.matchAll(/frame=\s*(\d+)/g)].map(m=>+m[1]);const v=/Video: ([a-z0-9]+).*?, (\d+)x(\d+)/.exec(o);res({u:x.u,v:!!v,f:fm.length?Math.max(...fm):0,nf:(o.match(/no frame/g)||[]).length});});});}
+(async()=>{let i=0,out=[];async function w(){while(i<jobs.length){const k=i++;out.push(await probe(jobs[k]));}}await Promise.all(Array.from({length:5},w));out.forEach(r=>console.log((r.v&&r.f>3?'OK  ':'BAD ')+String(r.f).padStart(4)+' nf='+String(r.nf).padStart(2)+' '+r.u.slice(7,40)));})();

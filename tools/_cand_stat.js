@@ -1,0 +1,10 @@
+const fs = require('fs');
+const all = JSON.parse(fs.readFileSync('E:/Home PC/ESP32-S3/step1_sources/github_m3u8_all.json', 'utf8'));
+const ch = process.argv[2] || 'CCTV-13';
+const n = parseInt(ch.replace('CCTV-', ''), 10);
+const re = new RegExp('CCTV[-_]?' + n + '(?![0-9])');
+const hits = all.filter(e => re.test((e.name || '').toUpperCase().replace(/\s/g, '')) && /^https?:\/\//.test(e.stream_url || ''));
+console.log(ch + ' 候选总数: ' + hits.length);
+const byHost = {};
+hits.forEach(e => { try { const h = new URL(e.stream_url).hostname; byHost[h] = (byHost[h] || 0) + 1; } catch (x) {} });
+Object.entries(byHost).sort((a, b) => b[1] - a[1]).forEach(([h, c]) => console.log('  ' + c + '  ' + h));

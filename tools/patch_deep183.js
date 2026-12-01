@@ -1,0 +1,14 @@
+const fs=require('fs');
+const p='E:/Home PC/NetworkTV/tv_ui.html';
+let s=fs.readFileSync(p,'utf8');
+const a=" o.manifestLoadingMaxRetry=3;o.manifestLoadingTimeOut=9000;o.fragLoadingTimeOut=20000;return o;})();";
+const b=" o.manifestLoadingMaxRetry=3;o.manifestLoadingTimeOut=9000;o.fragLoadingTimeOut=60000;return o;})();";
+if(!s.includes(a)) throw new Error('A miss'); s=s.replace(a,b);
+const c=" o.liveSyncDurationCount=6;o.liveMaxLatencyDurationCount=14;o.maxLiveSyncPlaybackRate=1.5;";
+const d=" o.liveSyncDurationCount=7;o.liveMaxLatencyDurationCount=15;o.maxLiveSyncPlaybackRate=1.5;";
+if(!s.includes(c)) throw new Error('B miss'); s=s.replace(c,d);
+const e="_deepCfg=/183\\.239\\.248\\.218|218\\.13\\.138\\.139|112\\.27\\.5\\.218|110\\.72\\.84\\./.test(url);";
+const f="_deepCfg=/183\\.239\\.248\\.218|183\\.237\\.95\\.108|218\\.13\\.138\\.139|112\\.27\\.5\\.218|110\\.72\\.84\\./.test(url);";
+if(!s.includes(e)) throw new Error('C miss'); s=s.replace(e,f);
+fs.writeFileSync(p,s);
+console.log('PATCH OK');

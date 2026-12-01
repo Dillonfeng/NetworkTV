@@ -1,0 +1,11 @@
+const fs=require('fs');
+const root='G:\\Home PC\\NetworkTV\\';
+let mj=fs.readFileSync(root+'main.js','utf8').replace(/\r\n/g,'\n');
+const oldStr='/mgtv\\.com|122\\.55\\.252\\.134|111\\.59\\.24\\.227|hebyun\\.com\\.cn/';
+const newStr='/mgtv\\.com|122\\.55\\.252\\.134|111\\.59\\.24\\.227|hebyun\\.com\\.cn|112\\.27\\.5\\.218/';
+const i=mj.indexOf(oldStr);
+if(i<0) throw new Error('old regex not found');
+if(mj.indexOf(oldStr)!==mj.lastIndexOf(oldStr)) throw new Error('regex not unique');
+mj=mj.replace(oldStr,newStr);
+fs.writeFileSync(root+'main.js',mj);
+console.log('main patched:', mj.match(/const hevcHost = \/[^;]*/)[0]);

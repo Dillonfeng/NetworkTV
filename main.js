@@ -1,0 +1,1354 @@
+// NetworkTV 路 涓昏繘绋嬶紙Electron 鍏ュ彛锛涗篃鍙?`node main.js` 鍗曠嫭璺戜唬鐞嗭級
+// 浠ｇ悊閫昏緫绉绘鑷?tools/proxy_server.py锛?
+//  - 璺熼殢 3xx 璺宠浆
+//  - 妫€娴?HLS 鎾斁鍒楄〃骞舵妸鍏朵腑鎵€鏈?URI 鏀瑰啓璧颁唬鐞嗭紙Hls.js 鍏ㄧ▼鍚屾簮锛?
+//  - 鎵€鏈夊搷搴斿甫 Access-Control-Allow-Origin: *
+const http = require('http');
+const https = require('https');
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const { spawn } = require('child_process');
+const { URL } = require('url');
+const crypto = require('crypto');
+
+const PORT = 8321;
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, OPTIONS',
+  'access-control-allow-headers': '*',
+};
+
+// ---- 本地 ffmpeg 转码兜底（HEVC -> H.264 本地 HLS，免费、不依赖系统 HEVC 扩展）----
+const FFMPEG = path.join(__dirname, 'bin', 'ffmpeg.exe');
+const TR_ROOT = path.join(os.tmpdir(), 'networktv-tr');
+const trSessions = new Map();
+let trCounter = 0;
+
+function ffmpegPath() {
+  const cands = [];
+  if (process.resourcesPath) cands.push(path.join(process.resourcesPath, 'bin', 'ffmpeg.exe'));
+  cands.push(FFMPEG);
+  for (const c of cands) { try { if (fs.existsSync(c)) return c; } catch (e) {} }
+  return 'ffmpeg';
+}
+
+function stopTrSession(id) {
+  const s = trSessions.get(id);
+  if (!s) return;
+  s.stopped = true;
+  trSessions.delete(id);
+  try { if (s.proc && !s.proc.killed) s.proc.kill('SIGKILL'); } catch (e) {}
+  try { if (s.dir) fs.rmSync(s.dir, { recursive: true, force: true }); } catch (e) {}
+}
+
+function stopTrByUrl(url) {
+  for (const s of trSessions.values()) if (s.url === url) stopTrSession(s.id);
+}
+
+const HEVC_URLS = new Set(["http://8.137.121.66:20241/623899368","http://8.137.121.66:20241/947472496","http://183.239.248.218:8181/tsfile/live/1048_1.m3u8?key=txiptv&playlive=1&authid=0","http://applive.iebrmt.cn/live/ls1.m3u8?txSecret=c9d94de7720d19569051c533a7ec43a9&txTime=8375D652","http://8.137.121.66:20241/651632657","http://8.137.121.66:20241/624878405","http://8.137.121.66:20241/667987558","http://8.137.121.66:20241/624878440","http://8.137.121.66:20241/608807420","http://8.137.121.66:20241/631780532","http://8.137.121.66:20241/631780421","http://8.137.121.66:20241/641886683","http://8.137.121.66:20241/624878396","http://8.137.121.66:20241/624878356"]);
+function ensureTrSession(url, smooth) {
+  for (const s of trSessions.values()) {
+    if (s.url === url && !s.dead) { s.lastUsed = Date.now(); return s; }
+  }
+  const id = 'tr' + (++trCounter) + '_' + Date.now().toString(36);
+  const hevcHost = /mgtv\.com|122\.55\.252\.134|111\.59\.24\.227|hebyun\.com\.cn|8\.137\.121\.66:20241/.test(url) || HEVC_URLS.has(url);
+  // 配额受限的高码率源：单个分片只容忍 2-3 次请求，并发路数上不去（实测 N>=4 直接 404），
+  // 靠并发无法把余量拉开，只能降码率换取播放余量。转码到 720p/1400k 后，
+  // 源侧只需稳定给到 ~2Mbps 即可流畅（原本需要 3.5Mbps+）。
+  const LOWBR_HOSTS = /74\.91\.26\.218|192\.187\.123\.50|107\.150\.50\.82|38\.75\.136\.137|63\.141\.230\.178/;
+  const offCdn = /ldncctvwbcd|ldocctvwbcd/.test(url);
+  const mpeg2Host = /110\.72\.84\.(44|64):808\/hls\/(3|6|8|12|16|17|18|20|24|25|26|29|31|33|34|35|41|42|44|45|46|47|48|49|50|53|55|56|57|58|59|97|98|99|100|101|102|105|106|113|114|115|116|117|118)\/|183\.239\.248\.218:8181\/tsfile\/live\/(0003|0005|0006|0008|0013|0014)_1/.test(url); // 央视频官方 CDN：-c:v copy 转封装，不重编码
+  // 5 秒分片的 IPTV 节点：单连接只给到 ~4.5Mbps 而流本身就要 4.5Mbps，
+  // 直连必抖。这里原分辨率重编码压到 2.4M（不动画幅），播端才有余量。
+  // smooth=true：播放端判定「多连接预取喂不动」后显式要求降码率（同分辨率、不动画幅）
+  const trSmoothHost = !!smooth || (/183\.239\.248\.218|218\.13\.138\.139/.test(url) && !/tsfile\/live\/(0011|0012|0015)_1/.test(url));
+  const needLowBr = !hevcHost && LOWBR_HOSTS.test(url);
+  // 源音频本身是 AAC-LC 48k 的台，直接透传，少一层重编码
+  const aCopy = /videoplaynew\.yanqingrmzx\.com/.test(url);
+  // MPEG-2 标清源：锁死原 SAR（16:15 = 4:3），不 scale、不拉伸，画幅一律不动。
+  // zerolatency 强制关闭 B 帧和 lookahead，场景切换处码率分配跟不上 -> 局部块。
+  // 改 film 调优 + 3 帧 B + lookahead，GOP 压到 12 帧，切换瞬间不再糊。
+  const tr108 = /183\.237\.95\.108|183\.239\.248\.218:8181\/tsfile\/live\/0011_1|120\.198\.84\.146/.test(url); // 0011(CCTV-11) 1080p50 软解只有 8-18fps，改走限帧 25 转码
+  const vArgs = mpeg2Host
+    ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'film',
+       '-pix_fmt', 'yuv420p',
+       '-vf', 'setsar=16/15',
+       '-bf', '2', '-rc-lookahead', '10',
+       '-g', '12', '-keyint_min', '12', '-sc_threshold', '40',
+       '-profile:v', 'main', '-level', '3.1',
+       '-b:v', '2600k', '-maxrate', '3400k', '-bufsize', '4000k']
+    : offCdn
+    ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'film',
+       '-pix_fmt', 'yuv420p',
+       '-bf', '2', '-rc-lookahead', '10',
+       '-g', '25', '-keyint_min', '12', '-sc_threshold', '40',
+       '-profile:v', 'high', '-level', '3.1',
+       '-b:v', '2000k', '-maxrate', '2600k', '-bufsize', '3600k']
+    : tr108
+    ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'film',
+       '-pix_fmt', 'yuv420p', '-r', '25',
+       '-bf', '2', '-rc-lookahead', '10',
+       '-g', '25', '-keyint_min', '12', '-sc_threshold', '40',
+       '-profile:v', 'high', '-level', '4.2',
+       '-b:v', '2800k', '-maxrate', '3400k', '-bufsize', '4200k']
+    : hevcHost
+    ? ['-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency',
+       '-pix_fmt', 'yuv420p',
+       '-vf', 'scale=1280:720:force_original_aspect_ratio=decrease',
+       '-g', '50', '-profile:v', 'high', '-b:v', '2500k', '-maxrate', '2500k', '-bufsize', '4000k']
+    : trSmoothHost
+    ? ['-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency',
+       '-pix_fmt', 'yuv420p',
+       '-g', '50', '-profile:v', 'high', '-level', '4.2',
+       '-b:v', '2400k', '-maxrate', '2800k', '-bufsize', '4400k']
+    : needLowBr
+      ? ['-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency',
+         '-pix_fmt', 'yuv420p',
+         '-vf', 'scale=1280:720:force_original_aspect_ratio=decrease',
+         '-g', '40', '-profile:v', 'main', '-b:v', '1400k', '-maxrate', '1600k', '-bufsize', '2800k']
+      : ['-c:v', 'copy'];
+  // 108 节点走本机 proxy 会把 m3u8 弄坏（##EXT-X-VERSION / End of file 循环），ffmpeg 直连反而稳
+  const viaProxy = /183\.239\.248\.218|218\.13\.138\.139/.test(url) && !/tsfile\/live\/0011_1/.test(url); // 0011 走转码时不能用本机 proxy，代理会拖坏 m3u8（ffmpeg 直连实测 30s 出片）
+  const inputUrl = viaProxy ? ('http://127.0.0.1:8321/proxy?u=' + encodeURIComponent(url)) : url;
+  const s = { id, url, proc: null, dir: null, playlist: null, lastUsed: Date.now(), dead: false, stopped: false, retries: 0 };
+
+  function spawnProc() {
+    if (s.dir) { try { fs.rmSync(s.dir, { recursive: true, force: true }); } catch (e) {} }
+    const dir = path.join(TR_ROOT, id + (s.retries > 0 ? '_r' + s.retries : ''));
+    fs.mkdirSync(dir, { recursive: true });
+    const seg = path.join(dir, 'seg%03d.ts');
+    const playlist = path.join(dir, 'index.m3u8');
+    const args = [
+      '-hide_banner', '-loglevel', 'error',
+      '-user_agent', UA,
+      ...(/1\.94\.31\.214/.test(url) ? [] : ['-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5', '-reconnect_at_eof', '1']),
+      '-analyzeduration', (hevcHost || offCdn || mpeg2Host || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '500000'),
+      '-probesize', (hevcHost || offCdn || mpeg2Host || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '64k'),
+      '-rw_timeout', '15000000',
+      '-fflags', '+genpts',
+      '-i', inputUrl,
+      '-map', '0:v?', '-map', '0:a?',
+      ...vArgs,
+      ...(aCopy ? ['-c:a', 'copy'] : ['-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2', '-af', 'aresample=async=1:first_pts=0']),
+      '-f', 'hls', '-hls_time', '2', '-hls_init_time', '0.5', '-hls_list_size', '20',
+      '-hls_flags', 'delete_segments+append_list+omit_endlist',
+      '-hls_segment_filename', seg, playlist,
+    ];
+    const proc = spawn(ffmpegPath(), args, { windowsHide: true });
+    s.proc = proc; s.dir = dir; s.playlist = playlist; s.dead = false;
+    let stderr = '';
+    proc.stderr.on('data', d => { stderr += d; if (stderr.length > 4000) stderr = stderr.slice(-4000); });
+    proc.on('error', (e) => { log('[tr] ffmpeg spawn error: ' + e.message + ' ' + url.slice(0, 60)); scheduleRestart(); });
+    proc.on('exit', (code, signal) => {
+      s.dead = true;
+      if (code && code !== 0) log('[tr] ffmpeg exit=' + code + ' sig=' + (signal || 'none') + ' retry=' + s.retries + ' ' + url.slice(0, 60) + ' :: ' + stderr.slice(-300).replace(/\s+/g, ' '));
+      else log('[tr] ffmpeg eof code=' + code + ' sig=' + (signal || 'none') + ' retry=' + s.retries + ' ' + url.slice(0, 60));
+      scheduleRestart();
+    });
+  }
+
+  function scheduleRestart() {
+    if (s.stopped || s.restartScheduled) return;
+    s.restartScheduled = true;
+    if (s.retries >= 5) { setTimeout(() => { if (trSessions.get(id) === s) stopTrSession(id); }, 1000); return; }
+    s.retries++;
+    setTimeout(() => {
+      s.restartScheduled = false;
+      if (s.stopped || trSessions.get(id) !== s) return;
+      if (Date.now() - s.lastUsed > 120000) { stopTrSession(id); return; }
+      try { spawnProc(); } catch (e) { log('[tr] respawn fail: ' + e.message); stopTrSession(id); }
+    }, 1500);
+  }
+
+  spawnProc();
+  trSessions.set(id, s);
+  return s;
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const s of trSessions.values()) {
+    if (now - s.lastUsed > 120000) stopTrSession(s.id);
+  }
+}, 60000).unref();
+
+function serveTr(req, res) {
+  const u = new URL(req.url, 'http://127.0.0.1');
+  if (u.pathname === '/tr/stop') {
+    const target = u.searchParams.get('u');
+    if (target) stopTrByUrl(target);
+    res.writeHead(204, CORS); res.end(); return;
+  }
+  if (u.pathname === '/tr') {
+    const target = u.searchParams.get('u');
+    if (!target || !/^https?:\/\//.test(target)) { res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' })); res.end('bad url'); return; }
+    let s;
+    const smooth = u.searchParams.get('smooth') === '1';
+    try { s = ensureTrSession(target, smooth); } catch (e) { res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' })); res.end('tr init fail'); return; }
+    res.writeHead(302, Object.assign({}, CORS, { location: '/tr/' + s.id + '/index.m3u8' })); res.end(); return;
+  }
+  const m = u.pathname.match(/^\/tr\/([^/]+)\/([^/]+)$/);
+  if (m) {
+    const s = trSessions.get(m[1]);
+    if (!s) { res.writeHead(404, Object.assign({}, CORS, { 'content-type': 'text/plain' })); res.end('no session'); return; }
+    s.lastUsed = Date.now();
+    const file = m[2];
+    if (/[\\/]/.test(file)) { res.writeHead(400, Object.assign({}, CORS)); res.end('bad'); return; }
+    const fp = path.join(s.dir, file);
+    // 播放列表还没生成时返回"空直播列表"而不是 404：
+    // 404 会被 hls.js 判成致命 manifest 错误，5 次重试后整个转码会话被重启，永远起不来
+    if (!fs.existsSync(fp) && file.endsWith('.m3u8')) {
+      res.writeHead(200, Object.assign({}, CORS, { 'content-type': 'application/vnd.apple.mpegurl', 'cache-control': 'no-cache' }));
+      res.end('#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:EVENT\n');
+      return;
+    }
+    if (!fp.startsWith(s.dir) || !fs.existsSync(fp) || !fs.statSync(fp).isFile()) { res.writeHead(404, Object.assign({}, CORS)); res.end('missing'); return; }
+    const type = file.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp2t';
+    res.writeHead(200, Object.assign({}, CORS, { 'content-type': type }));
+    fs.createReadStream(fp).pipe(res);
+    return;
+  }
+  res.writeHead(404, Object.assign({}, CORS)); res.end('not found');
+}
+
+
+// 上游长连接复用：每个分片/播放列表不再重复握手，显著降低延迟、播放更流畅
+const httpAgent = new http.Agent({ keepAlive: true, maxSockets: 128 });
+const httpsAgent = new https.Agent({ keepAlive: true, maxSockets: 128 });
+
+// 璺熼殢 3xx 璺宠浆锛宺esolve {res, url}锛坲rl 涓烘渶缁堝湴鍧€锛屼緵鎾斁鍒楄〃鏀瑰啓锛?
+function getWithRedirects(urlStr, timeoutMs, maxRedirects = 5, extraHeaders = null, hardMs = 0) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(urlStr);
+    const mod = u.protocol === 'https:' ? https : http;
+    const agent = u.protocol === 'https:' ? httpsAgent : httpAgent;
+    const baseHeaders = Object.assign({ 'user-agent': UA, 'accept': '*/*' }, /qtv\.com\.cn/i.test(u.hostname) ? { referer: 'https://www.qtv.com.cn/' } : {});
+    const headers = extraHeaders ? Object.assign(baseHeaders, extraHeaders) : baseHeaders;
+    const req = mod.get(u, { timeout: timeoutMs, agent: agent, headers: headers }, (res) => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && maxRedirects > 0) {
+        res.resume();
+        getWithRedirects(new URL(res.headers.location, u).toString(), timeoutMs, maxRedirects - 1, extraHeaders, hardMs).then(resolve, reject);
+      } else {
+        resolve({ res, url: u.toString() });
+      }
+    });
+    req.on('timeout', () => req.destroy(new Error('upstream timeout')));
+    req.on('error', reject);
+    // 墙钟硬截止：覆盖 TTFB + 响应体全程。socket 空闲超时抓不住“一直在慢滴”的连接，
+    // 实测有分片拖 35s。到点直接销毁 socket，由上层重试。
+    if (hardMs > 0) {
+      const t = setTimeout(() => req.destroy(new Error('hard deadline ' + hardMs + 'ms')), hardMs);
+      req.on('close', () => clearTimeout(t));
+    }
+  });
+}
+
+const URI_RE = /URI="([^"]+)"/g;
+function isHls(data) {
+  const head = data.slice(0, 2048).toString('utf-8').replace(/^\uFEFF/, '');
+  return head.trimStart().startsWith('#EXTM3U') || head.includes('#EXTINF') || head.includes('#EXT-X-');
+}
+function proxyPath(u) { return '/proxy?u=' + encodeURIComponent(u); }
+
+// 源站同一频道会被负载均衡到多套后端，各自分片编号/时间轴独立。
+// 列表刷新时若"血统"（host+目录+文件名前缀）变化，必须插入 DISCONTINUITY。
+const PL_LINEAGE = new Map();
+function lineageOf(u) {
+  try {
+    const x = new URL(u);
+    const m = x.pathname.match(/^(.*\/)([^0-9/]*)\d+\.ts$/i);
+    return x.host + (m ? m[1] + m[2] : x.pathname.replace(/\d+/g, '#'));
+  } catch (e) { return String(u); }
+}
+function rewritePlaylist(text, baseUrl, lineageKey) {
+  // VOLC_MASTER_ONE 央视官方 CDN 的 master 只保留最高档一路，并补 CODECS（否则 hls.js 探测 SPS 失败）
+  if (/volcfcdn\.com/.test(baseUrl) && /#EXT-X-STREAM-INF/.test(text)) {
+    var vl = text.split(/\r?\n/), vinf = null, vuri = null;
+    for (var vi = 0; vi < vl.length; vi++) {
+      var vt = vl[vi].trim(); if (!vt) continue;
+      if (vt.indexOf('#EXT-X-STREAM-INF') === 0) { vinf = vt; continue; }
+      if (vinf && vt.charAt(0) !== '#') { vuri = vt; break; }
+    }
+    if (vinf && vuri) {
+      var vabs = new URL(vuri, baseUrl).toString();
+      if (!/CODECS=/.test(vinf)) vinf += ',CODECS="avc1.64001f,mp4a.40.2"';
+      return ['#EXTM3U', '#EXT-X-VERSION:3', vinf, proxyPath(vabs)].join('\r\n');
+    }
+  }
+  const lines = text.split(/\r?\n/);
+  // 预扫描首个分片，判断这次刷新是否换了后端（血统）
+  let firstSeg = null;
+  for (const l of lines) {
+    const t = l.trim();
+    if (!t || t.startsWith('#')) continue;
+    try { firstSeg = new URL(t, baseUrl).toString(); } catch (e) {}
+    break;
+  }
+  let needDisc = false;
+  if (firstSeg && lineageKey) {
+    const lk = lineageOf(firstSeg);
+    const prev = PL_LINEAGE.get(lineageKey);
+    if (prev && prev !== lk) { needDisc = true; console.log('[disc] 后端切换 ' + prev + ' -> ' + lk); }
+    PL_LINEAGE.set(lineageKey, lk);
+    if (PL_LINEAGE.size > 200) PL_LINEAGE.delete(PL_LINEAGE.keys().next().value);
+  }
+  const out = [];
+  let discDone = false;
+  for (const line of lines) {
+    const t = line.trim();
+    if (!t) { out.push(line); continue; }
+    if (t.startsWith('#EXT-X-STREAM-INF:') && !/CODECS=/.test(t) && /volcfcdn\.com/.test(baseUrl)) {
+      out.push(t + ',CODECS="avc1.64001f,mp4a.40.2"');
+      continue;
+    }
+    if (t.startsWith('#')) {
+      if (needDisc && !discDone && t.startsWith('#EXTINF')) { out.push('#EXT-X-DISCONTINUITY'); discDone = true; }
+      out.push(line.replace(URI_RE, (m, uri) => 'URI="' + proxyPath(new URL(uri, baseUrl).toString()) + '"'));
+      continue;
+    }
+    let abs = t;
+    try { abs = new URL(t, baseUrl).toString(); } catch (e) {}
+    if (DISC_BEFORE.has(abs)) out.push('#EXT-X-DISCONTINUITY');
+    out.push(proxyPath(abs));
+  }
+  return out.join('\r\n');
+}
+
+// 从 TS 里取首个视频 PTS（秒），用于判定相邻分片时间轴是否连续
+function firstVideoPts(buf) {
+  if (!buf || buf[0] !== 0x47) return null;
+  let pmt = -1, vid = -1;
+  for (let o = 0; o + 188 <= buf.length; o += 188) {
+    if (buf[o] !== 0x47) continue;
+    if (!(buf[o + 1] & 0x40)) continue;
+    const pid = ((buf[o + 1] & 0x1f) << 8) | buf[o + 2];
+    const afc = (buf[o + 3] >> 4) & 3;
+    let q0 = o + 4;
+    if (afc & 2) q0 += 1 + buf[q0];
+    if (!(afc & 1)) continue;
+    if (pid === 0) {
+      const s2 = q0 + 1 + buf[q0];
+      if (buf[s2] === 0) {
+        const len = ((buf[s2 + 1] & 0x0f) << 8) | buf[s2 + 2];
+        for (let q = s2 + 8; q + 4 <= s2 + 3 + len - 4; q += 4) {
+          if ((buf[q] << 8) | buf[q + 1]) { pmt = ((buf[q + 2] & 0x1f) << 8) | buf[q + 3]; break; }
+        }
+      }
+    } else if (pid === pmt && buf[q0] === 2) {
+      const len = ((buf[q0 + 1] & 0x0f) << 8) | buf[q0 + 2];
+      let q = q0 + 12;
+      while (q + 5 <= q0 + 3 + len - 4) {
+        const ty = buf[q], ep = ((buf[q + 1] & 0x1f) << 8) | buf[q + 2];
+        const esl = ((buf[q + 3] & 0x0f) << 8) | buf[q + 4];
+        if (ty === 0x1b || ty === 0x24 || ty === 2) { vid = ep; break; }
+        q += 5 + esl;
+      }
+    } else if (pid === vid && buf[q0] === 0 && buf[q0 + 1] === 0 && buf[q0 + 2] === 1 && (buf[q0 + 7] & 0x80)) {
+      const b = buf;
+      const pts = ((b[q0 + 9] >> 1) & 7) * 1073741824 + ((b[q0 + 10] * 128 + (b[q0 + 11] >> 1)) * 32768) + (b[q0 + 12] * 128 + (b[q0 + 13] >> 1));
+      return pts / 90000;
+    }
+  }
+  return null;
+}
+const SEG_PTS = new Map();     // url -> 首帧 PTS
+const DISC_BEFORE = new Set(); // 需要在其前插入 EXT-X-DISCONTINUITY 的分片
+function noteSegPts(u, buf) {
+  let pts;
+  try { pts = firstVideoPts(buf); } catch (e) { return; }
+  if (pts == null) return;
+  SEG_PTS.set(u, pts);
+  if (SEG_PTS.size > 400) SEG_PTS.delete(SEG_PTS.keys().next().value);
+  const i = PF.segs.findIndex((x) => x.u === u);
+  if (i <= 0) return;
+  const prev = PF.segs[i - 1];
+  const pp = SEG_PTS.get(prev.u);
+  if (pp == null) return;
+  const d = pts - pp;
+  if (d <= 0 || d > prev.dur * 2.5) {
+    if (!DISC_BEFORE.has(u)) {
+      DISC_BEFORE.add(u);
+      if (DISC_BEFORE.size > 300) DISC_BEFORE.clear();
+      console.log('[disc] PTS 跳变 ' + d.toFixed(1) + 's (期望 ' + prev.dur + 's) ' + u.slice(-28));
+    }
+  }
+}
+
+
+// ---- 分片预取缓存：聚合池单连接吞吐贴着码率跑(源3.2Mbps/单连接3.5-4.7Mbps)，抖动即卡。
+// 实测同片 4 路并发聚合 20.9Mbps，故在代理侧并发预热后续分片；hls.js 到时直接命中本地缓存。
+const SEG_CACHE = new Map();     // upstreamUrl -> {buf, t}
+const SEG_INFLIGHT = new Map();  // upstreamUrl -> Promise<Buffer>
+const SEG_CACHE_MAX = 26;
+// 并发槽位：播放请求与 prefetch 分开计数，避免 prefetch 把播放请求饿死
+const SEG_MAX_ACTIVE = 12;   // 普通分片（含播放）总并发上限
+const SEG_MAX_PREFETCH = 6;  // prefetch 单独上限，超过就让路给播放
+let segActive = 0;
+let segPrefetchActive = 0;
+let segPlayWait = 0;         // 正在等槽位的播放请求数
+
+function segCacheGet(u) {
+  const e = SEG_CACHE.get(u);
+  if (!e) return null;
+  SEG_CACHE.delete(u);
+  return e.buf;
+}
+function segCachePeek(u) {
+  const e = SEG_CACHE.get(u);
+  return e ? e.buf : null;
+}
+const SEG_PAR_MIN = 256 * 1024;   // 小于 256KB 的分片不走双连接
+
+async function readAll(res) {
+  const parts = [];
+  for await (const c of res) parts.push(c);
+  return Buffer.concat(parts);
+}
+// 慢滴分片保护：源站偶发“连接不断、每隔几秒才吐一点”，单靠 socket 空闲超时（12s）抓不住，
+// 一片能拖 16~18s 把播放缓冲抽干。这里给整个响应体设墙钟上限，超时即销毁并触发重试。
+function readAllDeadline(res, ms) {
+  return new Promise((resolve, reject) => {
+    const parts = [];
+    let done = false;
+    const finish = (fn, v) => { if (done) return; done = true; clearTimeout(t); fn(v); };
+    const t = setTimeout(() => { res.destroy(); finish(reject, new Error('seg deadline ' + ms + 'ms')); }, ms);
+    res.on('data', (c) => parts.push(c));
+    res.on('end', () => finish(resolve, Buffer.concat(parts)));
+    res.on('error', (e) => finish(reject, e));
+    res.on('aborted', () => finish(reject, new Error('aborted')));
+  });
+}
+
+// ---- 分片套娃兜底 ----
+// 部分源把"分片"地址实际返回成 m3u8（甚至多层），hls.js 当 TS 追加会 bufferAppendError 卡死。
+// 部分源的"分片"地址会返回 m3u8/HTML，而不是媒体字节。原样透传给 hls.js 会导致
+// bufferAppendError 并长时间冻结，所以这里直接判定为失败（502），让播放器立刻换源/转码。
+function isPlaylistBytes(buf) {
+  if (!buf || !buf.length) return false;
+  const s = buf.slice(0, 4096).toString('utf-8').replace(/^\uFEFF/, '').trimStart();
+  return s.startsWith('#EXTM3U');
+}
+function looksLikeErrorBytes(buf) {
+  if (!buf || !buf.length) return true;
+  const s = buf.slice(0, 256).toString('utf-8').trimStart().toLowerCase();
+  return s.startsWith('<html') || s.startsWith('<!doctype') || s.startsWith('{"');
+}
+// 记录"分片返回播放列表"的源：连续命中 3 次后 30s 内不再重试，直接快速失败，避免每片耗 3 次配额
+const SEG_NESTED_HOST = new Map();
+function noteNestedHost(host) {
+  if (!host) return;
+  const st = SEG_NESTED_HOST.get(host) || { n: 0, until: 0 };
+  st.n++;
+  if (st.n >= 3) {
+    st.until = Date.now() + 30000; st.n = 0;
+    console.log('[seg] ' + host + ' 分片实为播放列表，30s 内快速失败');
+  }
+  SEG_NESTED_HOST.set(host, st);
+}
+function nestedHostQuickFail(host) {
+  const st = host && SEG_NESTED_HOST.get(host);
+  return !!(st && st.until > Date.now());
+}
+
+// isPrefetch=true: 后台预取，受 SEG_MAX_PREFETCH 限制，有播放请求在等时主动让路
+async function segFetch(u, isPrefetch) {
+  const hit = segCacheGet(u);
+  if (hit) { log('[seg] HIT  ' + u.slice(-50)); if (!isPrefetch) PF.playServed = true; return Promise.resolve(hit); }
+  const inf = SEG_INFLIGHT.get(u);
+  if (inf) return inf;
+  const p = (async () => {
+    if (isPrefetch) {
+      // 预取：有播放请求在等就让路；预取自身并发不超过 SEG_MAX_PREFETCH
+      while (segPlayWait > 0 || segPrefetchActive >= SEG_MAX_PREFETCH || segActive >= SEG_MAX_ACTIVE) {
+        await new Promise(r => setTimeout(r, 80));
+      }
+      segPrefetchActive++;
+    } else {
+      // 播放请求：最高优先，只受总并发上限约束
+      segPlayWait++;
+      try {
+        while (segActive >= SEG_MAX_ACTIVE) await new Promise(r => setTimeout(r, 60));
+      } finally { segPlayWait--; }
+    }
+    segActive++;
+    const t0 = Date.now();
+    try {
+      let host = '';
+      try { host = new URL(u).hostname; } catch (e) {}
+      const maxAttempts = nestedHostQuickFail(host) ? 1 : 2;
+      let buf = null, lastErr = null;
+      for (let attempt = 0; attempt < maxAttempts && !buf; attempt++) {
+        try {
+          const b = await downloadSeg(u);
+          if (!isPlaylistBytes(b) && !looksLikeErrorBytes(b)) { buf = b; break; }
+          if (isPlaylistBytes(b)) noteNestedHost(host);
+          lastErr = new Error('not media (' + b.length + 'B)');
+        } catch (e) { lastErr = e; }
+        if (attempt + 1 < maxAttempts) await new Promise(r => setTimeout(r, 120));
+      }
+      if (!buf) throw lastErr || new Error('not media');
+      noteSegPts(u, buf);
+      if (!isPrefetch) PF.playServed = true;
+      const took = Date.now() - t0;
+      log('[seg] MISS ' + took + 'ms ' + (buf.length?Math.round(buf.length/1024)+'KB':'?') + ' ' + u.slice(-50));
+      const now = Date.now();
+      SEG_CACHE.set(u, { buf, t: now });
+      for (const [k, v] of SEG_CACHE) { if (now - v.t > 180000) SEG_CACHE.delete(k); }
+      if (SEG_CACHE.size > SEG_CACHE_MAX) SEG_CACHE.delete(SEG_CACHE.keys().next().value);
+      return buf;
+    } catch (e) {
+      log('[seg] FAIL ' + (Date.now()-t0) + 'ms ' + e.message + ' ' + u.slice(-50));
+      throw e;
+    } finally { segActive--; if (isPrefetch) segPrefetchActive--; SEG_INFLIGHT.delete(u); }
+  })();
+  SEG_INFLIGHT.set(u, p);
+  return p.catch((e) => { throw e; });
+}
+
+async function fetchChunk(u, a, b, tries = 2) {
+  let lastErr = null;
+  for (let t = 0; t < tries; t++) {
+    try {
+      const r = await getWithRedirects(u, 20000, 5, { range: 'bytes=' + a + '-' + b });
+      const rs = r.res;
+      if (rs.statusCode === 200) {
+        // 服务端忽略 Range，返回整包 → 自己切片
+        const all = await readAll(rs);
+        if (all.length >= b + 1) return all.slice(a, b + 1);
+        return all.slice(a);
+      }
+      if (rs.statusCode === 206) return readAll(rs);
+      rs.resume();
+      lastErr = new Error('HTTP ' + rs.statusCode);
+    } catch (e) { lastErr = e; }
+    await new Promise(r => setTimeout(r, 200));
+  }
+  throw lastErr || new Error('chunk failed');
+}
+
+async function plainGet(u, attempts = 2, fresh = false) {
+  let lastErr = null;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      // fresh=true 时强制新建 TCP 连接：这些免费源常把同一 URL 的 404/200 分布在不同边缘，
+      // 复用 keep-alive 会一直打到坏边缘，换连接才能拿到正常分片。
+      const r = await getWithRedirects(u, 25000, 5, fresh ? { connection: 'close' } : null);
+      if (r.res.statusCode === 200) return readAll(r.res);
+      r.res.resume();
+      lastErr = new Error('HTTP ' + r.res.statusCode);
+    } catch (e) { lastErr = e; }
+    await new Promise(r => setTimeout(r, fresh ? 400 : 250));
+  }
+  throw lastErr || new Error('plain get failed');
+}
+
+// ---- 上游 host 连接预算（稳定优先）----
+// 旧做法按"分片任务 × 分片内分路"放大并发，同一 IP 最高能被打到 60 路，
+// 免费源配额一超就是 404/断连，反过来制造卡顿。现在统一成：每个 host 一个全局令牌桶，
+// 分片内分路也必须从这个桶里扣，默认 2 条，连续成功才缓慢放一档，失败立刻收紧并冷却。
+const HOST_B = new Map();
+const HOST_LIMIT_MAX = 8;
+const HOST_COOL_MS = 4000;
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+function hostOfU(u) { try { return new URL(u).hostname; } catch (e) { return '?'; } }
+const BIG_HOSTS = /183\.239\.248\.218|218\.13\.138\.139|222\.169\.85\.8|110\.72\.84\.|183\.237\.95\.108/;
+// 实测拒绝并发/206 的源：222.169.85.8 三路并发 26s 拿到 0 字节，Range 1MB 要 8.9s（整包 5MB 反而更快）
+const NO_PAR_HOSTS = /222\.169\.85\.8/;
+function hostB(host) {
+  let b = HOST_B.get(host);
+  if (!b) {
+    const big = BIG_HOSTS.test(host);
+    b = { limit: big ? 6 : 2, active: 0, q: [], ok: 0, fail: 0, coolUntil: 0, par: big ? 1 : 0, parHoldUntil: 0 };
+    HOST_B.set(host, b);
+  }
+  return b;
+}
+function hostPump(b) {
+  while (b.q.length && b.active < b.limit && Date.now() > b.coolUntil) b.q.shift()();
+}
+function hostAcquire(host, urgent, burst) {
+  const b = hostB(host);
+  const cap = burst ? b.limit + 1 : b.limit;
+  if (b.active < cap && (urgent || Date.now() > b.coolUntil)) {
+    b.active++;
+    let done = false;
+    return Promise.resolve(() => { if (done) return; done = true; b.active--; hostPump(b); });
+  }
+  return new Promise((resolve) => {
+    b.q.push(() => {
+      b.active++;
+      let done = false;
+      resolve(() => { if (done) return; done = true; b.active--; hostPump(b); });
+    });
+  });
+}
+function hostOk(host) {
+  const b = hostB(host);
+  b.ok++; b.fail = 0;
+  if (b.ok >= 4 && b.limit < HOST_LIMIT_MAX) { b.limit++; b.ok = 0; console.log('[host] ' + host + ' 放量到 ' + b.limit); }
+}
+function hostFail(host) {
+  const b = hostB(host);
+  b.fail++; b.ok = 0;
+  if (b.fail >= 2) {
+    b.limit = Math.max(BIG_HOSTS.test(host) ? 2 : 1, b.limit - 1); b.fail = 0; b.coolUntil = Date.now() + HOST_COOL_MS;
+    console.warn('[host] ' + host + ' 收紧到 ' + b.limit + '，冷却 ' + HOST_COOL_MS + 'ms');
+    setTimeout(() => hostPump(b), HOST_COOL_MS + 50);
+  }
+}
+
+// 单片上游请求硬上限：超过就判失败交给播放器，而不是继续重试把源站配额打光
+const SEG_REQ_BUDGET = 3;
+const LB_HOSTS = /222\.169\.85\.8/; // 一半请求落空后端的源站，用双路赛跑
+async function raceSeg(u) {
+  const p1 = fetchSegOnce(u).then((b) => ({ b }), (e) => ({ e }));
+  const p2 = new Promise((r) => setTimeout(r, 300)).then(() => fetchSegOnce(u).then((b) => ({ b }), (e) => ({ e })));
+  const a = await p1;
+  if (a.b) return a.b;
+  const b2 = await p2;
+  if (b2.b) return b2.b;
+  throw b2.e || a.e || new Error('race failed');
+}
+function mediaGuard(buf) {
+  if (isPlaylistBytes(buf)) throw new Error('not media (playlist ' + buf.length + 'B)');
+  if (looksLikeErrorBytes(buf)) throw new Error('not media (' + buf.length + 'B)');
+  return buf;
+}
+async function fetchSegOnce(u) {
+  // 墙钟上限按分片时长给余量（至少 9s，约 2 倍时长），只砍真正的慢滴 outlier
+  const dur = segDurOf(u) || 6;
+  const deadlineMs = Math.max(9000, Math.min(15000, dur * 1000 * 2));
+  const r = await getWithRedirects(u, 12000, 5, { connection: 'close' }, deadlineMs);
+  const rs = r.res;
+  if (rs.statusCode !== 200) { rs.resume(); throw new Error('HTTP ' + rs.statusCode); }
+  return mediaGuard(await readAllDeadline(rs, deadlineMs));
+}
+function segDurOf(u) { const i = PF.segs.findIndex((x) => x.u === u); return i >= 0 ? PF.segs[i].dur : 0; }
+function noteSegSpeed(host, bytes, ms, dur) {
+  if (!ms || !dur || !bytes) return;
+  const b = hostB(host);
+  const needKbps = (bytes * 8) / (dur * 1000);
+  const gotKbps = (bytes * 8) / ms;
+  const onAt = needKbps * 1.35;   // 低于码率 1.35 倍 → 单连接喂不动，开双连接
+  const offAt = needKbps * 2.2;   // 高于码率 2.2 倍 → 富余，收双连接（滞回带避免抖动）
+  if (gotKbps < onAt) {
+    if (!b.par) log('[host] ' + host + ' 单连接 ' + Math.round(gotKbps) + 'kbps < 开阀' + Math.round(onAt) + 'kbps(码率' + Math.round(needKbps) + '×1.35)，启用双连接');
+    b.par = 1; b.parHoldUntil = Date.now() + 20000;   // 开启后至少保持 20s，避免来回抖动
+  } else if (b.par && gotKbps > offAt && Date.now() > (b.parHoldUntil || 0)) {
+    b.par = 0; console.log('[host] ' + host + ' 单连接 ' + Math.round(gotKbps) + 'kbps > 关阀' + Math.round(offAt) + 'kbps(码率' + Math.round(needKbps) + '×2.2)，收回双连接');
+  }
+}
+// 双连接只在"单连接实测喂不动"时启用，仍受 host 令牌桶约束
+async function downloadSegTwo(u) {
+  const pr = await getWithRedirects(u, 12000, 3, { range: 'bytes=0-0' });
+  const rs = pr.res;
+  if (rs.statusCode !== 206) { rs.resume(); throw new Error('no-range'); }
+  await readAll(rs);
+  const total = parseInt((String(rs.headers['content-range'] || '').split('/')[1] || '0'), 10);
+  if (!total || total < SEG_PAR_MIN) throw new Error('no-range');
+  const half = Math.ceil(total / 2);
+  const parts = await Promise.all([fetchChunk(u, 0, half - 1, 1), fetchChunk(u, half, total - 1, 1)]);
+  const buf = Buffer.concat(parts);
+  if (buf.length < total) throw new Error('short ' + buf.length + '/' + total);
+  return mediaGuard(buf);
+}
+async function downloadSeg(u) {
+  const host = hostOfU(u);
+  const b = hostB(host);
+  let lastErr = null;
+  for (let attempt = 0; attempt < SEG_REQ_BUDGET; attempt++) {
+    const is404 = () => /HTTP 404/.test(String((lastErr && lastErr.message) || ''));
+    if (attempt > 0 && !is404()) await sleepMs(250 * attempt);
+    try {
+      if (b.par && (BIG_HOSTS.test(host) || b.active + 2 <= b.limit)) {
+        const rel1 = await hostAcquire(host, true, BIG_HOSTS.test(host));
+        const rel2 = await hostAcquire(host, true, BIG_HOSTS.test(host));
+        const t0 = Date.now();
+        try {
+          const buf = await downloadSegTwo(u);
+          hostOk(host);
+          noteSegSpeed(host, buf.length, Date.now() - t0, segDurOf(u));
+          return buf;
+        } catch (e) { if (!/no-range|HTTP 404/.test(e.message)) hostFail(host); lastErr = e; }
+        finally { rel1(); rel2(); }
+      }
+      const rel = await hostAcquire(host, true);
+      const t0 = Date.now();
+      try {
+        const buf = LB_HOSTS.test(host) ? await raceSeg(u) : await fetchSegOnce(u);
+        hostOk(host);
+        noteSegSpeed(host, buf.length, Date.now() - t0, segDurOf(u));
+        return buf;
+      } catch (e) { if (!is404()) hostFail(host); lastErr = e; }
+      finally { rel(); }
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('segment failed');
+}
+
+// ---- 生产者：水位驱动的下载泵（照 单FIFO 方案：分片连续预取、水位到 TARGET 就停）
+// TARGET_SEC = min(DELAY_CAP_SEC, 缓存容量/码率×0.9)；这里 DELAY_CAP 取 20s（延迟换流畅）
+const PIPE = { targetSec: process.env.NTV_NO_PREFETCH ? 0 : 40, maxInflight: 2, slowLimit: 2 };
+const PF = { segs: [], pumps: 0, slow: 0, failSet: new Map(), playServed: false };  // url -> 可重试时间戳
+function parseSegsWithDur(text, baseUrl) {
+  const out = []; let dur = null;
+  for (const line of text.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t) continue;
+    if (t.startsWith('#EXTINF:')) { dur = parseFloat(t.split(':')[1].split(',')[0]) || null; continue; }
+    if (t.charAt(0) === '#') continue;
+    try { out.push({ u: new URL(t, baseUrl).toString(), dur: dur || 6 }); } catch (e) {}
+    dur = null;
+  }
+  return out;
+}
+function pfCachedSec() {
+  let n = 0;
+  for (const s2 of PF.segs) if (segCachePeek(s2.u)) n += s2.dur;
+  return n;
+}
+const PF_WORKERS = 3;
+async function pfWorker() {
+  let fetched = 0;
+  while (true) {
+    if (pfCachedSec() >= PIPE.targetSec) break;
+    let next = null;
+    for (let i = PF.segs.length - 1; i >= 0; i--) {
+      const s2 = PF.segs[i];
+      if (!segCachePeek(s2.u) && (PF.failSet.get(s2.u) || 0) < Date.now()) { next = s2; break; }
+    }
+    if (!next) break;
+    PF.failSet.set(next.u, Date.now() + 20000);
+    const t0 = Date.now();
+    try { await segFetch(next.u, true); fetched++; PF.failSet.delete(next.u); }
+    catch (e) { PF.slow++; PF.failSet.set(next.u, Date.now() + 8000); }
+    const took = Date.now() - t0;
+    if (took > next.dur * 1000) { PF.slow++; } else { PF.slow = 0; }
+    if (PF.slow >= PIPE.slowLimit) break;
+    if (fetched > 6) break;
+  }
+  return fetched;
+}
+async function pfPump() {
+  // （原门控已取消：长分片农场源必须起播即预取，否则永远贴在直播边缘）
+  if (PF.pumps > 0) return;     // 已有泵在跑，由它自己看新的 PF.segs，避免多泵抢带宽
+  PF.pumps++;
+  let fetched = 0;
+  try {
+    const rs = await Promise.all([pfWorker(), pfWorker(), pfWorker()]);
+    fetched = rs.reduce((a, b) => a + b, 0);
+  } finally { PF.pumps--; }
+  if (fetched > 0) log('[pf] pump done: fetched=' + fetched + ' cached=' + pfCachedSec().toFixed(1) + 's failSet=' + PF.failSet.size);
+}
+function prefetchSegments(originalText, baseUrl) {
+  // 183 两节点是单连接吃满带宽的 tsfile 源：预取会抢当前分片带宽，实测关闭后 fps 由 11→25
+  if(/183\.239\.248\.218|183\.237\.95\.108/.test(String(baseUrl))){ PF.segs=[]; PF.playServed=false; return; }
+  PF.segs = parseSegsWithDur(originalText, baseUrl);
+  if (!PF.segs.length) PF.playServed = false;
+  PF.slow = 0;
+  // 播放列表已滚动：清掉不在当前列表里的失败记录，避免无限增长/永久跳过
+  const cur = new Set(PF.segs.map((s2) => s2.u));
+  for (const k of PF.failSet) if (!cur.has(k)) PF.failSet.delete(k);
+  pfPump();
+}
+// 播放列表专用：上游池 TTFB 实测 0.6s / 15.6s / 超时 三态抖动，单次请求几乎必被拖死。
+// 改为短超时多试：每次 6s，最多 3 次，命中快路径就立即返回。
+function fetchPlaylistText(target, attempts, perAttempt) {
+  const n = attempts || 3;
+  const tmo = perAttempt || 6000;
+  let attempt = 0;
+  const tryOne = () => new Promise((resolve, reject) => {
+    attempt++;
+    getWithRedirects(target, tmo, 5, attempt > 1 ? { connection: 'close' } : null).then(({ res: up, url: finalUrl }) => {
+      if (up.statusCode !== 200) { up.resume(); throw new Error('HTTP ' + up.statusCode); }
+      const parts = [];
+      let done = false;
+      const finish = () => {
+        if (done) return; done = true;
+        const text = Buffer.concat(parts).toString('utf-8');
+        if (!isHls(Buffer.concat(parts))) reject(new Error('not hls'));
+        else resolve({ text, finalUrl });
+      };
+      up.on('data', (c) => {
+        parts.push(c);
+        const head = Buffer.concat(parts);
+        if (head.length > 16384) { up.destroy(); finish(); }
+      });
+      up.on('end', finish);
+      up.on('error', () => { if (!done) { done = true; reject(new Error('stream err')); } });
+    }).catch(reject);
+  });
+  const loop = () => tryOne().catch((e) => {
+    if (attempt >= n) throw e;
+    return new Promise((r) => setTimeout(r, 150)).then(loop);
+  });
+  if (LB_HOSTS.test(target)) {
+    return Promise.any([loop(), new Promise((r) => setTimeout(r, 350)).then(loop)]);
+  }
+  return loop();
+}
+
+// 播放列表短时缓存 + 同 URL 去重：预检刚拉过的列表，播放器随后再请求时立即返回，
+// 省掉一次 6~15s 的上游 TTFB（实测这是启动慢的主要来源）。
+const PL_CACHE = new Map();
+const PL_INFLIGHT = new Map();
+function plCacheGet(u) {
+  const v = PL_CACHE.get(u);
+  if (v && Date.now() - v.t < 5000) return v;
+  return null;
+}
+function plCacheSet(u, text, finalUrl) {
+  PL_CACHE.set(u, { text, finalUrl, t: Date.now() });
+  if (PL_CACHE.size > 24) PL_CACHE.delete(PL_CACHE.keys().next().value);
+}
+function getPlaylistCached(u) {
+  const hit = plCacheGet(u);
+  if (hit) return Promise.resolve({ text: hit.text, finalUrl: hit.finalUrl });
+  const inf = PL_INFLIGHT.get(u);
+  if (inf) return inf;
+  const p = fetchPlaylistText(u, 2, 9000).then((r) => {
+    plCacheSet(u, r.text, r.finalUrl);
+    return r;
+  }).finally(() => PL_INFLIGHT.delete(u));
+  PL_INFLIGHT.set(u, p);
+  return p;
+}
+
+// ---- 青岛广电（当红云 DHYPlayer / ARCVIDEO-PROTECTED）
+// 分片头 18 字节 ARCVIDEO-PROTECTED；n[19]=块长，n[20..23]=BE32 总长，n[32]+1=块数因子；
+// u=min((n[32]+1)*n[19], total)，头内 [u+28,u+44) 是 16 字节种子；用固定 key 解种子得二级 key，
+// 再用二级 key 解 [28..] 的正文（AES-128-CBC + 全零 IV、无 PKCS7）。实测 6 个频道全部解出可解码 TS。
+const QTV_KEY = Buffer.from('7164786d746f74746172637669646574', 'hex');
+const QTV_ZERO_IV = Buffer.alloc(16, 0);
+function qtvAesDec(data, key) {
+  const d = crypto.createDecipheriv('aes-128-cbc', key, QTV_ZERO_IV);
+  d.setAutoPadding(false);
+  return Buffer.concat([d.update(data), d.final()]);
+}
+function qtvDecrypt(buf) {
+  if (!buf || buf.length < 60) return buf;
+  if (buf.slice(0, 18).toString('latin1') !== 'ARCVIDEO-PROTECTED') return buf;
+  const blockLen = buf[19];
+  const total = ((buf[20] << 24) | (buf[21] << 16) | (buf[22] << 8) | buf[23]) >>> 0;
+  const o = (buf[32] + 1) * blockLen;
+  const u = Math.min(o, total);
+  const t2 = qtvAesDec(buf.slice(u + 28, u + 44), QTV_KEY);
+  const i16 = 16 * Math.floor((total + 15) / 16);
+  let body;
+  if (o < i16) {
+    const b = Buffer.alloc(i16);
+    buf.copy(b, 0, 28, 28 + o);
+    buf.copy(b, o, 44 + o, 44 + i16);
+    body = b;
+  } else {
+    body = Buffer.from(buf.slice(28, 28 + total));
+  }
+  const dec = qtvAesDec(body, t2);
+  // CBC 无 PKCS7，末块补 0 到 16 字节对齐，尾部残留 4~12 字节垃圾会让 hls.js 报 fragParsingError；按 188(TS 包长)裁剪
+  return dec.length % 188 ? dec.slice(0, dec.length - (dec.length % 188)) : dec;
+}
+function isQtv(target) {
+  return /video10\.qtv\.com\.cn/i.test(target);
+}
+function qtvSegFetch(target) {
+  const hit = segCacheGet(target);
+  if (hit) return Promise.resolve(hit);
+  const inf = SEG_INFLIGHT.get(target);
+  if (inf) return inf;
+  const p = (async () => {
+    const { res: r2 } = await getWithRedirects(target, 25000);
+    if (r2.statusCode !== 200) { r2.resume(); throw new Error('HTTP ' + r2.statusCode); }
+    const parts = [];
+    for await (const c of r2) parts.push(c);
+    const buf = qtvDecrypt(Buffer.concat(parts));
+    SEG_CACHE.set(target, { buf, t: Date.now() });
+    if (SEG_CACHE.size > SEG_CACHE_MAX) SEG_CACHE.delete(SEG_CACHE.keys().next().value);
+    return buf;
+  })();
+  SEG_INFLIGHT.set(target, p);
+  return p.finally(() => SEG_INFLIGHT.delete(target));
+}
+// 源预检：并发探测各源"能不能起播"，并实测一段数据的下载速度，供 UI 秒级选出可用源，
+// 避免盲用 #1 后等 20~60 秒才换源。
+async function probeOne(src) {
+  const t0 = Date.now();
+  const host = hostOfU(src);
+  const rel = await hostAcquire(host, true);
+  try {
+    const lb = LB_HOSTS.test(host);
+    // 负载均衡型源站首包 0.1–10s 抖动，探测必须给足超时并允许多试，否则"首选 HD 源"会被误判成死源，
+    // 一降级就退到 4:3 的 SD 源——这正是之前画幅来回跳的直接原因。
+    const { text, finalUrl } = await fetchPlaylistText(src, lb ? 3 : 2, lb ? 12000 : 7000).then((r) => { plCacheSet(src, r.text, r.finalUrl); return r; });
+    const segs = parseSegsWithDur(text, finalUrl);
+    if (!segs.length) throw new Error('no-seg');
+    // 连测两片：只测一片会把"偶发成功"的源当成好源，选过去就卡
+    const picks = [segs[segs.length - 1], segs[Math.max(0, segs.length - 2)]].filter((x, i, a) => a.indexOf(x) === i);
+    let minKbps = Infinity, segMs = 0, dims = null, needKbps = 0;
+    for (const seg of picks) {
+      const tries = lb ? 4 : 1;
+      let got = false;
+      for (let i = 0; i < tries && !got; i++) {
+        if (i) await sleepMs(200);
+        try {
+          const t1 = Date.now();
+          const r = await getWithRedirects(seg.u, lb ? 14000 : 9000, 5, {});
+          if (r.res.statusCode >= 400) { const c = r.res.statusCode; r.res.resume(); throw new Error('seg ' + c); }
+          const _cl = parseInt(r.res.headers['content-length'] || '0', 10);
+          const buf = await readLimited(r.res, 524288);
+          if (!buf.length || isPlaylistBytes(buf) || looksLikeErrorBytes(buf)) throw new Error('not-media');
+          const ms = Math.max(1, Date.now() - t1);
+          segMs += ms;
+          minKbps = Math.min(minKbps, Math.round(buf.length * 8 / ms));
+          if (_cl > 524288 && seg.dur) needKbps = Math.max(needKbps, Math.round(_cl * 8 / 1000 / seg.dur));
+          if (!dims) dims = parseTsDims(buf);
+          got = true;
+        } catch (e) { if (i === tries - 1) throw e; }
+      }
+    }
+    hostOk(host);
+    return { ok: true, totalMs: Date.now() - t0, segMs, kbps: minKbps, need: needKbps, w: dims ? dims.w : 0, h: dims ? dims.h : 0, codec: (dims && dims.codec) || '' };
+  } catch (e) {
+    hostFail(host);
+    return { ok: false, reason: e && e.message ? e.message : 'err' };
+  } finally { rel(); }
+}
+// ---- 从 512KB 采样里解出真实分辨率（H264 SPS / MPEG2 sequence header）
+// 标签全是假的（720p 标称可能真 1080p，SD 标称可能真 1080p），选源必须以解码宽高为准
+function Bits(buf, pos) { this.b = buf; this.p = pos; }
+Bits.prototype.u1 = function () { var v = (this.b[this.p >> 3] >> (7 - (this.p & 7))) & 1; this.p++; return v; };
+Bits.prototype.u = function (n) { var v = 0; for (var i = 0; i < n; i++) v = (v << 1) | this.u1(); return v; };
+Bits.prototype.ue = function () { var z = 0; while (this.u1() === 0 && z < 32) z++; if (!z) return 0; return (1 << z) - 1 + this.u(z); };
+Bits.prototype.se = function () { var k = this.ue(); return (k & 1) ? (k + 1) / 2 : -(k / 2); };
+function unescapeNal(b, s, e) {
+  var out = [];
+  for (var i = s; i < e; i++) {
+    if (i + 2 < e && b[i] === 0 && b[i + 1] === 0 && b[i + 2] === 3) { out.push(0, 0); i += 2; }
+    else out.push(b[i]);
+  }
+  return Buffer.from(out);
+}
+function spsDims(b, s, e) {
+  try {
+    var nal = unescapeNal(b, s, e);
+    var r = new Bits(nal, 0);
+    var prof = r.u(8); r.u(8); r.u(8); r.ue();
+    var chroma = 1;
+    if ([100, 110, 122, 244, 44, 83, 86, 118, 128, 138, 139, 134, 135].indexOf(prof) >= 0) {
+      chroma = r.ue();
+      if (chroma === 3) r.u(1);
+      r.ue(); r.ue(); r.u(1);
+      if (r.u(1)) { var n = chroma !== 3 ? 8 : 12; for (var i = 0; i < n; i++) { var last = 8, next = 8; if (next !== 0) { for (var k = 0; k < (i === 0 ? 16 : 64); k++) { if (next !== 0) { var d = r.se(); next = (last + d + 256) % 256; } last = next === 0 ? last : next; } } } }
+    }
+    r.ue();
+    var poc = r.ue();
+    if (poc === 0) r.ue();
+    else if (poc === 1) { r.u(1); r.se(); r.se(); var cyc = r.ue(); for (var j = 0; j < cyc; j++) r.se(); }
+    r.ue(); r.u(1);
+    var wmbs = r.ue() + 1, hmbs = r.ue() + 1;
+    var fmo = r.u(1);
+    if (!fmo) r.u(1);
+    r.u(1);
+    var cl = 0, cr = 0, ct = 0, cb = 0;
+    if (r.u(1)) { cl = r.ue(); cr = r.ue(); ct = r.ue(); cb = r.ue(); }
+    var h = (2 - fmo) * hmbs * 16 - (ct + cb) * 2 * (2 - fmo);
+    var w = wmbs * 16 - (cl + cr) * 2;
+    if (w >= 300 && h >= 200 && w < 5000 && h < 3000) return { w: w, h: h };
+  } catch (e) {}
+  return null;
+}
+function mpeg2Dims(b, s) {
+  if (s + 8 > b.length) return null;
+  var w = (b[s] << 4) | (b[s + 1] >> 4);
+  var h = ((b[s + 1] & 15) << 8) | b[s + 2];
+  if (w >= 300 && h >= 200 && w < 5000 && h < 3000) return { w: w, h: h };
+  return null;
+}
+function parseTsDims(buf) {
+  if (!buf || buf.length < 200) return null;
+  for (var i = 0; i + 4 < buf.length; i++) {
+    if (buf[i] !== 0 || buf[i + 1] !== 0 || buf[i + 2] !== 1) continue;
+    var t = buf[i + 3] & 0x1f;
+    if (t === 7) { var r1 = spsDims(buf, i + 4, Math.min(buf.length, i + 400)); if (r1) { r1.codec = 'h264'; return r1; } }
+    if ((buf[i + 3] & 0xff) === 0xB3) { var r2 = mpeg2Dims(buf, i + 4); if (r2) { r2.codec = 'mpeg2'; return r2; } }
+  }
+  return null;
+}
+// 只读到上限就断开：预检只需要判断"有没有媒体字节"，绝不能把整片拉下来
+function readLimited(stream, limit) {
+  return new Promise((resolve) => {
+    const chunks = [];
+    let got = 0, done = false;
+    const fin = () => { if (done) return; done = true; resolve(Buffer.concat(chunks)); };
+    stream.on('data', (d) => {
+      chunks.push(d); got += d.length;
+      if (got >= limit) { try { stream.destroy(); } catch (e) {} fin(); }
+    });
+    stream.on('end', fin);
+    stream.on('error', fin);
+    setTimeout(() => { try { stream.destroy(); } catch (e) {} fin(); }, 7000);
+  });
+}
+function serveProbe(u, res) {
+  const list = (u.searchParams.get('u') || '').split('|').filter((x) => /^https?:\/\//.test(x));
+  Promise.all(list.map(probeOne)).then((results) => {
+    let best = -1, bestKbps = -1;
+    results.forEach((r, i) => {
+      if (r.ok && r.kbps > bestKbps) { bestKbps = r.kbps; best = i; }
+    });
+    const body = JSON.stringify({ best, results });
+    res.writeHead(200, Object.assign({}, CORS, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) }));
+    res.end(body);
+  }).catch(() => { res.writeHead(500, CORS); res.end('probe error'); });
+}
+// ---- 日照（rzw）签名刷新：channel.php 每次签发带 _upt 的 CDN 地址，静态写死会过期 ----
+let rzCache = { t: 0, list: null };
+function rzFetchList(cb) {
+  const now = Date.now();
+  if (rzCache.list && now - rzCache.t < 30000) { cb(null, rzCache.list); return; }
+  const req = https.get({ host: 'mapi.rzw.com.cn', path: '/api/v1/channel.php', headers: { 'User-Agent': UA, 'Referer': 'https://www.rzw.com.cn/' } }, (r) => {
+    let b = ''; r.on('data', (d) => b += d);
+    r.on('end', () => { try { const j = JSON.parse(b); rzCache.list = j; rzCache.t = now; cb(null, j); } catch (e) { cb(e); } });
+  });
+  req.on('error', cb);
+  req.setTimeout(8000, () => { req.destroy(); cb(new Error('rz timeout')); });
+}
+// ============ 深圳广电 sztv.com.cn 动态签名签发 ============
+const SZ_LIVE_IDS = {
+  '都市频道':  'ZwxzUXr', '都市': 'ZwxzUXr',
+  '电视剧频道':'4azbkoY', '电视剧': '4azbkoY',
+  '少儿频道':  '1SIQj6s', '少儿': '1SIQj6s',
+  '深圳卫视':  'AxeFRth', '卫视': 'AxeFRth',
+  '卫视4K':    'R77mK1v',
+  '宜和购物':  'BJ5u5k2', '购物': 'BJ5u5k2',
+  '国际频道':  'sztvgjpd', '国际': 'sztvgjpd',
+  '移动电视':  'wDF6KJ3', '移动': 'wDF6KJ3',
+};
+const SZ_SECRET = 'lJHdTVmdpxkd0V3Y3EDMy0WYlJHR81WY';
+const SZ_HK_B64 = 'ygWZiZTOnlTby1Ga2AnNwZzdvpWZ==wNnlHe6BDcilzd5tWNxR2Yl52a';
+const SZ_TPL_B64 = '1e9t0e9R3e9B';
+const SZ_API = 'https://hls-api.sztv.com.cn/getCutvHlsLiveKey';
+const SZ_SERVER = 'https://sztv-live.sztv.com.cn';
+const SZ_CACHE = new Map();    // liveId -> { url, exp }，30s 缓存
+
+// 深圳签名所需：Z 函数（自定义 Base64 解码）+ 固定密钥/模板预解码
+function _b64Latin1(s) { try { return Buffer.from(s, 'base64').toString('latin1'); } catch(e){ return ''; } }
+function _szZ(a) { if(typeof a!=='string') a=String(a); var b=a.length-Math.floor(a.length/2);a=a.substr(b)+a.substr(0,b);return _b64Latin1(a.split('').reverse().join('')); }
+const _SZ_HK = _szZ(SZ_HK_B64);    // "ejow6p6p6hmrm9g96beh2knecdq5kyw9bp0zxyg7"
+const _SZ_TPL = _szZ(SZ_TPL_B64);  // "{K}{P}{t}"
+const _SZ_SECRET_Z = _szZ(SZ_SECRET);
+
+function _szFetchKey(liveId, cb) {
+  const t = Math.floor(Date.now()/1000);
+  const token = crypto.createHash('md5').update(String(t)+liveId+_SZ_SECRET_Z, 'utf8').digest('hex');
+  const url = SZ_API + '?t=' + t + '&id=' + liveId + '&token=' + token + '&at=1';
+  https.get(url, { headers: { 'User-Agent': UA, 'Referer': 'https://www.sztv.com.cn/' } }, r => {
+    let d = ''; r.on('data', c => d += c);
+    r.on('end', () => {
+      let raw = d.trim();
+      if (raw.startsWith('"')) try { raw = JSON.parse(raw); } catch(e) {}
+      cb(null, raw);
+    });
+  }).on('error', cb);
+}
+
+function _szBuildSigned(liveId, cb) {
+  // 查缓存
+  const hit = SZ_CACHE.get(liveId);
+  if (hit && hit.exp > Date.now()) { cb(null, hit.url); return; }
+
+  _szFetchKey(liveId, (e, encrypted) => {
+    if (e || !encrypted) { cb(e || new Error('no key')); return; }
+    const decrypted = _szZ(encrypted);  // "qrhasbm" 这种 m3u8 文件名
+    const hexT = Math.floor((Date.now() + 2*3600*1000) / 1000).toString(16);
+    const relPath = '/' + liveId + '/500/' + decrypted + '.m3u8';
+    const signSrc = _SZ_TPL.replace('{K}', _SZ_HK).replace('{P}', relPath).replace('{t}', hexT);
+    const sign = crypto.createHash('md5').update(signSrc, 'utf8').digest('hex');
+    const url = SZ_SERVER + relPath + '?sign=' + sign + '&t=' + hexT;
+    SZ_CACHE.set(liveId, { url, exp: Date.now() + 10000 });
+    console.log('[sz] ' + liveId + ' -> ' + url.slice(0, 90));
+    cb(null, url);
+  });
+}
+
+function serveSz(u, res) {
+  const c = u.searchParams.get('c') || '';
+  const liveId = SZ_LIVE_IDS[c] || SZ_LIVE_IDS[c.trim()];
+  if (!liveId) {
+    res.writeHead(404, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+    res.end('unknown channel: ' + c + '\navailable: ' + Object.keys(SZ_LIVE_IDS).join(','));
+    return;
+  }
+  _szBuildSigned(liveId, (e, url) => {
+    if (e || !url) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('sz sign failed: ' + (e && e.message));
+      return;
+    }
+    res.writeHead(302, Object.assign({}, CORS, { 'location': url }));
+    res.end();
+  });
+}
+
+function serveRz(u, res) {
+  const c = (u.searchParams.get('c') || '').toLowerCase();
+  rzFetchList((e, j) => {
+    if (e || !j) { res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' })); res.end('rz error'); return; }
+    let hit = null;
+    const re = new RegExp('/' + c + '/(playlist|live)\\.m3u8');
+    for (const x of j) {
+      const s = (x.channel_stream && x.channel_stream[0] && x.channel_stream[0].m3u8) || '';
+      if (x.audio_only === 1 || x.audio_only === '1' || x.audio_only === true) continue;
+      if (re.test(s)) { hit = s; break; }
+    }
+    if (!hit) { res.writeHead(404, Object.assign({}, CORS, { 'content-type': 'text/plain' })); res.end('no channel ' + c); return; }
+    console.log('[rz] ' + c + ' -> ' + hit.slice(0, 72));
+    res.writeHead(302, Object.assign({}, CORS, { location: hit }));
+    res.end();
+  });
+}
+
+function serveProxy(req, res) {
+  if (req.method === 'OPTIONS') { res.writeHead(204, CORS); res.end(); return; }
+  const u = new URL(req.url, 'http://127.0.0.1');
+  if (u.pathname === '/probe') { serveProbe(u, res); return; }
+  if (u.pathname === '/rz') { serveRz(u, res); return; }
+  if (u.pathname === '/sz') { serveSz(u, res); return; }
+  const target = u.searchParams.get('u');
+  if (!target || !(target.startsWith('http://') || target.startsWith('https://'))) {
+    res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+    res.end('bad url');
+    return;
+  }
+  const cachedSeg = segCacheGet(target);
+  if (cachedSeg) {
+    res.writeHead(200, Object.assign({}, CORS, { 'content-type': 'video/mp2t', 'content-length': cachedSeg.length }));
+    res.end(cachedSeg);
+    return;
+  }
+  // 预取泵正在拉同一分片 → 复用这次下载，避免重复占上游带宽（低带宽源关键）
+  if (!/\.m3u8(\?|$)/i.test(target) && !isQtv(target)) {
+    const inflight = SEG_INFLIGHT.get(target);
+    if (inflight) {
+      inflight.then((buf) => {
+        res.writeHead(200, Object.assign({}, CORS, { 'content-type': 'video/mp2t', 'content-length': buf.length }));
+        res.end(buf);
+      }).catch((e) => {
+        res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+        res.end('seg error: ' + (e && e.message));
+      });
+      return;
+    }
+  }
+  if (isQtv(target) && !/\.m3u8(\?|$)/i.test(target)) {
+    qtvSegFetch(target).then((buf) => {
+      res.writeHead(200, Object.assign({}, CORS, { 'content-type': 'video/mp2t', 'content-length': buf.length }));
+      res.end(buf);
+    }).catch((e) => {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('qtv seg error: ' + (e && e.message));
+    });
+    return;
+  }
+  if (/\.m3u8(\?|$)/i.test(target)) {
+    getPlaylistCached(target).then(({ text, finalUrl }) => {
+      console.log('[play] finalUrl=' + finalUrl + ' target=' + target);
+      prefetchSegments(text, finalUrl);
+      const body = rewritePlaylist(text, finalUrl, target);
+      res.writeHead(200, Object.assign({}, CORS, {
+        'content-type': 'application/vnd.apple.mpegurl',
+        'content-length': Buffer.byteLength(body),
+      }));
+      res.end(body);
+    }).catch((e) => {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('playlist unavailable: ' + (e && e.message));
+    });
+    return;
+  }
+  // 普通分片：走分段并发下载（突破源站单连接限速），并复用缓存/预取结果
+  if (/\.(ts|m4s|mp4|aac)(\?|$)/i.test(target) || /segment/i.test(target)) {
+    segFetch(target).then((buf) => {
+      res.writeHead(200, Object.assign({}, CORS, { 'content-type': 'video/mp2t', 'content-length': buf.length }));
+      res.end(buf);
+    }).catch((e) => {
+      if (!res.headersSent) {
+        res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+        res.end('seg error: ' + (e && e.message));
+      } else res.end();
+    });
+    return;
+  }
+  const timeoutMs = Math.min(60000, Math.max(3000, parseInt(u.searchParams.get('t') || '12000', 10) || 12000));
+  getWithRedirects(target, timeoutMs).then(({ res: up, url: finalUrl }) => {
+    if (up.statusCode !== 200) {
+      up.resume();
+      res.writeHead(up.statusCode, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('upstream HTTP ' + up.statusCode);
+      return;
+    }
+    let head = Buffer.alloc(0);
+    let settled = false;
+    let ended = false;
+    const finishPlaylist = (full) => {
+      const text = full.toString('utf-8');
+      prefetchSegments(text, finalUrl);
+      const body = rewritePlaylist(text, finalUrl, target);
+      res.writeHead(200, Object.assign({}, CORS, {
+        'content-type': 'application/vnd.apple.mpegurl',
+        'content-length': Buffer.byteLength(body),
+      }));
+      res.end(body);
+    };
+    let idleTimer = null;
+    const settle = (flush) => {
+      if (settled) return;
+      settled = true;
+      if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+      if (isHls(head)) {
+        if (ended || flush) {
+          // 灏忔枃浠讹細鏁翠釜鎾斁鍒楄〃宸插湪 head 閲岋紝鐩存帴澶勭悊
+          finishPlaylist(head);
+        } else {
+          // 澶ф枃浠讹細宸叉寜 8KB 鎻愬墠鍒ゅ畾锛岀户缁敹闆嗗墿浣欓儴鍒?
+          const rest = [];
+          up.on('data', (c) => rest.push(c));
+          up.on('end', () => finishPlaylist(Buffer.concat([head, Buffer.concat(rest)])));
+          up.on('error', () => res.end());
+        }
+      } else {
+        const headers = Object.assign({}, CORS);
+        if (up.headers['content-type']) headers['content-type'] = up.headers['content-type'];
+        res.writeHead(200, headers);
+        if (head.length) res.write(head);
+        up.on('data', (c) => { if (!res.write(c)) up.pause(); });
+        res.on('drain', () => up.resume());
+        up.on('end', () => res.end());
+        up.on('error', () => res.end());
+        res.on('close', () => up.destroy());
+      }
+    };
+    up.on('data', (c) => {
+      head = Buffer.concat([head, c]);
+      if (head.length >= 8192) { settle(); return; }
+      // 播放列表往往是长连接/分块传输，不能干等 upstream end；识别出 m3u8 后 250ms 静默即视为收齐
+      if (head.length > 7 && isHls(head)) {
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => settle(true), 250);
+      }
+    });
+    up.on('end', () => { ended = true; settle(); });
+    up.on('error', (e) => {
+      console.error('[proxy] upstream error:', e.message, target.slice(0, 80));
+      if (!res.headersSent) {
+        res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+        res.end('502 ' + e.message);
+      } else { res.end(); }
+    });
+  }).catch((e) => {
+    console.error('[proxy] request error:', e.message, target.slice(0, 80));
+    if (!res.headersSent) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('502 ' + e.message);
+    }
+  });
+}
+
+// ---- 鍚姩 ----
+function startProxy() {
+  return new Promise((resolve, reject) => {
+    function handleRequest(req,res){if(req.url&&req.url.indexOf("/tr")===0)return serveTr(req,res);serveProxy(req,res);}
+const server = http.createServer(handleRequest);
+    server.on('error', reject);
+    server.listen(PORT, '127.0.0.1', () => {
+      console.log('[proxy] listening on http://127.0.0.1:' + PORT);
+      resolve(server);
+    });
+  });
+}
+
+
+// 启动日志：打包后 __dirname 在 asar 内只读，改写到用户数据目录，确保崩溃信息可查
+function logPath() {
+  try {
+    const dir = (process.env.LOCALAPPDATA || process.env.APPDATA || os.tmpdir());
+    const d = path.join(dir, 'NetworkTV');
+    try { fs.mkdirSync(d, { recursive: true }); } catch (e) {}
+    return path.join(d, 'startup.log');
+  } catch (e) { return path.join(os.tmpdir(), 'networktv.log'); }
+}
+const LOG = logPath();
+function log(msg) {
+  try { fs.appendFileSync(LOG, '[' + new Date().toISOString() + '] ' + msg + '\n'); } catch (e) {}
+  console.log(msg);
+}
+process.on('uncaughtException', (e) => { log('[FATAL] uncaughtException: ' + (e && e.stack ? e.stack : e)); });
+process.on('unhandledRejection', (e) => { log('[FATAL] unhandledRejection: ' + (e && e.stack ? e.stack : e)); });
+
+const isElectron = typeof process.versions !== 'undefined' && !!process.versions.electron;
+
+// 代理在顶层立即启动（不依赖 GUI 就绪），端口占用时不阻塞应用
+startProxy().then(() => {
+  log('[proxy] listening on http://127.0.0.1:' + PORT);
+}).catch((e) => {
+  log('[proxy] 启动失败: ' + e.message);
+  if (e && e.code === 'EADDRINUSE') {
+    // 端口被另一个 NetworkTV 实例占用：本实例没有代理能力，任何频道都会黑屏，
+    // 与其留下一个"窗口正常但一律黑屏"的进程，不如直接退出，让用户关掉旧实例。
+    log('[proxy] 8321 被占用（疑似已有实例在跑）→ 本实例退出');
+    if (isElectron) {
+      setImmediate(() => { try { require('electron').app.quit(); } catch (x) { process.exit(0); } });
+    } else { process.exit(1); }
+  }
+});
+
+if (isElectron) {
+  // Electron 主进程：启动窗口
+  const { app, BrowserWindow, ipcMain } = require('electron');
+  // ---- 基础 GPU 加速（通用配置，不绑特定硬件）----
+  app.commandLine.appendSwitch('enable-gpu');
+  app.commandLine.appendSwitch('ignore-gpu-blocklist');
+  app.commandLine.appendSwitch('use-angle', 'd3d11');
+  app.commandLine.appendSwitch('enable-gpu-rasterization');
+  app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+  let win = null;
+  // 系统级全屏（真正占满显示器，而非只撑满 Electron 窗口）
+  ipcMain.on('fs-toggle', () => { if (win) { win.setFullScreen(!win.isFullScreen()); win.webContents.send('fs-state', !!win.isFullScreen()); } });
+  ipcMain.on('fs-exit', () => { if (win && win.isFullScreen()) { win.setFullScreen(false); win.webContents.send('fs-state', false); } });
+  ipcMain.on('fs-query', () => { if (win) win.webContents.send('fs-state', !!win.isFullScreen()); });
+  function createWindow() {
+    log('[app] creating window');
+    win = new BrowserWindow({
+      width: 1280, height: 800, minWidth: 900, minHeight: 560,
+      backgroundColor: '#05070d', autoHideMenuBar: true, title: 'NetworkTV',
+      webPreferences: {
+        contextIsolation: false,
+        nodeIntegration: true,
+        webSecurity: false, // file:// 页面请求 127.0.0.1 代理不被拦
+        webviewTag: true, // 央视官方 DRM 播放页用 <webview> 内嵌
+      },
+    });
+    // 允许无用户手势自动播放
+    win.webContents.session.setPermissionRequestHandler((wc, permission, cb) => {
+      cb(permission === 'media' || permission === 'mediaKeySystem');
+    });
+    win.loadFile(path.join(__dirname, 'tv_ui.html'));
+    win.webContents.on('console-message', (e, level, message) => {
+      log('[renderer L' + level + '] ' + message);
+    });
+    win.webContents.on('did-finish-load', () => log('[app] page loaded'));
+    win.webContents.on('did-fail-load', (e, code, desc, url) => log('[did-fail] ' + code + ' ' + desc + ' ' + url));
+    win.webContents.on('render-process-gone', (e, d) => log('[renderer gone] ' + JSON.stringify(d)));
+    win.on('closed', () => { win = null; });
+  }
+  app.on('ready', createWindow);
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+  app.on('window-all-closed', () => app.quit());
+  log('[app] electron main started');
+} else if (require.main === module) {
+  // 纯 Node：只跑代理（验证用），Ctrl+C 退出
+  process.on('SIGINT', () => process.exit(0));
+}
+
+module.exports = { startProxy, serveProxy };

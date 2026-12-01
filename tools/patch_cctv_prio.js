@@ -1,0 +1,11 @@
+const fs=require('fs');
+const P='G:\\Home PC\\NetworkTV\\tv_ui.html';
+let h=fs.readFileSync(P,'utf8'); const crlf=h.includes('\r\n'); let n=h.replace(/\r\n/g,'\n');
+const a="      function effK(x,k){ var u=urls[k]||''; var kk=x.kbps||0; return /218\\.13\\.138\\.139/.test(u)?Math.round(kk/2):kk; }";
+const b="      // 央视官方 CDN（多码率 master，探测会超时）强制置顶\n      function effK(x,k){ var u=urls[k]||''; var kk=x.kbps||0; if(/volcfcdn\\.com/.test(u))return 30000+kk; return /218\\.13\\.138\\.139/.test(u)?Math.round(kk/2):kk; }";
+if(n.indexOf(a)<0){console.log('NO1');process.exit(1);} n=n.replace(a,b);
+const c="      for(var k=0;k<rs.length;k++){ var t=tier(rs[k]); if(isBadSrc(urls[k]))t=9; if(t<bestT){bestT=t;bestI=k;} else if(t===bestT&&bestI>=0&&effK(rs[k],k)>effK(rs[bestI],bestI)){bestI=k;} }";
+const d="      for(var k=0;k<rs.length;k++){ var t=tier(rs[k]); var offCdnSrc=/volcfcdn\\.com/.test(urls[k]); if(offCdnSrc)t=0; if(!offCdnSrc&&isBadSrc(urls[k]))t=9; if(t<bestT){bestT=t;bestI=k;} else if(t===bestT&&bestI>=0&&effK(rs[k],k)>effK(rs[bestI],bestI)){bestI=k;} }";
+if(n.indexOf(c)<0){console.log('NO2');process.exit(1);} n=n.replace(c,d);
+fs.writeFileSync(P, crlf?n.replace(/\n/g,'\r\n'):n,'utf8');
+console.log('央视官方源置顶 ok');

@@ -1,0 +1,44 @@
+{
+  "name": "networktv",
+  "productName": "NetworkTV",
+  "version": "1.0.0",
+  "description": "本地电视直播应用（Electron + 内置代理）",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.networktv.local",
+    "productName": "NetworkTV",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "tv_ui.html",
+      "vendor/**",
+      "h265player/**"
+    ],
+    "win": {
+      "target": "dir",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}.exe"
+    },
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  }
+}

@@ -1,0 +1,6501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>NetworkTV · 电视端</title>
+<script src="vendor/hls.min.js"></script>
+<script src="h265player/goldplay-h265-sdk.js"></script>
+<style>
+:root{
+  --bg0:#05070d; --bg1:#0b1020;
+  --panel:rgba(255,255,255,.055); --panel2:rgba(255,255,255,.12);
+  --txt:#eef2f8; --txt2:#9aa6bd; --txt3:#5d6a85;
+  --accent:#3b82f6; --accent2:#60a5fa;
+  --live:#ff3b4e; --gold:#ffc24b;
+  --focus:rgba(96,165,250,.95);
+  --r:16px; --pad:clamp(20px,3.4vw,64px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;
+  background:radial-gradient(130% 100% at 50% -12%,#16264a 0%,var(--bg1) 42%,var(--bg0) 100%);
+  color:var(--txt);overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus{outline:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:8px}
+#topbar{display:flex;align-items:center;gap:clamp(14px,2vw,34px);padding:var(--pad) var(--pad) clamp(10px,1.4vw,22px)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .dot{width:clamp(26px,2.6vw,40px);height:clamp(26px,2.6vw,40px);border-radius:10px;
+  background:linear-gradient(135deg,#60a5fa,#2563eb);display:grid;place-items:center;
+  box-shadow:0 6px 22px rgba(59,130,246,.45);font-weight:800;font-size:clamp(15px,1.5vw,24px)}
+.brand b{font-size:clamp(18px,1.8vw,28px);letter-spacing:.5px}
+.brand small{color:var(--txt3);font-size:clamp(12px,1vw,15px);letter-spacing:3px}
+#nowchip{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--panel);
+  border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:clamp(6px,.8vw,12px) clamp(14px,1.4vw,24px)}
+#nowchip .livedot{width:9px;height:9px;border-radius:50%;background:var(--live);box-shadow:0 0 10px var(--live);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+#nowchip .nm{font-size:clamp(15px,1.5vw,22px);font-weight:700}
+#nowchip .res{font-size:clamp(12px,1vw,16px);color:var(--txt2)}
+#clock{font-variant-numeric:tabular-nums;font-size:clamp(20px,2.1vw,34px);font-weight:700;letter-spacing:1px;color:#fff}
+#clock small{display:block;font-size:clamp(11px,1vw,14px);color:var(--txt3);font-weight:500;text-align:right;letter-spacing:2px}
+#middle{flex:1;display:flex;min-height:0;gap:clamp(10px,1vw,18px)}
+#cats{width:clamp(172px,15vw,232px);flex-direction:column;gap:6px;padding:4px var(--pad) 20px;overflow-y:auto;scrollbar-width:none;flex:none}
+#cats::-webkit-scrollbar{display:none}
+.cat{white-space:nowrap;width:100%;text-align:left;padding:clamp(8px,.8vw,12px) clamp(12px,1.2vw,18px);border-radius:12px;font-size:clamp(13px,1.2vw,17px);color:var(--txt2);background:var(--panel);border:1px solid transparent;transition:.18s;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cat:hover{color:var(--txt)}
+.cat.on{color:#fff;background:linear-gradient(135deg,#3b82f6,#2563eb);font-weight:700;box-shadow:0 8px 24px rgba(59,130,246,.4)}
+.cat.foc{box-shadow:0 0 0 2px var(--focus),0 8px 24px rgba(59,130,246,.35)}
+#gridwrap{flex:1;overflow-y:auto;min-width:0;padding:4px var(--pad) 20px}
+#app{height:100vh;display:flex;flex-direction:column}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,15vw,220px),1fr));gap:clamp(12px,1.4vw,22px);align-content:start;padding-bottom:60px}
+.card{position:relative;background:var(--panel);border:1px solid rgba(255,255,255,.07);border-radius:var(--r);
+  padding:clamp(14px,1.5vw,22px);display:flex;flex-direction:column;align-items:center;gap:10px;
+  transition:transform .16s,box-shadow .16s,background .16s;overflow:hidden}
+.card .logo{position:relative;width:clamp(56px,5.6vw,84px);height:clamp(56px,5.6vw,84px);border-radius:14px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(59,130,246,.30),rgba(37,99,235,.10));box-shadow:0 4px 14px rgba(0,0,0,.4);
+  display:grid;place-items:center;font-size:clamp(22px,2.2vw,34px);font-weight:800;color:#dbe6ff}
+.card .logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.card .logo img.ok{opacity:1}
+.card .nm{font-size:clamp(14px,1.35vw,19px);font-weight:600;text-align:center;line-height:1.25;max-width:100%;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .tag{position:absolute;top:10px;left:10px;font-size:clamp(10px,.85vw,13px);font-weight:800;padding:3px 8px;border-radius:7px;letter-spacing:.5px}
+.tag.q4k{background:var(--gold);color:#3a2600}
+.tag.q4ks{background:rgba(255,194,75,.16);color:var(--gold);border:1px solid var(--gold)}
+.tag.qhd{background:rgba(59,130,246,.18);color:var(--accent2);border:1px solid rgba(59,130,246,.5)}
+.tag.qsd{background:rgba(255,255,255,.1);color:var(--txt2)}
+.card .live{position:absolute;top:10px;right:10px;font-size:clamp(10px,.85vw,13px);font-weight:800;color:#fff;background:var(--live);padding:3px 8px;border-radius:7px;letter-spacing:1px}
+.card .grp{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:clamp(10px,.85vw,13px);color:var(--txt3)}
+.card:hover{background:var(--panel2)}
+.card.foc{transform:scale(1.08);background:linear-gradient(180deg,rgba(59,130,246,.22),rgba(59,130,246,.05));
+  border-color:var(--focus);box-shadow:0 0 0 2px var(--focus),0 18px 40px rgba(0,0,0,.5);z-index:5}
+.card.playing{border-color:var(--live);box-shadow:0 0 0 2px rgba(255,59,78,.7)}
+.card.playing::after{content:"";position:absolute;inset:auto 10px 10px 10px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--live),transparent)}
+.card.dead{opacity:.45;filter:grayscale(.7)}
+.card.dead .live{background:#666}
+#hintbar{display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,44px);
+  padding:clamp(10px,1.2vw,18px);color:var(--txt3);font-size:clamp(12px,1.05vw,16px);border-top:1px solid rgba(255,255,255,.06)}
+#hintbar span{display:flex;align-items:center;gap:8px}
+#hintbar kbd{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .5em;
+  background:var(--panel2);border-radius:7px;font-size:.95em;color:var(--txt);font-family:inherit;font-weight:700;border:1px solid rgba(255,255,255,.14)}
+#player{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:50}
+#video{flex:1;width:100%;height:100%;object-fit:contain;background:#000}
+#h265wrap{flex:1;width:100%;height:100%;background:#000;display:none;position:relative}
+#h265wrap.active{display:flex}
+#h265wrap canvas{width:100%;height:100%;object-fit:contain}
+#nowbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:16px;
+  padding:clamp(24px,4vw,60px) var(--pad);background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0));transition:opacity .4s,transform .4s}
+#player.hid #nowbar{opacity:0;transform:translateY(20px);pointer-events:none}
+#nowbar .ico{position:relative;width:clamp(40px,4vw,64px);height:clamp(40px,4vw,64px);border-radius:12px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(59,130,246,.30),rgba(37,99,235,.10));
+  display:grid;place-items:center;font-size:clamp(18px,1.8vw,30px);font-weight:800;color:#dbe6ff;flex:none}
+#nowbar .ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+#nowbar .ico img.ok{opacity:1}
+#nowbar .nm{font-size:clamp(22px,2.6vw,40px);font-weight:800}
+#nowbar .meta{font-size:clamp(13px,1.2vw,18px);color:var(--txt2);margin-top:4px}
+#nowbar .sp{margin-left:auto;display:flex;align-items:center;gap:12px}
+#nowbar .pill{font-size:clamp(12px,1.1vw,17px);font-weight:800;padding:6px 14px;border-radius:999px}
+.pill.live{background:var(--live);color:#fff}
+#player:fullscreen{background:#000}
+#player:fullscreen #video{flex:1}
+#player:fullscreen #nowbar{padding:22px 26px}
+.fbtn{margin-left:6px;cursor:pointer;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.08);color:var(--txt);font-family:inherit;font-weight:700;
+  font-size:clamp(13px,1.2vw,17px);padding:8px 14px;border-radius:999px;letter-spacing:.4px;transition:.15s}
+.fbtn:hover{background:rgba(255,255,255,.2)}
+.bbtn{cursor:pointer;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.35);color:var(--txt);
+  font-family:inherit;font-weight:700;font-size:clamp(13px,1.2vw,17px);padding:8px 16px;border-radius:999px;
+  letter-spacing:.4px;transition:.15s;display:flex;align-items:center;gap:6px}
+.bbtn:hover{background:rgba(255,255,255,.16)}
+#spinner{position:absolute;inset:0;display:none;place-items:center;pointer-events:none}
+#spinner .ring{width:64px;height:64px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--accent2);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#spinner .err{position:absolute;color:#ffb4bd;font-size:clamp(15px,1.5vw,22px);text-align:center;max-width:60%;line-height:1.6}
+#cams{position:fixed;inset:0;background:#05070d;display:none;flex-direction:column;z-index:60;padding:var(--pad)}
+#cams header{display:flex;align-items:baseline;gap:14px;margin-bottom:clamp(14px,2vw,28px)}
+#cams header h2{font-size:clamp(20px,2.1vw,32px)}
+#cams header .sub{color:var(--txt3);font-size:clamp(13px,1.2vw,18px)}
+#cams header .cnt{margin-left:auto;font-size:clamp(13px,1.2vw,18px);color:var(--txt2)}
+#camhint{flex:none;display:flex;justify-content:center;gap:18px;padding-top:10px;color:var(--txt3);font-size:clamp(12px,1.1vw,16px)}
+#camhint kbd{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .5em;background:var(--panel2);border-radius:7px;
+  font-size:.95em;color:var(--txt);font-weight:700;border:1px solid rgba(255,255,255,.14);margin-right:4px}
+#cams.fs #camstrip,#cams.fs #camhint{display:none}
+#camwrap{flex:1;display:flex;flex-direction:column;gap:clamp(10px,1.2vw,18px);min-height:0}
+.cam-main{flex:1;position:relative;border-radius:var(--r);overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.12);min-height:0}
+.cam-main video{width:100%;height:100%;object-fit:contain;background:#000}
+.cam-main .mname{position:absolute;left:14px;top:12px;z-index:2;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 12px}
+.cam-main .mname .idx{min-width:24px;height:24px;border-radius:7px;background:var(--focus);color:#04121a;display:grid;place-items:center;
+  font-size:13px;font-weight:800}
+.cam-main .mname .nm{font-size:clamp(15px,1.5vw,22px);font-weight:700}
+.cam-main .mname .rec{margin-left:4px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#fff}
+.cam-main .mname .rec i{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 8px var(--live);animation:blink 1.4s infinite}
+#camstrip{flex:none;display:grid;gap:10px;grid-template-columns:repeat(7,1fr);grid-auto-rows:clamp(70px,12vh,110px)}
+.camt{position:relative;border-radius:10px;overflow:hidden;background:#000;border:2px solid rgba(255,255,255,.12);transition:.15s;cursor:pointer}
+.camt video{width:100%;height:100%;object-fit:cover;background:#000}
+.camt .idx{position:absolute;top:6px;left:6px;min-width:22px;height:22px;padding:0 6px;border-radius:6px;background:rgba(0,0,0,.55);
+  display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;z-index:2}
+.camt .nm{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;font-size:11px;font-weight:600;color:#fff;
+  background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camt.foc{border-color:var(--focus);box-shadow:0 0 0 2px var(--focus),0 10px 26px rgba(0,0,0,.6);transform:scale(1.05);z-index:3}
+.camt.foc .idx{background:var(--focus);color:#04121a}
+@media (max-width:820px){#camstrip{grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(56px,9vh,84px)}}
+#splash{position:fixed;inset:0;display:grid;place-items:center;z-index:100;
+  background:radial-gradient(120% 100% at 50% 40%,#16264a 0%,#05070d 70%);transition:opacity .5s}
+#splash .logo{display:flex;align-items:center;gap:18px;animation:pop .6s ease}
+#splash .logo .dot{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#60a5fa,#2563eb);
+  display:grid;place-items:center;font-size:34px;font-weight:800;box-shadow:0 12px 40px rgba(59,130,246,.5)}
+#splash .logo b{font-size:44px;letter-spacing:1px}
+#splash .logo small{display:block;color:var(--txt3);letter-spacing:6px;font-size:16px}
+#splash .bar{position:absolute;bottom:32%;width:220px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+#splash .bar i{display:block;height:100%;width:0;background:var(--accent2);animation:load 1.2s ease forwards}
+@keyframes load{to{width:100%}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+@media (max-width:820px){#grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}#clock small{display:none}}
+</style>
+</head>
+<body>
+  <div id="splash">
+    <div class="logo">
+      <div class="dot">◈</div>
+      <div><b>NetworkTV</b><small>国内城市直播 · 华语电视频道</small></div>
+    </div>
+    <div class="bar"><i></i></div>
+  </div>
+  <div id="app">
+    <header id="topbar">
+      <div class="brand"><div class="dot">◈</div><div><b>NetworkTV</b><small>TV</small></div></div>
+      <div id="nowchip"><span class="livedot"></span><span class="nm" id="nc-nm">—</span><span class="res" id="nc-res"></span></div>
+      <div id="clock"><span id="clk-t">00:00</span><small id="clk-d"></small></div>
+    </header>
+        <div id="middle">
+      <nav id="cats"></nav>
+      <main id="gridwrap"><div id="grid"></div></main>
+    </div>
+    <footer id="hintbar">
+      <span><kbd>↑↓←→</kbd> 选择</span>
+      <span><kbd>OK</kbd> 播放</span>
+      <span><kbd>0-9</kbd> 数字选台</span>
+      <span><kbd>M</kbd> 监控</span>
+      <span><kbd>⌫</kbd> 返回</span>
+    </footer>
+  </div>
+  <div id="player">
+    <video id="video" playsinline></video>
+ <webview id="offv" src="about:blank" style="display:none;position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#000;z-index:3"></webview>
+    <div id="h265wrap"></div>
+    <div id="spinner"><div class="ring"></div></div>
+    <div id="nowbar">
+      <div class="ico" id="nb-ph">◈</div>
+      <div><div class="nm" id="nb-nm"></div><div class="meta" id="nb-meta"></div></div>
+      <div class="sp"><button class="bbtn" id="backbtn">← 返回</button><span class="pill live">LIVE</span><button class="bbtn" id="mutebtn">🔊</button><button class="fbtn" id="fsbtn">⛶ 全屏</button></div>
+    </div>
+  </div>
+  <div id="cams">
+    <header>
+      <h2>📹 城市监控</h2>
+      <span class="sub" id="cam-sub">青岛 · 澳门 · 韩国 实时机位</span>
+      <span class="cnt" id="cam-cnt"></span>
+    </header>
+    <div id="camwrap">
+      <div class="cam-main" id="cam-main">
+        <video id="camv" playsinline></video>
+        <div class="mname"><div class="idx" id="cm-idx">1</div><div class="nm" id="cm-nm">—</div><div class="rec"><i></i>LIVE</div></div>
+      </div>
+      <div id="camstrip"></div>
+    </div>
+    <footer id="camhint"><span><kbd>↑↓←→</kbd> 选择机位</span><span><kbd>1-9</kbd> 直达</span><span><kbd>OK / F</kbd> 全屏</span><span><kbd>⌫ / M</kbd> 返回</span></footer>
+  </div>
+<script>
+var CH=[[
+  "三沙卫视",
+  "",
+  "卫视",
+  "SD",
+  "SD",
+  "http://183.237.95.108:9901/tsfile/live/1040_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "青岛新闻综合",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "https://video10.qtv.com.cn/drm/qtv1at/manifest.m3u8",
+  "湖南电视剧,,湖南,4K,4K,http://218.77.84.102:85/tsfile/live/148/2004_1.m3u8?key=txiptv",
+  "嵊泗综合,,浙江,4K,4K,http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8?zzhed",
+  "江津新闻综合,,重庆,1080p,HD,http://222.179.155.21:1935/ch1.m3u8",
+  "阿里郎,,西藏,720p,HD,http://amdlive.ctnd.com.edgesuite.net/arirang_1ch/smil:arirang_1ch.smil/chunklist_b3256000_sleng.m3u8",
+  "福建少儿,,福建,720p,HD,http://183.250.156.180:9999/newlive/live/hls/26/live.m3u8",
+  "江西卫视,,卫视,SD,SD,http://112.27.5.218:9901/tsfile/live/faacts/0138_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "新余新闻综合,,江西,1080p,HD,http://175.178.86.156:8001/hls/w_MGyzT4AuoD4I3TRAoQxjGRQwg74r0M/playlist.m3u8",
+  "WXTV,https://i.imgur.com/s8tiTeb.png,境外,SD,SD,https://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/chunklist_w1177047531.m3u8",
+  "红牛REDBULL TV,,境外,1080p,HD,https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master_3360.m3u8",
+  "剑阁综合,,四川,SD,SD,https://m3u8.channel.dzsm.com/nmip-media/channellive/channel105549/playlist.m3u8",
+  "新疆卫视,,卫视,1080p,HD,http://218.84.12.186:8001/hls/main/playlist.m3u8?zxinjd;http://218.84.12.186:8001/hls/main/playlist.m3u8zxinjd",
+  "广元综合,,四川,720p,HD,https://m3u8.channel.dzsm.com/nmip-media/channellive/channel100999/playlist.m3u8",
+  "广元公共,,四川,720p,HD,https://m3u8.channel.dzsm.com/nmip-media/channellive/channel101257/playlist.m3u8",
+  "江苏卫视,,卫视,720p,HD,http://112.27.5.218:9901/tsfile/live/faacts/0127_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "黑龙江卫视,,卫视,1080p,HD,https://idclive.hljtv.com:4430/live/hljws_own.m3u8",
+  "玉林新闻综合,,广西,1080p,HD,http://51742.hlsplay.aodianyun.com/tv_radio_51742/tv_channel_3289.m3u8?auth_key=4846965841-0-0-9764667fa15da8675d9343a9d685e93b&extra_key=3G7phQNujucfjDfVZX7XtFsfMjeELWIZpjNRADdYpRWOUdAykIw7RkxbAmiF9U934MKf8LNlRPUVp9ooT4UEvKJQlaJrZuMqJnw-UvayII5G4kw7jFgAqhhjpD4DC7gyZEtynT7zMnF8xzE3J1g6soaagSkmkag_tsjqRTH1zeM",
+  "江川综合,,云南,720p,HD,https://zb-live.ynurl.com/jiangchuan/ad8dc86f-f35a-4203-85f0-dfd0eef52d18.m3u8",
+  "陕西体育,,陕西,SD,SD,http://gxlive.snrtv.com/sx7-SD.m3u8",
+  "淮北矿业新闻综合,,安徽,1080p,HD,http://xcblive.hbcoal.com/3/sd/live.m3u8",
+  "吉木萨尔综合,,新疆,1080p,HD,http://218.31.201.189:9000/api/material/local/mnt/shiping1/prog_index.m3u8",
+  "湖南都市,,湖南,4K,4K,http://218.77.84.102:85/tsfile/live/147/2003_1.m3u8?key=txiptv",
+  "泸州科教频道,,四川,720p,HD,http://m3u8.channel.luzhoubs.com/nmip-media/channellive/channel103074/playlist.m3u8",
+  "新余公共频道,,江西,1080p,HD,http://175.178.86.156:8001/hls/EjS3mAHmjLkHp_QRbjPFmrHrjM3zm2rsa/playlist.m3u8",
+  "半岛电视台,,境外,720p,HD,https://epg.pw/stream/0b732899375b36eab58d7a77b4943066b480d947237f75d07721b3a87fbd4065.m3u8",
+  "辽宁卫视,,卫视,720p,HD,http://183.237.95.108:9901/tsfile/live/1056_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "唯心電視,,境外,SD,SD,http://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/playlist.m3u8"
+ ],
+[
+  "青岛经济生活",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "https://video10.qtv.com.cn/drm/qtv2at/manifest.m3u8"
+ ],
+[
+  "青岛银色年华",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "https://video10.qtv.com.cn/drm/qtv4at/manifest.m3u8"
+ ],
+[
+  "青岛教育",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "https://video10.qtv.com.cn/drm/qtv5at/manifest.m3u8"
+ ],
+[
+  "青岛QTV-6",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "https://video10.qtv.com.cn/drm/qtv6at/manifest.m3u8"
+ ],
+[
+  "上虞文化",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8?zzhed?"
+ ],
+[
+  "上虞文化影院",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8"
+ ],
+[
+  "云和新闻",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8?"
+ ],
+[
+  "云和新闻综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8?zzhed"
+ ],
+[
+  "侨乡",
+  "",
+  "福建",
+  "4K",
+  "4K",
+  "http://stream.jinjiang.tv/1/sd/live.m3u8"
+ ],
+[
+  "内蒙文体",
+  "",
+  "内蒙古",
+  "4K",
+  "4K",
+  "http://play1-qk.nmtv.cn/live/1769652136365000.m3u8"
+ ],
+[
+  "内蒙经济",
+  "",
+  "内蒙古",
+  "4K",
+  "4K",
+  "http://play1-qk.nmtv.cn/live/1769652200508020.m3u8"
+ ],
+[
+  "十堰新闻",
+  "",
+  "湖北",
+  "SD",
+  "SD",
+  "http://61.184.94.75:83/hls/stream0.m3u8"
+ ],
+[
+  "半·新闻",
+  "",
+  "境外",
+  "720p",
+  "HD",
+  "http://live-hls-web-aja.getaj.net/AJA/02.m3u8"
+ ],
+[
+  "半岛新闻",
+  "",
+  "境外",
+  "720p",
+  "HD",
+  "http://live-hls-web-aja.getaj.net/AJA/02.m3u8?zshijd"
+ ],
+[
+  "南国都市",
+  "",
+  "广东",
+  "4K",
+  "4K",
+  "http://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=140110ae3d6c936a77f94c4f4d85b0d3&txTime=18d57929bd4"
+ ],
+[
+  "南宁新闻综合频道",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "https://hls.nntv.cn/nnlive/XWZH_24.m3u8"
+ ],
+[
+  "周星驰",
+  "",
+  "其他",
+  "4K",
+  "4K",
+  "http://222.186.39.38:8000/028749/index.m3u8"
+ ],
+[
+  "姚江文化",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXqingtian1/720p.m3u8?"
+ ],
+[
+  "崇明电视台",
+  "",
+  "上海",
+  "SD",
+  "SD",
+  "https://p2txnj.njyqkj0ksyz.cc/slowlive/618839028840202594/live.m3u8?zbid=279676481&tpid=158969617"
+ ],
+[
+  "平湖新闻",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXpinghu1/720p.m3u8?zzhed?"
+ ],
+[
+  "平湖新闻综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXpinghu1/720p.m3u8"
+ ],
+[
+  "广东民生",
+  "",
+  "广东",
+  "SD",
+  "SD",
+  "http://112.92.129.96:9898/hls/3/index.m3u8"
+ ],
+[
+  "广州4K南国都市频道",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "https://tencentplaygzrb01.gztv.com/live/nanguodushi.m3u8"
+ ],
+[
+  "广州新闻频道",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "https://tencentplaygzrb01.gztv.com/live/xinwen.m3u8"
+ ],
+[
+  "广州综合",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://tencentplay.gztv.com/live/zonghes.m3u8?txSecret=c8dbe86d6f86eb1a21999ab479fd5667&txTime=18d3c4690e8"
+ ],
+[
+  "广州综合频道",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "https://tencentplaygzrb01.gztv.com/live/zonghes.m3u8"
+ ],
+[
+  "延边朝鲜语综合",
+  "",
+  "吉林",
+  "4K",
+  "4K",
+  "https://srs.iyb983.cn/video/ybtv1/index.m3u8"
+ ],
+[
+  "延边汉语综合",
+  "",
+  "吉林",
+  "4K",
+  "4K",
+  "https://srs.iyb983.cn/video/ybtv2/index.m3u8"
+ ],
+[
+  "新加坡CNA",
+  "",
+  "境外",
+  "720p",
+  "HD",
+  "https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index.m3u8"
+ ],
+[
+  "新加坡国际",
+  "",
+  "境外",
+  "720p",
+  "HD",
+  "https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index_4.m3u8"
+ ],
+[
+  "杭州综合",
+  "",
+  "浙江",
+  "SD",
+  "SD",
+  "https://ali-xwl.cztv.com/live/hangzhouds.m3u8"
+ ],
+[
+  "松阳综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8?zzhed?"
+ ],
+[
+  "江夏新闻综合",
+  "",
+  "湖北",
+  "4K",
+  "4K",
+  "http://59.175.226.142:280/gb28181/xwzh.m3u8?zhubd"
+ ],
+[
+  "河北少儿科教",
+  "",
+  "河北",
+  "4K",
+  "4K",
+  "http://tv.pull.hebtv.com/jishi/shaoerkejiao.m3u8?t=1893427200&k=d4a455b288ebbc0f53903f4750372b0f"
+ ],
+[
+  "河北都市",
+  "",
+  "河北",
+  "4K",
+  "4K",
+  "http://tv.pull.hebtv.com/jishi/dushipindao.m3u8?t=1893427200&k=49867ab5d80a7564abaf8ee18868992f"
+ ],
+[
+  "湖南爱晚",
+  "",
+  "湖南",
+  "4K",
+  "4K",
+  "http://218.77.84.102:85/tsfile/live/150/2006_1.m3u8?key=txiptv"
+ ],
+[
+  "湖南电影",
+  "",
+  "湖南",
+  "4K",
+  "4K",
+  "http://218.77.84.102:85/tsfile/live/149/2005_1.m3u8?key=txiptv"
+ ],
+[
+  "福建综合",
+  "",
+  "福建",
+  "720p",
+  "HD",
+  "http://183.250.156.180:9999/newlive/live/hls/19/live.m3u8"
+ ],
+[
+  "缙云新闻综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXjinyun1/720p.m3u8"
+ ],
+[
+  "缙云综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXjinyun1/720p.m3u8?zzhed"
+ ],
+[
+  "舟山新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://ali-xwl.cztv.com/live/zhoushands.m3u8"
+ ],
+[
+  "荆门新闻综合",
+  "",
+  "湖北",
+  "4K",
+  "4K",
+  "http://stream.jmtv.com.cn/xwzh/sd/live.m3u8"
+ ],
+[
+  "萧山新闻",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8?zzhed?"
+ ],
+[
+  "萧山生活",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXxiaoshan2/720p.m3u8?zzhed?"
+ ],
+[
+  "衢州新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://ali-xwl.cztv.com/live/quzhouds.m3u8"
+ ],
+[
+  "衢江新闻",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXqujiang1/720p.m3u8?zzhed?"
+ ],
+[
+  "衢江新闻综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXqujiang1/720p.m3u8?zzhed"
+ ],
+[
+  "西宁新闻综合",
+  "",
+  "青海",
+  "720p",
+  "HD",
+  "https://liveout.xntv.tv/a65jur/96iln2.m3u8?zqinghd"
+ ],
+[
+  "诸暨新闻",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXzhuji3/720p.m3u8?zzhed?"
+ ],
+[
+  "诸暨新闻综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXzhuji3/720p.m3u8?zzhed"
+ ],
+[
+  "象山新闻",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXxiangshan1/720p.m3u8?zzhed?"
+ ],
+[
+  "象山新闻综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXxiangshan1/720p.m3u8"
+ ],
+[
+  "象山综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXxiangshan1/720p.m3u8?zzhed"
+ ],
+[
+  "金华新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://ali-xwl.cztv.com/live/jinhuads.m3u8"
+ ],
+[
+  "青川综合",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "http://qcfile.qcrmt.com/nmip-media/channellive/channel100933/playlist.m3u8"
+ ],
+[
+  "青田电视",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXqingtian1/720p.m3u8?zzhed?"
+ ],
+[
+  "青田电视台",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXqingtian1/720p.m3u8"
+ ],
+[
+  "麻城综合",
+  "",
+  "湖北",
+  "4K",
+  "4K",
+  "https://video.yscxy.cn:8888/mctv1.m3u8"
+ ],
+[
+  "龙泉新闻",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXlongquan1/720p.m3u8"
+ ],
+[
+  "龙泉新闻综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXlongquan1/720p.m3u8?zzhed&quot;"
+ ],
+[
+  "龙游新闻",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXlongyou1/720p.m3u8?"
+ ],
+[
+  "龙游新闻综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXlongyou1/720p.m3u8?zzhed"
+ ],
+[
+  "龙游生活娱乐",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXlongyou2/720p.m3u8"
+ ],
+[
+  "CGTN Documentary",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "https://amg00405-rakutentv-cgtndocumentary-rakuten-0ql8j.amagi.tv/master.m3u8"
+ ],
+[
+  "上虞1新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8"
+ ],
+[
+  "上虞3新商都",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://l.cztvcloud.com/channels/lantian/SXshangyu3/720p.m3u8"
+ ],
+[
+  "上虞經濟文化",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8"
+ ],
+[
+  "农安新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "https://stream2.jlntv.cn/naxw/sd/live.m3u8"
+ ],
+[
+  "前郭综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "https://stream2.jlntv.cn/qg/sd/live.m3u8"
+ ],
+[
+  "吉林市新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "https://stream2.jlntv.cn/jilin1/sd/live.m3u8"
+ ],
+[
+  "四平新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "https://stream2.jlntv.cn/sptv/sd/live.m3u8"
+ ],
+[
+  "嵊州综合",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "https://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8"
+ ],
+[
+  "延边新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "https://stream2.jlntv.cn/jlyb/sd/live.m3u8"
+ ],
+[
+  "松原新闻综合",
+  "",
+  "吉林",
+  "720p",
+  "HD",
+  "https://stream2.jlntv.cn/sytv/sd/live.m3u8"
+ ],
+[
+  "武进新闻",
+  "",
+  "江苏",
+  "SD",
+  "SD",
+  "https://live.wjyanghu.com/live/CH1.m3u8"
+ ],
+[
+  "武进生活",
+  "",
+  "江苏",
+  "SD",
+  "SD",
+  "https://live.wjyanghu.com/live/CH2.m3u8"
+ ],
+[
+  "浙江 Ⅰ 绍兴影视",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "http://live.shaoxing.com.cn/video/s10001-sxtv3/index.m3u8"
+ ],
+[
+  "浙江 Ⅰ 绍兴综合",
+  "",
+  "浙江",
+  "SD",
+  "SD",
+  "http://live.shaoxing.com.cn/video/s10001-sxtv1/index.m3u8"
+ ],
+[
+  "白山新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "https://stream2.jlntv.cn/baishan1/sd/live.m3u8"
+ ],
+[
+  "福州广播电视台新闻综合频道 (FZTV-1)",
+  "",
+  "福建",
+  "1080p",
+  "HD",
+  "http://live.zohi.tv/video/s10001-fztv-1/index.m3u8"
+ ],
+[
+  "福州广播电视台都市生活频道 (FZTV-3)",
+  "",
+  "福建",
+  "1080p",
+  "HD",
+  "http://live.zohi.tv/video/s10001-fztv-3/index.m3u8"
+ ],
+[
+  "福州电视台少儿频道 (FZTV-少儿)",
+  "",
+  "福建",
+  "1080p",
+  "HD",
+  "http://live.zohi.tv/video/s10001-fztv-4/index.m3u8"
+ ],
+[
+  "荣昌综合",
+  "",
+  "重庆",
+  "SD",
+  "SD",
+  "http://183.64.181.25:40023/rongchang01.m3u8"
+ ],
+[
+  "萧山新闻综合",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "https://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8"
+ ],
+[
+  "萬州三峽移民",
+  "",
+  "重庆",
+  "1080p",
+  "HD",
+  "http://123.146.162.24:8017/c2F0hmi/1000/live.m3u8"
+ ],
+[
+  "蕭山生活頻道",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "https://l.cztvcloud.com/channels/lantian/SXxiaoshan2/720p.m3u8"
+ ],
+[
+  "辽源新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "https://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8"
+ ],
+[
+  "通化新闻",
+  "",
+  "吉林",
+  "720p",
+  "HD",
+  "https://stream2.jlntv.cn/tonghua1/sd/live.m3u8"
+ ],
+[
+  "长春综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "https://stream2.jlntv.cn/jlcc/sd/live.m3u8"
+ ],
+[
+  "集安综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "https://stream2.jlntv.cn/ja/sd/live.m3u8"
+ ],
+[
+  "靖江新闻綜合",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://visit.jjbctv.com:1935/live/xwzhmb/playlist.m3u8"
+ ],
+[
+  "Ando TV",
+  "https://i.imgur.com/EpTsFVu.png",
+  "境外",
+  "1080p",
+  "HD",
+  "http://play.kankanlive.com/live/1711956137852982.m3u8"
+ ],
+[
+  "Angel TV Chinese",
+  "https://i.imgur.com/qKLEGU7.png",
+  "境外",
+  "720p",
+  "HD",
+  "https://janya-digimix.akamaized.net/vglive-sk-999451/chinese/ngrp:angelchinese_all/playlist.m3u8"
+ ],
+[
+  "BabyFirst",
+  "https://i.imgur.com/WxLHBwu.png",
+  "境外",
+  "720p",
+  "HD",
+  "https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest.m3u8"
+ ],
+[
+  "Baicheng TV",
+  "https://www.tvchinese.net/uploads/tv/baicheng.jpg",
+  "吉林",
+  "SD",
+  "SD",
+  "https://stream2.jlntv.cn/baicheng1/sd/live.m3u8"
+ ],
+[
+  "CCTV+ 2",
+  "https://i.imgur.com/qSg862A.png",
+  "央视",
+  "SD",
+  "SD",
+  "dead:https://cd-live-stream.news.cctvplus.com/live/smil:CHANNEL2.smil/playlist.m3u8"
+ ],
+[
+  "CCTV-1",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1013_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/54/index.m3u8|http://110.72.84.64:808/hls/54/index.m3u8"
+ ],
+[
+  "CCTV-2",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://110.72.84.44:808/hls/97/index.m3u8|http://183.239.248.218:8181/tsfile/live/0002_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "CCTV-3",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1077_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/37/index.m3u8|http://110.72.84.64:808/hls/37/index.m3u8|http://183.239.248.218:8181/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "CCTV-4",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://110.72.84.44:808/hls/113/index.m3u8|http://110.72.84.64:808/hls/113/index.m3u8"
+ ],
+[
+  "CCTV-5",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1017_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/38/index.m3u8|http://110.72.84.64:808/hls/38/index.m3u8|http://183.239.248.218:8181/tsfile/live/0005_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "CCTV-5+",
+  "",
+  "央视",
+  "720p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1027_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/14/index.m3u8|http://110.72.84.64:808/hls/14/index.m3u8"
+ ],
+[
+  "CCTV-6",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1018_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/39/index.m3u8|http://110.72.84.64:808/hls/39/index.m3u8|http://183.239.248.218:8181/tsfile/live/0006_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "CCTV-7",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1019_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0007_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/98/index.m3u8"
+ ],
+[
+  "CCTV-8",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1020_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/40/index.m3u8|http://110.72.84.64:808/hls/40/index.m3u8|http://183.239.248.218:8181/tsfile/live/0008_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "CCTV-9",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1021_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/1/index.m3u8|http://74.91.26.218:82/live/cctv9hd.m3u8"
+ ],
+[
+  "CCTV-10",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1022_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0010_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/99/index.m3u8"
+ ],
+[
+  "CCTV-11",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.239.248.218:8181/tsfile/live/0011_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "CCTV-12",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1024_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0012_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/101/index.m3u8"
+ ],
+[
+  "CCTV-13",
+  "",
+  "央视",
+  "576p",
+  "SD",
+  "http://183.237.95.108:9901/tsfile/live/1025_1.m3u8?key=txiptv&playlive=1&authid=0|http://38.75.136.137:98/gslb/dsdqbv/cctv13hd.m3u8?auth=test20251009|http://110.72.84.44:808/hls/106/index.m3u8"
+ ],
+[
+  "CCTV-14",
+  "",
+  "央视",
+  "720p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1096_1.m3u8?key=txiptv&playlive=1&authid=0|http://192.151.150.154/live/cctv14hd.m3u8|http://74.91.26.218:82/live/cctv14hd.m3u8|http://110.72.84.44:808/hls/105/index.m3u8"
+ ],
+[
+  "CCTV-15",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1026_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0015_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/102/index.m3u8"
+ ],
+[
+  "CCTV-16",
+  "",
+  "央视",
+  "720p",
+  "HD",
+  "http://110.72.84.44:808/hls/10/index.m3u8|http://110.72.84.64:808/hls/10/index.m3u8|http://74.91.26.218:82/live/cctv16hd.m3u8|http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv16hd|http://198.204.228.26/live/cctv16hd.m3u8"
+ ],
+[
+  "CCTV-17",
+  "",
+  "央视",
+  "720p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1028_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/98/index.m3u8|http://110.72.84.64:808/hls/98/index.m3u8|http://74.91.26.218:82/live/cctv17hd.m3u8|http://198.204.228.26/live/cctv17hd.m3u8|http://192.151.150.154/live/cctv17hd.m3u8"
+ ],
+[
+  "CCTV-4K",
+  "",
+  "央视",
+  "4K",
+  "4K",
+  "dead:http://173.208.212.130:8181/720p/cctv4k.m3u8"
+ ],
+[
+  "CCTV-8K",
+  "",
+  "央视",
+  "8K",
+  "8K",
+  "dead:http://173.208.212.130:8181/720p/cctv8k.m3u8"
+ ],
+[
+  "CGNTV Chinese",
+  "https://i.imgur.com/bPoPAbR.png",
+  "境外",
+  "1080p",
+  "HD",
+  "https://d3e05csss9c272.cloudfront.net/out/v1/f0bf71c57581470fb9379f603e8f5d83/CGNWebLiveCN.m3u8"
+ ],
+[
+  "CGTN Global Biz",
+  "https://i.imgur.com/qBmomnF.png",
+  "央视",
+  "1080p",
+  "HD",
+  "https://fastlive.cctvplus.com/out/v1/2b3d8a0c805d437f9dc85b764c2ac599/index.m3u8"
+ ],
+[
+  "CND Film Middle School Channel",
+  "https://i.imgur.com/4uG8HsQ.png",
+  "境外",
+  "4K",
+  "4K",
+  "http://live-play.zxstv.com.cn/zhongxuesheng/zhongxuesheng.m3u8"
+ ],
+[
+  "Chifeng Comprehensive News Chanel",
+  "https://www.tvchinese.net/uploads/tv/cfxwzhpd.jpg",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735546697341033.m3u8"
+ ],
+[
+  "China Travel",
+  "https://i.imgur.com/vSgY3CD.png",
+  "央视",
+  "1080p",
+  "HD",
+  "https://fastlive.cctvplus.com/out/v1/ca6f9297b7314a63959435028af287fc/index.m3u8"
+ ],
+[
+  "DAAI TV",
+  "https://i.imgur.com/YC7JCHo.png",
+  "港澳台",
+  "SD",
+  "SD",
+  "https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8"
+ ],
+[
+  "Discovering China",
+  "https://i.imgur.com/wr2bLaA.png",
+  "央视",
+  "1080p",
+  "HD",
+  "https://fastlive.cctvplus.com/out/v1/8442c3bfd4c64a3984389328f6087879/index.m3u8"
+ ],
+[
+  "Dongguan Comprehensive News Channel",
+  "https://www.tvchinese.net/uploads/tv/dgtv1.jpg",
+  "广东",
+  "720p",
+  "HD",
+  "https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8"
+ ],
+[
+  "Guangxi Variety & Travel Channel",
+  "https://www.tvchinese.net/uploads/tv/gxzypd.jpg",
+  "广西",
+  "SD",
+  "SD",
+  "http://111.59.24.227:8181/tsfile/live/1001_1.m3u8?authid=0&key=txiptv&playlive=1"
+ ],
+[
+  "Guangzhou TV",
+  "https://i.imgur.com/ff3KQXp.png",
+  "广东",
+  "720p",
+  "HD",
+  "https://tencentplaybusiness.gztv.com/live/zonghes.m3u8"
+ ],
+[
+  "Harbin Comprehensive News Channel",
+  "https://www.tvchinese.net/uploads/tv/haerbin.jpg",
+  "黑龙江",
+  "SD",
+  "SD",
+  "https://stream.hrbtv.net/xwzh/playlist.m3u8?_upt=ef41dd531755913594"
+ ],
+[
+  "Harbin Movie Channel",
+  "https://www.tvchinese.net/uploads/tv/haerbin.jpg",
+  "黑龙江",
+  "SD",
+  "SD",
+  "https://stream.hrbtv.net/yspd/playlist.m3u8"
+ ],
+[
+  "Hebei TV",
+  "https://i.imgur.com/Z5Ppzbi.png",
+  "河北",
+  "4K",
+  "4K",
+  "https://event.pull.hebtv.com/live/live101.m3u8"
+ ],
+[
+  "Hunan Economy Channel",
+  "https://www.tvchinese.net/uploads/tv/hnjs.jpg",
+  "湖南",
+  "1080p",
+  "HD",
+  "https://p8.vzan.com/slowlive/415983998730568937/live.m3u8"
+ ],
+[
+  "Hunan TV",
+  "https://parco-zh.github.io/demo/HNWS.png",
+  "湖南",
+  "4K",
+  "4K",
+  "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8"
+ ],
+[
+  "Jiangsu Public & News Channel",
+  "https://www.tvchinese.net/uploads/tv/jsgg.jpg",
+  "江苏",
+  "SD",
+  "SD",
+  "https://jiangning-tv-playing-t.cm.jstv.com/jiangning-tv/jnxwzh.m3u8"
+ ],
+[
+  "Jingmen Comprehensive News Channel",
+  "https://www.tvchinese.net/uploads/tv/jmsxwpd.jpg",
+  "湖北",
+  "1080p",
+  "HD",
+  "https://stream.jmtv.com.cn/xwzh/sd/live.m3u8?_upt=341f4b8e1791883036"
+ ],
+[
+  "Kangba TV",
+  "https://www.tvchinese.net/uploads/tv/kangbatv.jpg",
+  "境外",
+  "1080p",
+  "HD",
+  "http://110.185.237.164:8888/hls/30/index.m3u8"
+ ],
+[
+  "LLBN TV Chinese",
+  "https://i.imgur.com/C0jUDMn.png",
+  "境外",
+  "SD",
+  "SD",
+  "https://brightstar-chinese-pull-secure.akamaized.net/brightstarchinese/stream.m3u8"
+ ],
+[
+  "Lanzhou Comprehensive News Channel",
+  "https://p3-pc.douyinpic.com/img/aweme-avatar/tos-cn-avt-0015_c2a13a952c0111b21f081d672798c8ed~c5_300x300.jpeg?from=2956013662",
+  "甘肃",
+  "1080p",
+  "HD",
+  "https://liveplus.lzr.com.cn/xwzh/HD/live.m3u8"
+ ],
+[
+  "Lanzhou Culture & Tourism Channel",
+  "https://www.tvchinese.net/uploads/tv/lanzhou.jpg",
+  "甘肃",
+  "1080p",
+  "HD",
+  "https://liveplus.lzr.com.cn/wlpd/HD/live.m3u8"
+ ],
+[
+  "Love Nature",
+  "https://tv.lovenature.com/wp-content/uploads/2024/10/LoveNature2024_Logo_full_colour-copy.png",
+  "境外",
+  "1080p",
+  "HD",
+  "https://aegis-cloudfront-1.tubi.video/6d6d0f24-8445-4b4c-bdf6-44f9e38beaa4/playlist.m3u8"
+ ],
+[
+  "NTD TV West",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/NTD_Logo_with_symbol.svg/960px-NTD_Logo_with_symbol.svg.png",
+  "境外",
+  "1080p",
+  "HD",
+  "https://ntd02.akamaized.net/HD-NY/index.m3u8"
+ ],
+[
+  "Nei Monggol TV",
+  "https://i.imgur.com/WeugJBE.png",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1769652018126032.m3u8"
+ ],
+[
+  "Nei Monggol TV 2 Mongolian Culture Channel",
+  "https://i.imgur.com/kpsjahG.png",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1769652109096027.m3u8"
+ ],
+[
+  "RTHK TV 31",
+  "https://i.imgur.com/kf818kM.png",
+  "港澳台",
+  "1080p",
+  "HD",
+  "https://rthktv31-live.akamaized.net/hls/live/2036818/RTHKTV31/master.m3u8"
+ ],
+[
+  "Siping TV",
+  "https://www.tvchinese.net/uploads/tv/sptv1.jpg",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream2.jlntv.cn/sptv/sd/live.m3u8?_upt=f27750421743154598"
+ ],
+[
+  "Xinjiang TV 2",
+  "https://i.imgur.com/GXFLqxx.png",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://110.153.180.106:55555/out_3/index.m3u8"
+ ],
+[
+  "Xizang TV Chinese",
+  "https://i.imgur.com/V0v3ST5.png",
+  "西藏",
+  "1080p",
+  "HD",
+  "https://pili-live-hls-zdzz-tv.zzxwcm.cn/zdzz-tv/nqzh.m3u8"
+ ],
+[
+  "Xizang TV Tibetan",
+  "https://i.imgur.com/NtvfnVV.png",
+  "西藏",
+  "1080p",
+  "HD",
+  "https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8"
+ ],
+[
+  "Yichang Sanxia General Channel",
+  "https://www.tvchinese.net/uploads/tv/ycsxggpd.jpg",
+  "湖北",
+  "1080p",
+  "HD",
+  "https://liveplay.ycrmt.cn/sxgd/zhpd.m3u8"
+ ],
+[
+  "Yichang Sanxia Travel & Life Channel",
+  "https://www.tvchinese.net/uploads/tv/ycsxlysh.jpg",
+  "湖北",
+  "1080p",
+  "HD",
+  "https://liveplay.ycrmt.cn/sxgd/lysh.m3u8"
+ ],
+[
+  "CCTV+ 1",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "dead:https://cd-live-stream.news.cctvplus.com/live/smil:CHANNEL1.smil/playlist.m3u8"
+ ],
+[
+  "七台河新闻综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "http://live.qthnews.org.cn:1935/live/live1/800k/tzwj_video.m3u8"
+ ],
+[
+  "万荣综合",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "http://60.222.246.220:19433/hls1.m3u8"
+ ],
+[
+  "万载综合",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "http://live-echotv.cdnvideo.ru/echotv/echotv.sdp/playlist.m3u8"
+ ],
+[
+  "上虞新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8?zzhed"
+ ],
+[
+  "上饶新闻综合",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "https://hls.quklive.com/live/play-sh-21.quklive.com/1758679893354090.m3u8?auth_key=2074041197-de7f47f4c71546efbd32c81488e7b369-0-e12da583e94c06189c5d3123f72d8270"
+ ],
+[
+  "上饶经济旅游",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "https://hls.quklive.com/live/play-sh-21.quklive.com/1758679936307088.m3u8?auth_key=2074041375-f7420661d0514d3ca7f389cb109e9562-0-beb32b269e29632e1e8d831f168de50a"
+ ],
+[
+  "东丰综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream5.jlntv.cn/df/sd/live.m3u8"
+ ],
+[
+  "九台综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream10.jlntv.cn/jiutaitv/sd/live.m3u8?zjild"
+ ],
+[
+  "云霄综合",
+  "",
+  "福建",
+  "1080p",
+  "HD",
+  "http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian"
+ ],
+[
+  "井研综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://tvfile.jyrmt.cn/nmip-media/channellive/channel104452/playlist.m3u8"
+ ],
+[
+  "亳州农村",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://zbbf2.ahbztv.com/live/418.m3u8?zanhd"
+ ],
+[
+  "亳州新闻",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://zbbf2.ahbztv.com/live/416.m3u8"
+ ],
+[
+  "伊犁经济法制",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://110.153.180.106:55555/out_4/index.m3u8?zxinjd"
+ ],
+[
+  "信丰综合频道",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "https://play-a2.quklive.com/live/1761874123034214.m3u8"
+ ],
+[
+  "兵团七师胡杨河新闻综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "https://liveout.btzx.com.cn/ybtkau/078syl.m3u8"
+ ],
+[
+  "凌云综合",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "https://rtmp.gdlive.gdmain.com/live/lnp683z5.m3u8"
+ ],
+[
+  "南康综合频道",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "https://play-a2.quklive.com/live/1758525653004384.m3u8"
+ ],
+[
+  "双辽综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream5.jlntv.cn/sl/sd/live.m3u8"
+ ],
+[
+  "古县综合",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://l2fpdktp.live.sxmty.com/live/hls/e4c3b363cc4549788e2d983f403e07db/d99ce1eb686e41b9afc888110bd95aa7.m3u8"
+ ],
+[
+  "哈尔滨新闻综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "http://stream.hrbtv.net/xwzh/sd/live.m3u8?zheild"
+ ],
+[
+  "大竹新闻综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "https://lmt.dazhutv.cn/live1/live1.m3u8"
+ ],
+[
+  "太谷新闻综合",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://p2.vzan.com/slowlive/596867413819827251/live.m3u8?zbid=1725814272&tpid=1516989100&type=0"
+ ],
+[
+  "夹江新闻综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://tvfile.jjrm.org.cn/nmip-media/channellive/channel106282/playlist.m3u8"
+ ],
+[
+  "定襄综合",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "http://lbyzztfe.live.sxmty.com/live/hls/645ff4c60e0a49f0a203abbd73dd8be9/0720e665f10f48e98c9639f4f492fb4a-1.m3u8"
+ ],
+[
+  "嵊州新闻",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8"
+ ],
+[
+  "巴中综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://ocj2.kksmg.com/ocj1/ocj1.m3u8"
+ ],
+[
+  "广安公共",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://live1.gatv.com.cn:85/live/GGPD_ggpdzm.m3u8"
+ ],
+[
+  "延边卫视",
+  "",
+  "卫视",
+  "1080p",
+  "HD",
+  "https://srs.iyb983.cn:443/video/CYS/index.m3u8"
+ ],
+[
+  "徐州公共频道",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "http://stream3.huaihai.tv/xz4t/sd/live.m3u8"
+ ],
+[
+  "徐州经济生活",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "http://stream3.huaihai.tv/xz2t/sd/live.m3u8"
+ ],
+[
+  "德化新闻综合",
+  "",
+  "福建",
+  "1080p",
+  "HD",
+  "https://play.cmptp.fjgdwl.com/live/63a563ec75764af588f3215b0afa2588.m3u8"
+ ],
+[
+  "怀仁综合",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "http://1yp7hc5p.live.sxmty.com/live/hls/bff8529922344209985b6e49baa9555a/efa2543628fc4a7ea93d3d6c975f77dc.m3u8?zshanxd"
+ ],
+[
+  "新沂新闻频道",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "http://live.xysrmt.cn/xwzh/sd/live.m3u8"
+ ],
+[
+  "新沂生活频道",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "http://live.xysrmt.cn/shpd/sd/live.m3u8"
+ ],
+[
+  "新疆奎屯汉语综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://218.84.12.186:8001/hls/main/playlist.m3u8"
+ ],
+[
+  "旺苍新闻综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://channel.wcrmt.cn/nmip-media/channellive/channel105268/playlist.m3u8"
+ ],
+[
+  "柳河综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream5.jlntv.cn/lh/sd/live.m3u8?_upt=db16d5e41702758050"
+ ],
+[
+  "梅河口综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream4.jlntv.cn/mhk/sd/live.m3u8"
+ ],
+[
+  "歙县综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "https://ahlive.ahwanyun.cn/live/09c5ad9fdb8a44fbaf152b03f8402589/hls.m3u8"
+ ],
+[
+  "武汉一台新闻综合",
+  "",
+  "湖北",
+  "1080p",
+  "HD",
+  "http://livestream.hannews.com.cn/hannews/1511-hannews.m3u8?txSecret=894cfb3bf400ee80f6b4c1a1ed0bd3ab&txTime=760D3C40"
+ ],
+[
+  "汪清综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream5.jlntv.cn/wq/sd/live.m3u8?zjild"
+ ],
+[
+  "汶川新闻综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://live.iwcmt.cn:90/live/zhxw.m3u8"
+ ],
+[
+  "汾西综合",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://qmmqvzoz.live.sxmty.com/live/hls/f24f8a390c084386a564074c9260100c/be3fdf07606145739ab2c4b80fe0136a.m3u8"
+ ],
+[
+  "海宁新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://p2hs.vzan.com/slowlive/317913155078575177/live.m3u8"
+ ],
+[
+  "涡阳新闻综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://220.180.124.18:888/live/ch2.m3u8"
+ ],
+[
+  "渠县新闻综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://183.222.248.153:81/hls/cfp2p8m3.m3u8"
+ ],
+[
+  "湖州公共",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://hzcm-live.media.hugd.com/1e6b554b9ab74513958c0e1ffe664d22/9acaa7634309494cb29a85eb12136607.m3u8?auth_key=2272900830-9a2389b8bf4e49d580d4ad807423d326-0-ea78a5c7a678c436263582d368f5009e"
+ ],
+[
+  "湖州公共民生",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://hzcm-live.media.hugd.com/1e6b554b9ab74513958c0e1ffe664d22/9acaa7634309494cb29a85eb12136607.m3u8?auth_key=2272900830-9a2389b8bf4e49d580d4ad807423d326-0-ea78a5c7a678c436263582d368f5009e"
+ ],
+[
+  "潍坊新闻综合",
+  "",
+  "山东",
+  "1080p",
+  "HD",
+  "http://1.94.31.214/php/qilu.php?id=wfxwzh"
+ ],
+[
+  "玉山新闻综合",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "https://play-a2.quklive.com/live/1744269699236128.m3u8"
+ ],
+[
+  "玛纳斯综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd,"
+ ],
+[
+  "珲春新闻综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream8.jlntv.cn/hctv/sd/live.m3u8?zjild"
+ ],
+[
+  "瑞金综合频道",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "https://play-a2.quklive.com/live/1760408109205119.m3u8"
+ ],
+[
+  "璧山综合",
+  "",
+  "重庆",
+  "1080p",
+  "HD",
+  "http://222.179.42.129:8181/hls1.m3u8?zzhongqd"
+ ],
+[
+  "甘南县综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://stream.hrbtv.net/zxpd/sd/live.m3u8"
+ ],
+[
+  "白银综合",
+  "",
+  "甘肃",
+  "1080p",
+  "HD",
+  "https://play.kankanlive.com/live/1720408089419110.m3u8"
+ ],
+[
+  "磐石综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream5.jlntv.cn/ps/sd/live.m3u8"
+ ],
+[
+  "祁门综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://zbbf2.ahbztv.com/live/416.m3u8?zanhd"
+ ],
+[
+  "福州生活",
+  "",
+  "福建",
+  "1080p",
+  "HD",
+  "http://live.zohi.tv:80/video/s10001-fztv-3/index.m3u8"
+ ],
+[
+  "舒兰新闻综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream8.jlntv.cn/shulan/sd/live.m3u8?zjild"
+ ],
+[
+  "苏州4k",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "https://live-auth.51kandianshi.com/szgd/csztv4k_hd.m3u8"
+ ],
+[
+  "苏州生活资讯",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "https://live-auth.51kandianshi.com/szgd/csztv5.m3u8"
+ ],
+[
+  "苏州电影娱乐",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "https://live-auth.51kandianshi.com/szgd/csztv4.m3u8"
+ ],
+[
+  "苏州社会经济",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "https://live-auth.51kandianshi.com/szgd/csztv2.m3u8"
+ ],
+[
+  "荥经综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "https://m3u8channel-yj.yunxya.com/nmip-media/channellive/channel101140/playlist.m3u8"
+ ],
+[
+  "菏泽新闻综合",
+  "",
+  "山东",
+  "1080p",
+  "HD",
+  "http://live.hznet.tv:1935/live/live1/500k/tzwj_video.m3u8"
+ ],
+[
+  "菏泽经济生活",
+  "",
+  "山东",
+  "1080p",
+  "HD",
+  "http://live.hznet.tv:1935/live/live2/500k/tzwj_video.m3u8"
+ ],
+[
+  "萧山综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXxiaoshan2/720p.m3u8"
+ ],
+[
+  "西峰综合",
+  "",
+  "甘肃",
+  "1080p",
+  "HD",
+  "http://play.kankanlive.com/live/1683944827526991.m3u8"
+ ],
+[
+  "西昌综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://xcfb.screx.com.cn:18085/hlsnew1/channel1.m3u8"
+ ],
+[
+  "赣州新闻综合",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "https://p8.vzan.com/slowlive/951727839795873617/live.m3u8?zbid=983533065&tpid=1396076621"
+ ],
+[
+  "辉南新闻综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream5.jlntv.cn/hn/sd/live.m3u8?zjild"
+ ],
+[
+  "通化县综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream5.jlntv.cn/thx/sd/live.m3u8"
+ ],
+[
+  "那坡综合",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "https://lives.myun.tv/live/ljkp2890.m3u8"
+ ],
+[
+  "都安综合",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "https://rtmp.gdlive.gdmain.com/live/lgo97185.m3u8"
+ ],
+[
+  "铜梁综合",
+  "",
+  "重庆",
+  "1080p",
+  "HD",
+  "http://183.64.174.171:40123/ch1.m3u8"
+ ],
+[
+  "铜陵新闻综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "https://p8.vzan.com/slowlive/536089074155663092/live.m3u8?zbid=639013&tpid=814175747"
+ ],
+[
+  "阜南新闻综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "https://xhmm-new-live.media.xinhuamm.net/liveNoRecord/a42bf9ee9c224a44a393aafc33990c78_111ae5a842ff4b32ab277ed1d9e216c5.m3u8?auth_key=2017017629-3866c768f70a4b47a2352f7b746e7bc1-0-1470ba4cbd641cbe479da8838d3396da"
+ ],
+[
+  "阳曲综合",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://83awgyp5.live.sxmty.com/live/hls/6f6f4b36f9bd42628b718b595ba507ed/724b7e8907a8414d873eb2a2f69bfa18.m3u8?zshanxd"
+ ],
+[
+  "青州综合",
+  "",
+  "山东",
+  "1080p",
+  "HD",
+  "http://1.94.31.214/php/qilu.php?id=wfqzzh"
+ ],
+[
+  "东营新闻综合",
+  "",
+  "山东",
+  "1080p",
+  "HD",
+  "http://1.94.31.214/php/qilu.php?id=dyxwzh"
+ ],
+[
+  "东营公共",
+  "",
+  "山东",
+  "1080p",
+  "HD",
+  "http://1.94.31.214/php/qilu.php?id=dygg"
+ ],
+[
+  "德州经济生活",
+  "",
+  "山东",
+  "1080p",
+  "HD",
+  "http://1.94.31.214/php/qilu.php?id=dzjjsh"
+ ],
+[
+  "日照新闻综合",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/rz?c=xwzh"
+ ],
+[
+  "靖宇综合",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://stream8.jlntv.cn/jytv/playlist.m3u8"
+ ],
+[
+  "CGTN法语",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8|http://110.72.84.44:808/hls/115/index.m3u8"
+ ],
+[
+  "CGTN西语",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "https://0472.org/hls/cgtnx.m3u8|http://110.72.84.44:808/hls/116/index.m3u8"
+ ],
+[
+  "CGTN",
+  "",
+  "央视",
+  "720p",
+  "HD",
+  "https://0472.org/hls/cgtn.m3u8"
+ ],
+[
+  "CGTN阿语",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "https://0472.org/hls/cgtna.m3u8|http://110.72.84.44:808/hls/118/index.m3u8"
+ ],
+[
+  "东方卫视",
+  "",
+  "卫视",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1047_1.m3u8?key=txiptv&playlive=1&authid=0|http://bp-resource-dfl.bestv.cn/148/3/video.m3u8|http://183.239.248.218:8181/tsfile/live/0107_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "吉林卫视",
+  "",
+  "卫视",
+  "1080p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1064_1.m3u8?key=txiptv&playlive=1&authid=0|http://221.7.175.154:8445/tsfile/live/1014_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0141_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0116_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "浙江卫视",
+  "",
+  "卫视",
+  "1080p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1043_1.m3u8?key=txiptv&playlive=1&authid=0|http://ali-xwl.cztv.com/live/channel011080Plxw.m3u8?|http://183.239.248.218:8181/tsfile/live/0124_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0124_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "安多卫视",
+  "",
+  "卫视",
+  "1080p",
+  "HD",
+  "https://liveout.xntv.tv/a65jur/96iln2.m3u8"
+ ],
+[
+  "上虞新商都",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXshangyu3/720p.m3u8"
+ ],
+[
+  "伊犁维吾尔",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://110.153.180.106:55555/out_2/index.m3u8"
+ ],
+[
+  "兵团八师石河子新闻综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://124.88.144.73:1935/live/xwzh/playlist.m3u8?zxinjd"
+ ],
+[
+  "南京新闻综合",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://nklive.nbs.cn/hls/d511bc9d-a694-4453-b3a2-4fc842cc97a1/index.m3u8"
+ ],
+[
+  "南京教科",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://nklive.nbs.cn/hls/75b3c462-b831-4de7-a34b-5d3221db2069/index.m3u8"
+ ],
+[
+  "南宁都市生活",
+  "",
+  "广西",
+  "720p",
+  "HD",
+  "http://615bbf179ba53515dccad7b1da5d1ad9.livehwc3.cn/hls.nntv.cn/nnlive/WLSH_24.m3u8?sub_m3u8=true&edge_slice=true&user_session_id=2598844eaee8a4265e706fc14b3fc11d"
+ ],
+[
+  "句容影院",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://jrlive.jrntv.com/live/_definst_/yingshis/chunklist_w1994429382.m3u8?zjiangsd"
+ ],
+[
+  "句容党建",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://jrlive.jrntv.com/live/_definst_/dangjians/playlist.m3u8?%E5%85%B3%E6%B3%A8%E5%BE%AE%E4%BF%A1%E5%85%AC%E4%BC%97%E5%8F%B7[%E6%99%B4%E5%9B%AD]"
+ ],
+[
+  "句容生活",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://jrlive.jrntv.com/live/_definst_/shenghuos/playlist.m3u8?%E5%85%B3%E6%B3%A8%E5%BE%AE%E4%BF%A1%E5%85%AC%E4%BC%97%E5%8F%B7[%E6%99%B4%E5%9B%AD]"
+ ],
+[
+  "哈尔滨生活",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "http://stream.hrbtv.net/shpd/sd/live.m3u8?zheild"
+ ],
+[
+  "哈尔滨资讯",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "http://stream.hrbtv.net/zxpd/sd/live.m3u8"
+ ],
+[
+  "哈尔滨都市咨询",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "http://stream.hrbtv.net/zxpd/sd/live.m3u8?zheild"
+ ],
+[
+  "哈尔滨娱乐",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "https://stream.hrbtv.net/ylpd/sd/live.m3u8"
+ ],
+[
+  "固镇新闻",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://www.guzhenm.com:7001/hls/hd-live.m3u8?%E5%85%B3%E6%B3%A8%E5%BE%AE%E4%BF%A1%E5%85%AC%E4%BC%97%E5%8F%B7[%E6%99%B4%E5%9B%AD]"
+ ],
+[
+  "嵊州新闻综合",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8?zzhed#http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8"
+ ],
+[
+  "天祝综合",
+  "",
+  "甘肃",
+  "1080p",
+  "HD",
+  "https://play.kankanlive.com/live/1656487214793905.m3u8"
+ ],
+[
+  "常熟民生",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://3gvod.zjgonline.com.cn:1935/live/_definst_/shehuishenghuo_app/chunklist.m3u8"
+ ],
+[
+  "广州新闻",
+  "",
+  "广东",
+  "720p",
+  "HD",
+  "http://tencentplay.gztv.com/live/xinwen.m3u8?txSecret=d2c2db0b598c02ec1b5623728434d367&txTime=18d57929bd3"
+ ],
+[
+  "深圳都市频道",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/sz?c=%E9%83%BD%E5%B8%82%E9%A2%91%E9%81%93"
+],
+[
+  "深圳电视剧频道",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/sz?c=%E7%94%B5%E8%A7%86%E5%89%A7%E9%A2%91%E9%81%93"
+],
+[
+  "深圳少儿频道",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/sz?c=%E5%B0%91%E5%84%BF%E9%A2%91%E9%81%93"
+],
+[
+  "深圳卫视4K",
+  "",
+  "广东",
+  "4K",
+  "4K",
+  "http://127.0.0.1:8321/sz?c=%E5%8D%AB%E8%A7%864K"
+],
+[
+  "深圳宜和购物",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/sz?c=%E5%AE%9C%E5%92%8C%E8%B4%AD%E7%89%A9"
+],
+[
+  "深圳国际频道",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/sz?c=%E5%9B%BD%E9%99%85%E9%A2%91%E9%81%93"
+],
+[
+  "深圳移动电视",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/sz?c=%E7%A7%BB%E5%8A%A8%E7%94%B5%E8%A7%86"
+],
+[
+  "嘉峪关综合",
+  "",
+  "甘肃",
+  "1080p",
+  "HD",
+  "http://play.kankanlive.com/live/1720583434627241.m3u8"
+ ],
+[
+  "广德生活",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "https://live.gdtv.ah.cn/live/newsTV.m3u8"
+ ],
+[
+  "延边2",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream5.jlntv.cn/wq/playlist.m3u8"
+ ],
+[
+  "奎屯哈萨克语",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://218.84.12.186:8002/hls/main/playlist.m3u8?zxinjd"
+ ],
+[
+  "德惠综合",
+  "",
+  "吉林",
+  "720p",
+  "HD",
+  "http://stream11.jlntv.cn/dehuitv/sd/live.m3u8"
+ ],
+[
+  "敦化一套",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream8.jlntv.cn/dhtv/playlist.m3u8"
+ ],
+[
+  "张掖新闻综合",
+  "",
+  "甘肃",
+  "1080p",
+  "HD",
+  "https://play.kankanlive.com/live/1720583434627241.m3u8"
+ ],
+[
+  "新沂生活",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://live.xysrmt.cn/shpd/sd/live.m3u8?zjiangsd"
+ ],
+[
+  "新沂新闻",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://live.xysrmt.cn/xwzh/sd/live.m3u8?zjiangsd\""
+ ],
+[
+  "新野综合",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "http://tvpull.dxhmt.cn:9081/tv/11329-1.m3u8?zhend"
+ ],
+[
+  "晋江电视台",
+  "",
+  "福建",
+  "720p",
+  "HD",
+  "http://stream.jinjiang.tv/1/sd/live.m3u8?zfud"
+ ],
+[
+  "松潘新闻综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://live.spccmc.com:90/live/spxwzh.m3u8"
+ ],
+[
+  "永城综合",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "http://tvpull.dxhmt.cn:9081/tv/11481-1.m3u8"
+ ],
+[
+  "朝天综合",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "https://m3u8.channel.dzsm.com/nmip-media/channellive/channel104601/playlist.m3u8"
+ ],
+[
+  "永昌综合",
+  "",
+  "甘肃",
+  "1080p",
+  "HD",
+  "https://play.kankanlive.com/live/1652755738635915.m3u8"
+ ],
+[
+  "湖州文化娱乐",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "http://hzcm-live.media.hugd.com/613c47f0ab0d4eaa98b21378d0db6ded/0051d31c9dd543a7825eea4e49675b2a.m3u8?auth_key=2277598059-0a5ebfa1c0dc4671b42a60810fc37039-0-fa625b7d1feab612062453c12e3c8887"
+ ],
+[
+  "绍兴公共",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "http://live.shaoxing.com.cn/video/s10001-sxtv2/index.m3u8"
+ ],
+[
+  "绍兴电视台公共",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "http://live.shaoxing.com.cn/video/s10001-sxtv2/index.m3u8?%E5%85%B3%E6%B3%A8%E5%BE%AE%E4%BF%A1%E5%85%AC%E4%BC%97%E5%8F%B7[%E6%99%B4%E5%9B%AD]"
+ ],
+[
+  "苏州文化生活",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "https://live-auth.51kandianshi.com/szgd/csztv3.m3u8"
+ ],
+[
+  "苏州新闻综合",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "https://live-auth.51kandianshi.com/szgd/csztv1.m3u8"
+ ],
+[
+  "荥阳综合",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "http://tvpull.dxhmt.cn:9081/tv/10182-1.m3u8"
+ ],
+[
+  "沐川综合",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "http://pili-live-hls.227.i2863.com/i2863-227/live_227_687291.m3u8"
+ ],
+[
+  "金川乡村",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "http://live.jinchuanrmt.com:90/live/jcxc.m3u8?zsicd"
+ ],
+[
+  "金川新闻综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://139.203.180.9:90/live/zhxw.m3u8"
+ ],
+[
+  "镇江新闻综合",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "http://cm-wshls.homecdn.com/live/2aa50.m3u8"
+ ],
+[
+  "长白山电视台",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream8.jlntv.cn/cbstv/sd/live.m3u8?zjild"
+ ],
+[
+  "长子综合",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://www.wxhcgbds.com:8081/channelTv/WXTV_1.m3u8?zshanxd"
+ ],
+[
+  "长白朝语",
+  "",
+  "吉林",
+  "720p",
+  "HD",
+  "http://hplayer1.juyun.tv:80/camera/11344136.m3u8"
+ ],
+[
+  "黑龙江文体",
+  "",
+  "黑龙江",
+  "720p",
+  "HD",
+  "https://idclive.hljtv.com:4430/live/hljwy_hd.m3u8"
+ ],
+[
+  "黑龙江都市",
+  "",
+  "黑龙江",
+  "720p",
+  "HD",
+  "https://idclive.hljtv.com:4430/live/dushi_hd.m3u8"
+ ],
+[
+  "南宁影视娱乐",
+  "",
+  "广西",
+  "720p",
+  "HD",
+  "http://hls.nntv.cn/nnlive/YSYL_244.m3u8"
+ ],
+[
+  "哈尔滨影视",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "http://stream.hrbtv.net/yspd/sd/live.m3u8?zheild"
+ ],
+[
+  "CCTV-9 (576i)",
+  "",
+  "央视",
+  "SD",
+  "SD",
+  "https://xykt-fix.github.io/Y77.m3u8"
+ ],
+[
+  "北京卫视",
+  "",
+  "卫视",
+  "720p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1045_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0122_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0122_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "河北卫视",
+  "",
+  "卫视",
+  "720p",
+  "1920x1080",
+  "http://112.27.5.218:9901/tsfile/live/faacts/0117_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "陕西卫视",
+  "",
+  "卫视",
+  "576p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1088_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/17/index.m3u8|http://112.27.5.218:9901/tsfile/live/faacts/0136_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "重庆卫视",
+  "",
+  "卫视",
+  "576p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1053_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/33/index.m3u8|http://183.239.248.218:8181/tsfile/live/0142_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0123_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "广东珠江",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1030_1.m3u8?key=txiptv&playlive=1&authid=0|http://218.13.138.139:59901/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "广东体育",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1033_1.m3u8?key=txiptv&playlive=1&authid=0|http://218.13.138.139:59901/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "广东新闻",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://120.198.84.146:9901/tsfile/live/1013_1.m3u8|http://183.237.95.108:9901/tsfile/live/1031_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "中山综合",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://v.zsbtv.com.cn/lsdream/qTl38me/1000/live.m3u8"
+ ],
+[
+  "清远综合",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "https://vlivestream.qyrb.cn/qyLiveSlow/74.m3u8"
+ ],
+[
+  "红星",
+  "",
+  "其他",
+  "1080p",
+  "HD",
+  "http://120.198.86.186:9901/tsfile/live/1005_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "廉江综合",
+  "",
+  "广东",
+  "SD",
+  "SD",
+  "http://183.239.248.218:8181/tsfile/live/1048_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "汕尾综合",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "https://iswtv.swrtv.com/live/xwzhpd.m3u8"
+ ],
+[
+  "广东移动",
+  "",
+  "广东",
+  "SD",
+  "SD",
+  "http://120.196.235.42:9901/tsfile/live/1105_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "湖南娱乐",
+  "",
+  "湖南",
+  "SD",
+  "SD",
+  "https://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNYLMPP360.m3u8"
+ ],
+[
+  "湖南国际",
+  "",
+  "湖南",
+  "SD",
+  "SD",
+  "https://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNGJMPP360.m3u8"
+ ],
+[
+  "长沙新闻",
+  "",
+  "湖南",
+  "SD",
+  "SD",
+  "https://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/CSXWMPP360.m3u8"
+ ],
+[
+  "长沙政法",
+  "",
+  "湖南",
+  "SD",
+  "SD",
+  "https://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/CSZFMPP360.m3u8"
+ ],
+[
+  "金鹰纪实",
+  "",
+  "湖南",
+  "SD",
+  "SD",
+  "https://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/JYJSMPP360.m3u8"
+ ],
+[
+  "湖南快乐购",
+  "",
+  "湖南",
+  "SD",
+  "SD",
+  "https://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/KLGMPP360.m3u8"
+ ],
+[
+  "东阳新闻综合",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "http://play-sh13.quklive.com/live/1681113308206040.m3u8?auth_key=2028413158-ad2723c5e94045f393c4ccc595b573f9-0-c75b8d81f4470e67519c154e85115a4e"
+ ],
+[
+  "宁波新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://ali-xwl.cztv.com/live/ningbods.m3u8"
+ ],
+[
+  "台州新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://ali-xwl.cztv.com/live/taizhouds.m3u8"
+ ],
+[
+  "丽水新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://ali-xwl.cztv.com/live/lishuids.m3u8"
+ ],
+[
+  "嘉善新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://p2hs.vzan.com/slowlive/633251673265558519/live.m3u8"
+ ],
+[
+  "余杭综合频道",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "https://29371.hlsplay.aodianyun.com/lms_29371/slow_channel_master_seat_1445826801.m3u8?auth_key=3300411293-0-0-273f15e1d217965ba192be222ea38b2d&extra_key=V8uEmh_EXr1eVHhCsqQdCb2KQpy3kbF4Lfrf1S8rAZfBbea83rMZ6uqfZL74iDr9sfX_YL2E_25HrvU_mbtZh3ifdtd3R0IP_tWpoeTaMP3EUgp-m3whWwmoBhHzmq7QlJkExjuwjfwj_lLUpyUtp6oiMrocqaUoGIgnjsNh9WM"
+ ],
+[
+  "桐庐综合频道",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "https://31666.hlsplay.aodianyun.com/tv_radio_31666/tv_channel_3566.m3u8?auth_key=4867613167-0-0-7e4d136d59c046f779f0c50461de5fe5&extra_key=ZsnRdSSZsd_55ssIU7GXV9vL2bVgmdCUfbd0zhEWRYtF1fIJa_P34oEH8HVCgRtNY3GLWcIgRP1lO0kocw3d7cCCfJYKu980fDypjkFzkHzqrB4amtUEsglZvsGvzYzoDZyioKwM9H2EUg0PFXBSWFJ1WyLLQNoQey-Q6kSGklw"
+ ],
+[
+  "瑞安新闻综合",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "http://play-sh-21.quklive.com/live/1681269183807252.m3u8?auth_key=2033114999-67ff99bfbe1b4577b013750618ffce6b-0-454401c27452e83159ca9466ef742db2"
+ ],
+[
+  "新昌新闻频道",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://42483.hlsplay.aodianyun.com/tv_radio_42483/tv_channel_1361.m3u8?auth_key=4822776050-0-0-4962c7b74dc899703bfbba3439ce0fe2&extra_key=2vtD8BdG6zU_tdWMbQ3NhQgb0T-EUej6APZOEIIFMIXy-Qo8suohFB31MQ8Yfs4NbDBbjUuK1dm9poPK9TNHJYi1LmeV9yFZW7PGDnAVdPRc8Bfn3G_z-YHOF4oWZDkwlpDzJEnv0XpVyYEvaYWovw2FApRPUzlQ8OMBCXApCo07Yd3A2mNI9LAy51E0B4zV"
+ ],
+[
+  "江山电视台",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://play-sh13.quklive.com/live/1623117710666335.m3u8?auth_key=2027320874-f4ab7bf26c7f450398f90acd51fbe541-0-b9952255f66849bc8e7afaa8e6865488"
+ ],
+[
+  "洞头综合频道",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "https://hls.quklive.com/live/play-sh-21.quklive.com/1735612228127376.m3u8?auth_key=2076143235-cf7ae587445f46709dd7d598fb94b9d3-0-64f257e587fc4d964d6041ce4811ae14"
+ ],
+[
+  "长兴新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://play-a11.quklive.com/live/1689126294179076.m3u8"
+ ],
+[
+  "柯桥新闻综合",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "https://play-a2.quklive.com/live/1640945211435051.m3u8"
+ ],
+[
+  "松阳综合频道",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8"
+ ],
+[
+  "无锡移动电视",
+  "",
+  "江苏",
+  "SD",
+  "SD",
+  "http://m.m3u8.wifiwx.com/live/wifiwx-494.m3u8"
+ ],
+[
+  "徐州文艺影视",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://stream3.huaihai.tv/xz3t/sd/live.m3u8"
+ ],
+[
+  "苏州4K频道",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "https://tylive.kan0512.com/norecord/csztv4k_fhd.m3u8"
+ ],
+[
+  "溧阳新闻综合",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "http://tvlive.cxzly.com/live/tv.m3u8"
+ ],
+[
+  "泰州影视娱乐",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "http://stream1.mytaizhou.net/ysylnew/playlist.m3u8"
+ ],
+[
+  "泰州经济生活",
+  "",
+  "江苏",
+  "1080p",
+  "HD",
+  "http://stream1.mytaizhou.net/jjshnew/playlist.m3u8"
+ ],
+[
+  "南京18生活",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "https://nklive.nbs.cn/hls/1173a815-bfdb-4c3c-9f73-89ec37ae7716/index.m3u8"
+ ],
+[
+  "南京教育科技",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "https://nklive.nbs.cn/hls/75b3c462-b831-4de7-a34b-5d3221db2069/index.m3u8"
+ ],
+[
+  "吴江新闻综合",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "https://ctlive2.wjdaily.com/wjtv/ch1.m3u8"
+ ],
+[
+  "南京文旅记录",
+  "",
+  "江苏",
+  "720p",
+  "HD",
+  "https://nklive.nbs.cn/hls/9b2005c4-046c-422f-ba45-e6adc4f4de07/index.m3u8"
+ ],
+[
+  "点掌财经",
+  "",
+  "上海",
+  "720p",
+  "HD",
+  "http://volcanopull.aniu.tv/live/aniu2/index.m3u8"
+ ],
+[
+  "延庆电视台",
+  "",
+  "北京",
+  "1080p",
+  "HD",
+  "https://videoplaynew.yanqingrmzx.com/yq/ds.m3u8"
+ ],
+[
+  "亳州农村频道",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://zbbf2.ahbztv.com/live/418.m3u8"
+ ],
+[
+  "池州新闻综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://gbds.chiznews.com:8037/live/xwzh.m3u8"
+ ],
+[
+  "阜阳生活频道",
+  "",
+  "安徽",
+  "SD",
+  "SD",
+  "http://41007.hlsplay.aodianyun.com/tv_radio_41007/tv_channel_2853.m3u8?auth_key=4835990486-0-0-dcdb6cc0aee871a664044ee7a3e83308&extra_key=jiEx28IYtuWJ1_w9kBTIOKIb4qAj8AdUpC907-3A-1heP_ZkcC9shKy2LFM4R9AiQLgQILrQJL1arILWCMAAizwLLRfZ5JckaokxNmuSv2KZs6SyYxsEki45eCNOFysmPiq_XKQRYYjgnOQiBte9knM20QVSjr7_kfGY0ZMQJoKWXhwFqOC7MaahYRl6X9Bv"
+ ],
+[
+  "上海新纪实",
+  "",
+  "上海",
+  "1080p",
+  "HD",
+  "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8"
+ ],
+[
+  "安庆新闻综合",
+  "",
+  "安徽",
+  "720p",
+  "HD",
+  "https://aq-live.media.xinhuamm.net/r/252b77197b104e1aa2456481204fb656.m3u8?auth_key=2341308330-0-0-4e8ffbdb0c0dcfab23e1b8962730f59d"
+ ],
+[
+  "固镇综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://www.guzhenm.com:7001/hls/hd-live.m3u8"
+ ],
+[
+  "淮北新闻频道",
+  "",
+  "安徽",
+  "720p",
+  "HD",
+  "https://vms-x.hbnews.net/video/xwzh/index.m3u8"
+ ],
+[
+  "句容新闻综合",
+  "",
+  "江苏",
+  "SD",
+  "SD",
+  "http://jrlive.jrntv.com/live/_definst_/jrxwzhs/playlist.m3u8"
+ ],
+[
+  "马鞍山新闻综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "https://live.masbcx.cn/37da93f77452420d8990a9e91d865b81/94a165a5a7104676b7c68e39b4917d20.m3u8?auth_key=2334657789-9dd6b0079eb842f3a29bba1254dfedc3-0-2175f4b991c6e69d890d998237654a14"
+ ],
+[
+  "马鞍山科教生活",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "https://live.masbcx.cn/fe60c7f6a746404590186208394ceb43/935bce782af148c18a8048eabb0d7afa.m3u8?auth_key=2334657804-859d6a4ae6094480b20ff635612cd14d-0-8151ea4280c5f6a71fad438456ffa6df"
+ ],
+[
+  "蒙城新闻",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "https://p2hs.vzan.com/200263/698384284379943742/live.m3u8?zbid=200263&tpid=1914190744"
+ ],
+[
+  "泾县新闻综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "https://apisave.jxnn.cn/hls/xwzonhe/playlist.m3u8"
+ ],
+[
+  "金寨综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://file.kanjinzhai.cn/hls/jinzhaixw/playlist.m3u8"
+ ],
+[
+  "潜山综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://60.171.171.101:8278/rtmp_export/video22.m3u8"
+ ],
+[
+  "吉安公共频道",
+  "",
+  "江西",
+  "720p",
+  "HD",
+  "https://play.jarmt.cn/live/b7431049d491429db72abcad0422f98c.m3u8"
+ ],
+[
+  "景德镇综合",
+  "",
+  "江西",
+  "720p",
+  "HD",
+  "https://play-sh.quklive.com/live/1784769813731138.m3u8"
+ ],
+[
+  "德兴新闻综合",
+  "",
+  "江西",
+  "SD",
+  "SD",
+  "http://218.64.164.152:5021/live_hls/2/playlist.m3u8"
+ ],
+[
+  "吉安新闻综合",
+  "",
+  "河北",
+  "720p",
+  "HD",
+  "https://play.jarmt.cn/live/c3756d7171c348539cb9598232390460.m3u8"
+ ],
+[
+  "恩施综合",
+  "",
+  "湖北",
+  "720p",
+  "HD",
+  "https://46240.hlsplay.aodianyun.com/tv_radio_46240/tv_channel_3724.m3u8?auth_key=3343948639-0-0-2013033e7387b223462cf589f42165be&extra_key=4dFR5nbE7e2wlPVt9fGW3I9dMs_6vOMmMulksfXRVMRZ3McWXFl1B_KcjKTbOtI9v7tGfC2nyigdP5WWERhRbM_nvplj2wnihrjeodS3JaBXawhq5XkOojpCQYLTbZhvBqhEhsWBDE8UyWGd-NcD3diruTU0EWem6iYqOFvYAhE"
+ ],
+[
+  "恩施文旅",
+  "",
+  "湖北",
+  "720p",
+  "HD",
+  "https://46240.hlsplay.aodianyun.com/tv_radio_46240/tv_channel_1811.m3u8?auth_key=4857760464-0-0-ecabcbf26d39dc20cde584db2fa2a053&extra_key=D1dJezG95YTkYytoe8tr2Qhf-jhFFJmJpij9JNzLnfjYgxE5Q69rjZT1b2VrOxeb2zvhRo107e0Ze_h5agVjcLhNxl4RzjBShtdz-pQKUqaNbHnJMUJaS637QCoHNkKlJAb5i0lkR8MlxmIB6LIGojFm8kqvpZp_pI7SG10olDg"
+ ],
+[
+  "咸丰新闻综合",
+  "",
+  "湖北",
+  "1080p",
+  "HD",
+  "https://46240.hlsplay.aodianyun.com/tv_radio_46240/tv_channel_3567.m3u8?auth_key=4867549325-0-0-cc7ce201270f1bfda8bd5c54e0e5739c&extra_key=hKfYhS2z6614oV0yCs-AFVt7IpvlJJgoGCHOij1q2onFz-Yr5Us2Cd41rIlv4l1XjWrMXCVgYMdOmrNAgjF2W_2a6vxf1HxtHHoYEC6BCIqSeo4VGtaHFxadD2xtzAtmsjFPKB3DP_Ev_ci_KC8TQllAks-AnwmJWoohc4XLA6Q"
+ ],
+[
+  "爱上海",
+  "",
+  "上海",
+  "1080p",
+  "HD",
+  "http://bp-resource-dfl.bestv.cn/152/3/video.m3u8"
+ ],
+[
+  "襄阳经济生活",
+  "",
+  "湖北",
+  "1080p",
+  "HD",
+  "https://34911-live.hlsplay.aodianyun.com/tv_radio_34911/tv_channel_2675.m3u8?auth_key=3341354196-0-0-4f57d23b9b993662753a7fcc254d244d&extra_key=DvfpyLJ32Vv8klXZFfP-IuLn8RqvXLeY1cyJjgBe8SL4ayNpI7gvFlgroM_-85oAJpNCVJbKFDvFkEhrbok3c1x_3s0yqt_jYRqUczWbiRGefRfLwgZaPDbUv0FS0c4Li6h03g-xAkuRHmAGMLa2n144WBXri9f7s2VqOvjmPjU"
+ ],
+[
+  "赣州经济生活",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "https://p8.vzan.com/slowlive/756309254992270892/live.m3u8?zbid=983533065&tpid=421338742"
+ ],
+[
+  "随州综合",
+  "",
+  "湖北",
+  "1080p",
+  "HD",
+  "https://34766-live.hlsplay.aodianyun.com/guangdianyun_34766/tv_channel_304.m3u8?auth_key=3333682892-0-0-497cb2bef0028f8b82ffbe5fc1e09208&extra_key=MYIzMzDNkkO34SvKX01HRqWNLlIlMiozsgdPDjQWovHuYHXmqNSxD7au9VtsJAjGivdXyQSnPkh_td3o8B3b9m6609TBdzlyh1LeaB2sz--cF3LdahdXzPicDKFxyqgn5BhCKL15L61x3kKS8FWLkmo7KBjSHXicYd6lxhTiDes"
+ ],
+[
+  "嘉鱼新闻综合",
+  "",
+  "湖北",
+  "SD",
+  "SD",
+  "https://jiayu-live21.cjyun.org/10131/s10131-jyzh.m3u8?auth_key=1798732799-ced13be0a8ae11efa7dfa7dfd677b8f3-0-90997969c48171e39b738519231accac"
+ ],
+[
+  "武汉新闻综合",
+  "",
+  "湖北",
+  "720p",
+  "HD",
+  "https://livestream.hannews.com.cn/hannews/1511-hannews.m3u8?txSecret=d5f030dd267db26d2311752e7cfcea76&txTime=6B352A80"
+ ],
+[
+  "郑州教育频道",
+  "",
+  "河南",
+  "720p",
+  "HD",
+  "https://livezzutv.chinamcache.com/zb02/zb02.m3u8?auth_key=1694413413-0-0-fdccf5824fa42b4a2e285f73e7d2d12b"
+ ],
+[
+  "信阳综合频道",
+  "",
+  "河南",
+  "SD",
+  "SD",
+  "https://rtmp.xytv.cn/live/514f8a62d467.m3u8"
+ ],
+[
+  "驻马店新闻综合",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "https://p2hs.vzan.com/slowlive/856224149274600377/live.m3u8"
+ ],
+[
+  "信阳文旅频道",
+  "",
+  "河南",
+  "SD",
+  "SD",
+  "https://rtmp.xytv.cn/live/118cfcf8c6df.m3u8"
+ ],
+[
+  "崇阳新闻综合",
+  "",
+  "湖北",
+  "1080p",
+  "HD",
+  "http://61.184.176.248:10500/live/live.m3u8"
+ ],
+[
+  "平顶山教育",
+  "",
+  "河南",
+  "720p",
+  "HD",
+  "http://219.150.204.175:81/hls/live1.m3u8"
+ ],
+[
+  "上街电视台",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "http://tvpull.dxhmt.cn:9081/tv/10106-1.m3u8"
+ ],
+[
+  "焦作公共频道",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "http://zhpull.dxhmt.cn/jiaozuo/29b65b69130c4ef1a3283cc7b913da05/playlist.m3u8"
+ ],
+[
+  "焦作综合频道",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "http://zhpull.dxhmt.cn/jiaozuo/b75a92c9503e47cf9e89f7ff247b65f2/playlist.m3u8"
+ ],
+[
+  "龙华有线",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "http://tvpull.dxhmt.cn:9081/tv/10902-1.m3u8"
+ ],
+[
+  "驻马店科教频道",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "https://p2hs.vzan.com/slowlive/321018633543177423/live.m3u8"
+ ],
+[
+  "巴南综合频道",
+  "",
+  "重庆",
+  "1080p",
+  "HD",
+  "http://live.cqbntv.com/bnmc/tv0709.m3u8"
+ ],
+[
+  "璧山综合频道",
+  "",
+  "重庆",
+  "1080p",
+  "HD",
+  "http://222.179.42.129:8181/hls1.m3u8"
+ ],
+[
+  "四川科教频道",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://182.150.115.21:8030/pcgacg/pcgacg_0.m3u8"
+ ],
+[
+  "安阳文旅频道",
+  "",
+  "河南",
+  "720p",
+  "HD",
+  "http://zhpull.dxhmt.cn/anyang/24edb37167474b17948c6fbaf09890b8/playlist.m3u8"
+ ],
+[
+  "广安文旅乡村",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://live1.gatv.com.cn:85/live/GGPD.m3u8"
+ ],
+[
+  "广安新闻综合",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "http://live1.gatv.com.cn:85/live/XWZH.m3u8"
+ ],
+[
+  "雅安雨城频道",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "https://m3u8channel-yc.yunxya.com/nmip-media/channellive/channel100103/playlist.m3u8"
+ ],
+[
+  "酉阳综合",
+  "",
+  "重庆",
+  "1080p",
+  "HD",
+  "https://yypull.cbg.cn/applive/youytv01/playlist.m3u8"
+ ],
+[
+  "黔江综合频道",
+  "",
+  "重庆",
+  "1080p",
+  "HD",
+  "https://yypull.cbg.cn/applive/qjpd1/playlist.m3u8"
+ ],
+[
+  "内江综合频道",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://www.scnj.tv/hls_njtv_direct/1.m3u8"
+ ],
+[
+  "自贡文化生活",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "https://stream.zgm.cn:8088/zgm/6496c2034e887.m3u8?hash=a10c5fbce2d5f6c839e7d1ea14e13cff"
+ ],
+[
+  "自贡综合频道",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "https://stream.zgm.cn:8088/zgm/6496c1e950aed.m3u8?hash=c5c10942e0b8bd4e50216fc96961cb93"
+ ],
+[
+  "内江科教生活",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://www.scnj.tv/hls_njtv_direct/9.m3u8"
+ ],
+[
+  "金堂电视台",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "http://live.jtxwzx.com.cn/jtdst/hd/live.m3u8"
+ ],
+[
+  "崇州综合频道",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://livesec.mudu.tv/watch/x6h90s.m3u8?auth_key=1718591057-413387-0-d86b69d055411656b69ef6be0fc89497"
+ ],
+[
+  "成都高新电视",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://livepgc.chinamcache.com/pgc/d849e3b837e34409b46124c267a8a1cf.m3u8?auth_key=1719565624-0-0-c80453df5f2edc88776ce766e497b52b"
+ ],
+[
+  "江安电视台",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://play.jaxrm.cn/live/10056626.m3u8?auth_key=1794904149-0-0-bb4b97897e10ea786e73f37f82e47fd5"
+ ],
+[
+  "双流综合频道",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://p2hs.vzan.com/slowlive/371673471833525863/live.m3u8"
+ ],
+[
+  "凉山彝语频道",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "https://www.ls666.com/tvlive/nmip-media/channellive/channel115044/playlist.m3u8"
+ ],
+[
+  "宣汉综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://livexuanhan.chinamcache.com/live/push1.m3u8"
+ ],
+[
+  "叙州综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://miku-hls.xzcmw.net/jdh-live-miku/112703-374.m3u8"
+ ],
+[
+  "什邡新闻频道",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "https://live.sfcmc.cn:85/live/zhpd.m3u8"
+ ],
+[
+  "黑水新闻综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://live.schstv.com:90/live/xwzh.m3u8"
+ ],
+[
+  "富顺综合",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "http://pili-live-hls.145.i2863.com/i2863-145/live_145_906964.m3u8"
+ ],
+[
+  "仪陇新闻综合",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://live.yilongnews.com/live/ylzhpd.m3u8?auth_key=1741134122-0-0-fbf8d764c05b0a2547234f0f9f64e4b6"
+ ],
+[
+  "金川乡村频道",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "http://live.jinchuanrmt.com:90/live/jcxc.m3u8"
+ ],
+[
+  "苍溪综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://118.121.231.225:8081/live/hdmi054.m3u8"
+ ],
+[
+  "荣县综合",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://play.rongxianwang.net/ydrx/rongxianlive.m3u8?auth_key=1715846517-0-0-69728c58ca3d40f9331a8cf77d985e93"
+ ],
+[
+  "阆中综合",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://p2hs.vzan.com/slowlive/798833473879633259/live.m3u8"
+ ],
+[
+  "昭化综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://live.zhgbtv.cn:3100/hlsram/live0/index.m3u8"
+ ],
+[
+  "仁寿综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "https://play.scrstv.com.cn/TV/xwzh.m3u8?auth_key=1724660870-0-0-a245e661caf0188f84e8e486754a80ce"
+ ],
+[
+  "会东综合",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "http://exfile.schdxww.com/nmip-media/channellive/channel100055/playlist.m3u8"
+ ],
+[
+  "青神综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://lmt.scqstv.cn/live1/live1.m3u8"
+ ],
+[
+  "安岳综合频道",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "https://aytvpull.ayrmt.com/live/zystream_1781506770.m3u8"
+ ],
+[
+  "德格综合",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "http://dgfile.ganzitv.com/nmip-media/channellive/channel101955/playlist.m3u8"
+ ],
+[
+  "汉源综合",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://m3u8channel-hy.yunxya.com/nmip-media/channellive/channel104355/playlist.m3u8"
+ ],
+[
+  "石棉综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "https://m3u8channel-sm.yunxya.com/nmip-media/channellive/channel100420/playlist.m3u8"
+ ],
+[
+  "峨边电视台",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://applive.iebrmt.cn/live/ls1.m3u8?txSecret=c9d94de7720d19569051c533a7ec43a9&txTime=8375D652"
+ ],
+[
+  "凉山新闻综合",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "https://www.ls666.com/tvlive/nmip-media/channellive/channel114103/playlist.m3u8"
+ ],
+[
+  "大英综合频道",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "http://zb.dyxrmt.cn:10086/hls/P6nlSMxSg/playlist.m3u8"
+ ],
+[
+  "华蓥综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://218.89.61.237:83/live/xwzh.m3u8"
+ ],
+[
+  "洪雅综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "https://dg1sy-livehls.migucloud.com/live/TIMV9AKA_C0/playlist.m3u8"
+ ],
+[
+  "犍为综合",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://p8.vzan.com/8376/040469647975556195/live.m3u8?zbid=8376&tpid=172902065"
+ ],
+[
+  "通江综合",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://dcpull.sctvcloud.com/live/04ea69fa018910006ae9ef0600000000/playlist.m3u8"
+ ],
+[
+  "烟台公共频道",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://live.yantaitv.cn/live/412a6764092149faa58f80a0fd8004e9/22bbe85c960145dc95fc25e699d0fb3a-1.m3u8"
+ ],
+[
+  "烟台新闻综合",
+  "",
+  "山东",
+  "1080p",
+  "HD",
+  "http://live.yantaitv.cn/live/212803c257394d429606a0815d20e3ce/710c510f5a5441cb8fc062e2dd3e1a76.m3u8"
+ ],
+[
+  "北川电视一套",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "http://dcpull.sctvcloud.com/live/561c239c01881000e4bfd3e600000000/playlist.m3u8"
+ ],
+[
+  "晋江市电视台",
+  "",
+  "福建",
+  "720p",
+  "HD",
+  "https://live.ijjnews.com/jjtv/sd/live.m3u8"
+ ],
+[
+  "长乐综合",
+  "",
+  "福建",
+  "1080p",
+  "HD",
+  "https://p8.vzan.com/slowlive/691013350462987151/live.m3u8"
+ ],
+[
+  "邵武新闻频道",
+  "",
+  "福建",
+  "1080p",
+  "HD",
+  "http://lxhls.yisoftai.com/live/hw_lxlive.m3u8"
+ ],
+[
+  "梧州新闻综合",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "http://live.wuzhourm.cn/xwzh/index.m3u8"
+ ],
+[
+  "梧州教育生活",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "http://live.wuzhourm.cn/jysh/index.m3u8"
+ ],
+[
+  "来宾综合频道",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "http://zb.gxlbamc.com:1935/live/lbzh.stream/playlist.m3u8"
+ ],
+[
+  "贵州移动电视",
+  "",
+  "贵州",
+  "720p",
+  "HD",
+  "https://qnhi-hls.gzstv.com/livegztv-hi/CH13_hi.m3u8"
+ ],
+[
+  "贵州法制频道",
+  "",
+  "贵州",
+  "720p",
+  "HD",
+  "https://qnhi-hls.gzstv.com/livegztv-hi/CH05_hi.m3u8"
+ ],
+[
+  "贵州经济频道",
+  "",
+  "贵州",
+  "720p",
+  "HD",
+  "https://qnhi-hls.gzstv.com/livegztv-hi/CH09_hi.m3u8"
+ ],
+[
+  "六盘水综合",
+  "",
+  "贵州",
+  "720p",
+  "HD",
+  "http://tvfile.xn--fiqu1a32ct1qyjec5c426avot4l8a.xn--55qw42g/nmip-media/channellive/channel110181/playlist.m3u8"
+ ],
+[
+  "贵州影视文艺",
+  "",
+  "贵州",
+  "720p",
+  "HD",
+  "https://qnhi-hls.gzstv.com/livegztv-hi/CH03_hi.m3u8"
+ ],
+[
+  "贵州大众生活",
+  "",
+  "贵州",
+  "720p",
+  "HD",
+  "https://qnhi-hls.gzstv.com/livegztv-hi/CH04_hi.m3u8"
+ ],
+[
+  "石阡新闻",
+  "",
+  "贵州",
+  "1080p",
+  "HD",
+  "http://cmsrtmp.todcy.cn/live/154/c6cc918d93fc47b1ad882de4c80eb496/c6cc918d93fc47b1ad882de4c80eb496.m3u8"
+ ],
+[
+  "望谟综合",
+  "",
+  "贵州",
+  "1080p",
+  "HD",
+  "http://cmsrtmp.todcy.cn/live/167/64df598530b044a68632460c53cffb09/64df598530b044a68632460c53cffb09.m3u8"
+ ],
+[
+  "南宁文旅",
+  "",
+  "广西",
+  "720p",
+  "HD",
+  "http://hls.nntv.cn/nnlive/WLSH_24.m3u8"
+ ],
+[
+  "三都新闻综合",
+  "",
+  "贵州",
+  "1080p",
+  "HD",
+  "http://cmsrtmp.todcy.cn/live/dcsd/7d313580bfea4e48bd72133f8c0a5206/7d313580bfea4e48bd72133f8c0a5206.m3u8"
+ ],
+[
+  "红河州新闻综合",
+  "",
+  "云南",
+  "720p",
+  "HD",
+  "https://live.hh.cn/hhtv1/index.m3u8"
+ ],
+[
+  "甘肃移动电视",
+  "",
+  "甘肃",
+  "720p",
+  "HD",
+  "https://live.gstv.com.cn/live/j6od116.m3u8"
+ ],
+[
+  "临夏市电视台",
+  "",
+  "甘肃",
+  "1080p",
+  "HD",
+  "http://124.152.34.102:8030/wCMq71/wCMq71_0.m3u8"
+ ],
+[
+  "玉门综合频道",
+  "",
+  "甘肃",
+  "1080p",
+  "HD",
+  "http://live.yumentv.cn:30600/hls/_PfBKgfNR/playlist.m3u8"
+ ],
+[
+  "伊犁汉语综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://110.153.180.106:55555/out_4/index.m3u8"
+ ],
+[
+  "喀什综合",
+  "",
+  "新疆",
+  "SD",
+  "SD",
+  "https://hls.quklive.com/live/play-sh-21.quklive.com/1777450703585117.m3u8?auth_key=2092810703-bca859063ba54d7e86a4f4062063ad93-0-50d562a8a9d92d1164de92cb6d54daea"
+ ],
+[
+  "日喀则藏语综合",
+  "",
+  "西藏",
+  "1080p",
+  "HD",
+  "https://console.rkzrm.cn:20323/8.m3u8"
+ ],
+[
+  "喀什二套",
+  "",
+  "新疆",
+  "SD",
+  "SD",
+  "https://hls.quklive.com/live/play-sh-21.quklive.com/1777511615189085.m3u8?auth_key=2092871636-a39d8614688744d0b170b856b086ba80-0-33900446b83fa0b5befeb6bedbcd51a0"
+ ],
+[
+  "巴音郭楞州综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "https://tvout.loulannews.com/bztv/1.m3u8?auth_key=1776679135-0-0-4ecf6a96e21b085b7c9ff97e7f07f9d1"
+ ],
+[
+  "巴音郭楞州维吾尔语",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "https://tvout.loulannews.com/bztv/3.m3u8?auth_key=1776679198-0-0-20cb76ede5873f9cc8164f6dc7ae1817"
+ ],
+[
+  "巴音郭楞州蒙语",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "https://tvout.loulannews.com/bztv/2.m3u8?auth_key=1776679180-0-0-dd777b72a7ed5965e073fb59db4d40fb"
+ ],
+[
+  "靖远综合频道",
+  "",
+  "甘肃",
+  "1080p",
+  "HD",
+  "https://play.kankanlive.com/live/1756882864967208.m3u8"
+ ],
+[
+  "巴音郭楞州教育",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "https://tvout.loulannews.com/bztv/4.m3u8?auth_key=1776679213-0-0-555047a122363c702a7fadbe494fdb0a"
+ ],
+[
+  "兵团六师五家渠新闻综合",
+  "",
+  "新疆",
+  "SD",
+  "SD",
+  "https://liveout.btzx.com.cn/62ds9e/d9vi5g.m3u8"
+ ],
+[
+  "兵团四师可克达拉综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://test5.btzx.com.cn/live/kkdl.stream/playlist.m3u8"
+ ],
+[
+  "兵团九师白杨电视台",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "https://liveout.btzx.com.cn/3pyc0h/dbfvwu.m3u8"
+ ],
+[
+  "呼图壁一套",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://222.80.186.118:8088/live/video.m3u8"
+ ],
+[
+  "兵团十三师新星综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://test5.btzx.com.cn/live/13TV.stream/playlist.m3u8"
+ ],
+[
+  "玛纳斯综合频道",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://218.84.127.245:1026/hls/main1/playlist.m3u8"
+ ],
+[
+  "疏附一套",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://36.96.215.58:6000/0.m3u8"
+ ],
+[
+  "疏附二套",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://36.96.215.58:6000/4.m3u8"
+ ],
+[
+  "晋城新闻",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "http://live.jinnews.com.cn/xwzh/sd/live.m3u8"
+ ],
+[
+  "奇台综合频道",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://117.146.76.46:9090/stream1/m2e2000.m3u8"
+ ],
+[
+  "晋城文化生活",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "http://live.jinnews.com.cn/ggpd/sd/live.m3u8"
+ ],
+[
+  "平顺综合",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "http://player4.juyun.tv/tv/149466149.m3u8"
+ ],
+[
+  "吕梁新闻频道",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://live.llxw.cn:8088/rftlive/b8786a5cba024cd0938dbd3268b058f5/b8786a5cba024cd0938dbd3268b058f5.m3u8"
+ ],
+[
+  "屯留综合频道",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://f3jok3az.live.sxmty.com/live/hls/ebaa2bf2e7f94dc79d4e642ac76d2415/0d97361a940348729fbd0ee3f4eb9e47.m3u8"
+ ],
+[
+  "壶关电视台",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "http://zmjp3jin.live.sxmty.com/live/hls/268fe96f955d496db37fb10bb887cda9/fc196029d289449ea524a94a95379a0d.m3u8"
+ ],
+[
+  "吕梁公共频道",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://live.llxw.cn:8088/rftlive/58f7e2682964437f96163ffc73f2d941/58f7e2682964437f96163ffc73f2d941.m3u8"
+ ],
+[
+  "平鲁综合频道",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "http://player4.juyun.tv/tv/167019161.m3u8"
+ ],
+[
+  "怀仁综合频道",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "http://1yp7hc5p.live.sxmty.com/live/hls/bff8529922344209985b6e49baa9555a/efa2543628fc4a7ea93d3d6c975f77dc.m3u8"
+ ],
+[
+  "安泽综合",
+  "",
+  "山西",
+  "SD",
+  "SD",
+  "https://qnwjgp6u.live.sxmty.com/live/hls/dbc13d75496d4203ae47dbefbc4ecec2/f6f863a0944346819c63bb413b5bd35c.m3u8"
+ ],
+[
+  "平遥新闻综合",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://tntgjhjb.live.sxmty.com/live/hls/3a4585ac11ec4e1bb07b419101b370c3/baf63e2b313440c2a25d7859f9b73b05-1.m3u8"
+ ],
+[
+  "隰县新闻综合",
+  "",
+  "山西",
+  "720p",
+  "HD",
+  "https://fpsfgptf.live.sxmty.com/live/hls/b41fb247f68048f893a7a1d320044ce8/790f46c0807048bf82894eaf4c88ccdb.m3u8"
+ ],
+[
+  "左云电视台",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://wu31afbh.live.sxmty.com/live/hls/c5a0ebd3e73b4c4cbc91ea3b9abf1f54/51859030f2384070bf5bedce43126f6b-1.m3u8"
+ ],
+[
+  "垣曲综合频道",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "https://media.yqrmt.com/hls/hd-live.m3u8"
+ ],
+[
+  "上党区电视台",
+  "",
+  "山西",
+  "1080p",
+  "HD",
+  "http://zhibo.czmarathon.net/cdd/TVLive.m3u8?auth_key=1724143889-0-0-929d4ecd8b7700822ec202b14ebc6c3c"
+ ],
+[
+  "咸阳综合频道",
+  "",
+  "陕西",
+  "1080p",
+  "HD",
+  "https://player24.juyun.tv/camera/157309154.m3u8?auth_key=1733564583784-0-0-92f976b779ce12608d89bd13b72cfe9d"
+ ],
+[
+  "内蒙古新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1769652054950003.m3u8"
+ ],
+[
+  "内蒙古农牧频道",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1769652168071023.m3u8"
+ ],
+[
+  "呼和浩特新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735545967595013.m3u8"
+ ],
+[
+  "包头新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735546150395017.m3u8"
+ ],
+[
+  "鄂尔多斯新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735546299241021.m3u8"
+ ],
+[
+  "兴安新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735546886977046.m3u8"
+ ],
+[
+  "巴彦淖尔新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735546423467029.m3u8"
+ ],
+[
+  "通辽新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735546745882037.m3u8"
+ ],
+[
+  "乌兰察布新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735546836103043.m3u8"
+ ],
+[
+  "阿拉善新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735547046115053.m3u8"
+ ],
+[
+  "乌海新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735546358166026.m3u8"
+ ],
+[
+  "呼伦贝尔新闻综合",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735546791130040.m3u8"
+ ],
+[
+  "锡林郭勒盟一套",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://play1-qk.nmtv.cn/live/1735546994821050.m3u8"
+ ],
+[
+  "乌海都市生活",
+  "",
+  "内蒙古",
+  "1080p",
+  "HD",
+  "http://live.wuhainews.org.cn/dssh/sd/live.m3u8"
+ ],
+[
+  "锦州新闻综合",
+  "",
+  "辽宁",
+  "1080p",
+  "HD",
+  "https://srs.beijihainews.com.cn/video/jinzhou1/index.m3u8"
+ ],
+[
+  "锦州教育频道",
+  "",
+  "辽宁",
+  "1080p",
+  "HD",
+  "https://srs.beijihainews.com.cn/video/jinzhou2/index.m3u8"
+ ],
+[
+  "YBTV-1",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "https://srs.iybtv.cn/video/YBTV11/index.m3u8"
+ ],
+[
+  "YBTV-2",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "https://srs.iybtv.cn/video/YBTV21/index.m3u8"
+ ],
+[
+  "长春文旅体育",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "https://p2hs.vzan.com/slowlive/899255696274582649/live.m3u8"
+ ],
+[
+  "长春市民生活",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "https://p2hs.vzan.com/slowlive/448284006867552616/live.m3u8"
+ ],
+[
+  "白山旅游生活",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream8.jlntv.cn/baishan2/playlist.m3u8"
+ ],
+[
+  "白城新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream2.jlntv.cn/baicheng1/sd/live.m3u8"
+ ],
+[
+  "双阳综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream11.jlntv.cn/shuangyang/sd/live.m3u8"
+ ],
+[
+  "榆树综合频道",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream11.jlntv.cn/yushuds/sd/live.m3u8"
+ ],
+[
+  "镇赉综合频道",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream6.jlntv.cn/zl/playlist.m3u8"
+ ],
+[
+  "江源综合频道",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream10.jlntv.cn/jiangyuantv/sd/live.m3u8"
+ ],
+[
+  "靖宇综合频道",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream8.jlntv.cn/jytv/sd/live.m3u8"
+ ],
+[
+  "龙井综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream8.jlntv.cn/ljtv/sd/live.m3u8"
+ ],
+[
+  "临江综合频道",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream8.jlntv.cn/linjiang/playlist.m3u8"
+ ],
+[
+  "公主岭综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream5.jlntv.cn/gzl/sd/live.m3u8"
+ ],
+[
+  "洮南新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream5.jlntv.cn/tn/playlist.m3u8"
+ ],
+[
+  "大安新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream6.jlntv.cn/da/playlist.m3u8"
+ ],
+[
+  "桦甸综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream10.jlntv.cn/huadian/sd/live.m3u8"
+ ],
+[
+  "通榆综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream6.jlntv.cn/ty/playlist.m3u8"
+ ],
+[
+  "梨树综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream6.jlntv.cn/ls/playlist.m3u8"
+ ],
+[
+  "永吉综合频道",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream10.jlntv.cn/yongji/sd/live.m3u8"
+ ],
+[
+  "东辽综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream5.jlntv.cn/dl/sd/live.m3u8"
+ ],
+[
+  "扶余综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream6.jlntv.cn/fy/playlist.m3u8"
+ ],
+[
+  "前郭综合频道",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream2.jlntv.cn/qg/sd/live.m3u8"
+ ],
+[
+  "伊通综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream6.jlntv.cn/yt/playlist.m3u8"
+ ],
+[
+  "图们综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream6.jlntv.cn/tm/playlist.m3u8"
+ ],
+[
+  "吉林纪录片",
+  "",
+  "吉林",
+  "1080p",
+  "HD",
+  "http://lsfb.avap.jilintv.cn/zqvk7vpj/channel/da805d8d77a24db8aaa62328eb6d874e/index.m3u8"
+ ],
+[
+  "黑龙江影视",
+  "",
+  "黑龙江",
+  "720p",
+  "HD",
+  "https://idclive.hljtv.com:4430/live/hljys_hd.m3u8"
+ ],
+[
+  "黑龙江新闻法治",
+  "",
+  "黑龙江",
+  "720p",
+  "HD",
+  "https://idclive.hljtv.com:4430/live/hljxw_hd.m3u8"
+ ],
+[
+  "绥化综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://liveplaysr.dbw.cn/lsdream/amzPoBP/1000/live.m3u8"
+ ],
+[
+  "长白新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://hplayer1.juyun.tv/camera/11347146.m3u8"
+ ],
+[
+  "大庆新闻综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://masterpull.hljtv.com/live/4WdrZLCq.m3u8"
+ ],
+[
+  "伊春新闻综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/yichun.m3u8"
+ ],
+[
+  "黑河新闻综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://liveplaysr.dbw.cn/lsdream/86qwqcs/1024/live.m3u8"
+ ],
+[
+  "佳木斯新闻综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/jiamusi.m3u8"
+ ],
+[
+  "大兴安岭新闻综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/daxinganling.m3u8"
+ ],
+[
+  "桦川新闻综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://masterpull.hljtv.com/live/NYQcW0fS.m3u8"
+ ],
+[
+  "肇源综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://masterpull.hljtv.com/live/XkQg7QSI.m3u8"
+ ],
+[
+  "鹤岗新闻综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/hegang.m3u8"
+ ],
+[
+  "安达综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/anda.m3u8"
+ ],
+[
+  "汤原综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/tangyuan.m3u8"
+ ],
+[
+  "桦南综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/huanan.m3u8"
+ ],
+[
+  "庆安综合",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "https://rmplive.hljtv.com/live/qingan.m3u8"
+ ],
+[
+  "望奎综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/wangkui.m3u8"
+ ],
+[
+  "肇东综合",
+  "",
+  "黑龙江",
+  "720p",
+  "HD",
+  "https://rmplive.hljtv.com/live/zhaodong.m3u8"
+ ],
+[
+  "巴彦电视台",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/bayan.m3u8"
+ ],
+[
+  "尚志综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/shangzhi.m3u8"
+ ],
+[
+  "依兰综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/yilan.m3u8"
+ ],
+[
+  "五常综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/wuchang.m3u8"
+ ],
+[
+  "嫩江综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/nenjiang.m3u8"
+ ],
+[
+  "孙吴综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/sunwu.m3u8"
+ ],
+[
+  "五大连池综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/wudalianchi.m3u8"
+ ],
+[
+  "东宁综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/dongning.m3u8"
+ ],
+[
+  "呼兰综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/hulan.m3u8"
+ ],
+[
+  "海林综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/hailin.m3u8"
+ ],
+[
+  "林口综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/linkou.m3u8"
+ ],
+[
+  "绥芬河综合",
+  "",
+  "黑龙江",
+  "720p",
+  "HD",
+  "https://rmplive.hljtv.com/live/suifenhe.m3u8"
+ ],
+[
+  "富裕综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "http://221.209.44.174:1980/hls/1001.m3u8"
+ ],
+[
+  "青冈综合",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "https://rmplive.hljtv.com/live/qinggang.m3u8"
+ ],
+[
+  "铁力综合频道",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/tieli.m3u8"
+ ],
+[
+  "拜泉综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/baiquan.m3u8"
+ ],
+[
+  "逊克综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://masterpull.hljtv.com/live/a0CULO9O.m3u8"
+ ],
+[
+  "龙江综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/longjiang.m3u8"
+ ],
+[
+  "讷河综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/nehe.m3u8"
+ ],
+[
+  "依安综合",
+  "",
+  "黑龙江",
+  "720p",
+  "HD",
+  "https://rmplive.hljtv.com/live/yian.m3u8"
+ ],
+[
+  "克东综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/kedong.m3u8"
+ ],
+[
+  "虎林综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/hulin.m3u8"
+ ],
+[
+  "鸡东综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/jidong.m3u8"
+ ],
+[
+  "漠河综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/mohe.m3u8"
+ ],
+[
+  "塔河综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/tahe.m3u8"
+ ],
+[
+  "勃利综合频道",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/boli.m3u8"
+ ],
+[
+  "饶河综合",
+  "",
+  "黑龙江",
+  "1080p",
+  "HD",
+  "https://rmplive.hljtv.com/live/raohe.m3u8"
+ ],
+[
+  "河北4K",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://event.pull.hebtv.com:443/live/live101.m3u8"
+ ],
+[
+  "张家口一套",
+  "",
+  "河北",
+  "720p",
+  "HD",
+  "https://nlive.zjkgdcs.com:8572/live/xwzhpd.m3u8"
+ ],
+[
+  "枣强综合",
+  "",
+  "河北",
+  "SD",
+  "SD",
+  "http://hbzqdb.chinashadt.com:1937/live/zqzh.stream_360p/playlist.m3u8"
+ ],
+[
+  "张家口二套",
+  "",
+  "河北",
+  "720p",
+  "HD",
+  "https://nlive.zjkgdcs.com:8572/live/zjktv2.m3u8"
+ ],
+[
+  "石家庄新闻综合",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://live.sjzntv.cn/rftlive/809631088acd4294b547de1b96bb0001/809631088acd4294b547de1b96bb0001.m3u8"
+ ],
+[
+  "石家庄城市服务",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://live.sjzntv.cn/rftlive/0060c91216b1474aaefacdf48dac0d17/0060c91216b1474aaefacdf48dac0d17.m3u8"
+ ],
+[
+  "石家庄文化娱乐",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://live.sjzntv.cn/rftlive/849ad206f7744df093416f1f546d370a/849ad206f7744df093416f1f546d370a.m3u8"
+ ],
+[
+  "玉田综合频道",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://jiyunyutian-live.hebccw.cn/live/1e26826732784c058b8bf0c61f655342_M1080P.m3u8?txSecret=47633403f30a1f0ca6fdde2786c9660a&txTime=6B352A80"
+ ],
+[
+  "纬来体育",
+  "",
+  "港澳台",
+  "1080p",
+  "HD",
+  "https://hlsz.yjjcfw.com/live/vl.m3u8?expire=1786948372&sign=2e4a56b89fe644db147552011f972714"
+ ],
+[
+  "好消息综合台",
+  "",
+  "港澳台",
+  "720p",
+  "HD",
+  "https://dqhxk7sbp7xog.cloudfront.net/hls-live/goodtv/_definst_/liveevent/live-ch1-2.m3u8"
+ ],
+[
+  "衡水新闻综合",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://tvfile.hscmw.cn/live/hshstv1.m3u8"
+ ],
+[
+  "衡水经济科教",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "http://hls.hsrtv.cn/live/hshstv2.m3u8"
+ ],
+[
+  "TVBS新闻",
+  "",
+  "港澳台",
+  "1080p",
+  "HD",
+  "https://d2jc41c1shgcol.cloudfront.net/live/tvbsnewsqt/playlist.m3u8"
+ ],
+[
+  "LIVE三立",
+  "",
+  "港澳台",
+  "1080p",
+  "HD",
+  "https://d2jc41c1shgcol.cloudfront.net/live/setnewsrtmp/playlist.m3u8"
+ ],
+[
+  "东森新闻",
+  "",
+  "港澳台",
+  "1080p",
+  "HD",
+  "https://d2jc41c1shgcol.cloudfront.net/live/EBCNews/playlist.m3u8"
+ ],
+[
+  "华视新闻",
+  "",
+  "港澳台",
+  "1080p",
+  "HD",
+  "https://d2jc41c1shgcol.cloudfront.net/live/ctsnewsqt/playlist.m3u8"
+ ],
+[
+  "民视新闻",
+  "",
+  "港澳台",
+  "1080p",
+  "HD",
+  "https://d2jc41c1shgcol.cloudfront.net/live/ftvnewsqt/playlist.m3u8"
+ ],
+[
+  "三立新闻",
+  "",
+  "港澳台",
+  "1080p",
+  "HD",
+  "https://d2jc41c1shgcol.cloudfront.net/live/iNEWS/playlist.m3u8"
+ ],
+[
+  "中天新闻",
+  "",
+  "港澳台",
+  "1080p",
+  "HD",
+  "https://d2jc41c1shgcol.cloudfront.net/live/CtiNEWS1/playlist.m3u8"
+ ],
+[
+  "中视新闻",
+  "",
+  "港澳台",
+  "1080p",
+  "HD",
+  "https://d2jc41c1shgcol.cloudfront.net/live/ctvnewsqt/playlist.m3u8"
+ ],
+[
+  "Pet Club TV",
+  "",
+  "境外",
+  "720p",
+  "HD",
+  "https://petclub-samsungaus.amagi.tv/playlist.m3u8"
+ ],
+[
+  "苏州4K",
+  "",
+  "江苏",
+  "4K",
+  "4K",
+  "https://tylive.kan0512.com/norecord/csztv4k_4k.m3u8"
+ ],
+[
+  "安徽固镇影视",
+  "",
+  "安徽",
+  "SD",
+  "SD",
+  "http://www.guzhenm.com:7004/hls/hd-live.m3u8"
+ ],
+[
+  "福建云霄综合",
+  "",
+  "福建",
+  "1080p",
+  "HD",
+  "http://live.zzyxxw.com:85/live/xwzh.m3u8"
+ ],
+[
+  "河北荆门公共",
+  "",
+  "湖北",
+  "1080p",
+  "HD",
+  "http://stream.jmtv.com.cn/ngpd/sd/live.m3u8"
+ ],
+[
+  "河北荆门教育",
+  "",
+  "湖北",
+  "1080p",
+  "HD",
+  "http://stream.jmtv.com.cn/ggsh/sd/live.m3u8"
+ ],
+[
+  "河北衡山",
+  "",
+  "河北",
+  "720p",
+  "HD",
+  "http://live.hznet.tv:1935/live/live1/500K/tzwj_video.m3u8"
+ ],
+[
+  "河南 新野综合",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "http://tvpull.dxhmt.cn:9081/tv/11329-1.m3u8"
+ ],
+[
+  "河南鹤岗新闻综合",
+  "",
+  "黑龙江",
+  "720p",
+  "HD",
+  "http://live.hznet.tv:1935/live/live2/500K/tzwj_video.m3u8"
+ ],
+[
+  "河南延津综合",
+  "",
+  "河南",
+  "1080p",
+  "HD",
+  "http://tvpull.dxhmt.cn:9081/tv/10726-1.m3u8"
+ ],
+[
+  "黑龙江哈尔滨娱乐",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "http://stream.hrbtv.net/ylpd/sd/live.m3u8"
+ ],
+[
+  "黑龙江哈尔滨生活",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "http://stream.hrbtv.net/shpd/sd/live.m3u8"
+ ],
+[
+  "黑龙江公共农业",
+  "",
+  "黑龙江",
+  "720p",
+  "HD",
+  "https://idclive.hljtv.com:4430/live/hljgg_hd.m3u8?zheild"
+ ],
+[
+  "黑龙江哈尔滨新闻",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "http://stream.hrbtv.net/xwzh/sd/live.m3u8"
+ ],
+[
+  "黑龙江哈尔滨影视",
+  "",
+  "黑龙江",
+  "SD",
+  "SD",
+  "http://stream.hrbtv.net/yspd/sd/live.m3u8"
+ ],
+[
+  "湖北江夏新闻综合",
+  "",
+  "湖北",
+  "SD",
+  "SD",
+  "http://59.175.226.142:280/gb28181/xwzh.m3u8"
+ ],
+[
+  "黑龙江影",
+  "",
+  "黑龙江",
+  "720p",
+  "HD",
+  "https://idclive.hljtv.com:4430/live/hljys_hd.m3u8?zheild"
+ ],
+[
+  "吉林 汪清综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream5.jlntv.cn/wq/sd/live.m3u8"
+ ],
+[
+  "吉林辉南新闻综合",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream5.jlntv.cn/hn/sd/live.m3u8"
+ ],
+[
+  "吉林长白山电视台",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream8.jlntv.cn/cbstv/sd/live.m3u8"
+ ],
+[
+  "江苏句容党建频道",
+  "",
+  "江苏",
+  "SD",
+  "SD",
+  "http://jrlive.jrntv.com/live/_definst_/dangjians/playlist.m3u8"
+ ],
+[
+  "江苏句容生活",
+  "",
+  "江苏",
+  "SD",
+  "SD",
+  "http://jrlive.jrntv.com/live/_definst_/shenghuos/playlist.m3u8"
+ ],
+[
+  "江苏句容影视",
+  "",
+  "江苏",
+  "SD",
+  "SD",
+  "http://jrlive.jrntv.com/live/_definst_/yingshis/playlist.m3u8"
+ ],
+[
+  "浙江衢州龙游综合",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "https://l.cztvcloud.com/channels/lantian/SXlongyou1/720p.m3u8"
+ ],
+[
+  "浙江衢州龙游生活",
+  "",
+  "浙江",
+  "720p",
+  "HD",
+  "https://l.cztvcloud.com/channels/lantian/SXlongyou2/720p.m3u8"
+ ],
+[
+  "浙江诸暨新闻综合",
+  "",
+  "浙江",
+  "1080p",
+  "HD",
+  "http://l.cztvcloud.com/channels/lantian/SXzhuji3/720p.m3u8"
+ ],
+[
+  "松原公共频道",
+  "",
+  "吉林",
+  "720p",
+  "HD",
+  "http://stream8.jlntv.cn/sytv2/sd/live.m3u8"
+ ],
+[
+  "集安综合频道",
+  "",
+  "吉林",
+  "SD",
+  "SD",
+  "http://stream2.jlntv.cn/ja/sd/live.m3u8"
+ ],
+[
+  "沐川综合频道",
+  "",
+  "四川",
+  "1080p",
+  "HD",
+  "http://tvfile.mcrm.org.cn/nmip-media/channellive/channel103064/playlist.m3u8"
+ ],
+[
+  "石河子新闻综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://124.88.144.73:1935/live/xwzh/playlist.m3u8"
+ ],
+[
+  "可克达拉综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://test5.btzx.com.cn:80/live/kkdl.stream/playlist.m3u8"
+ ],
+[
+  "CGTN纪录",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "https://english-livebkali.cgtn.com/live/doccgtn_0.m3u8"
+ ],
+[
+  "CGTN英语",
+  "",
+  "央视",
+  "1080p",
+  "HD",
+  "https://english-livebkali.cgtn.com/live/encgtn_0.m3u8"
+ ],
+[
+  "云霄综合",
+  "",
+  "福建",
+  "SD",
+  "1920x1080",
+  "https://live.zzyxxw.com:2443/live/xwzh.m3u8"
+ ],
+[
+  "嘉兴新闻综合",
+  "",
+  "浙江",
+  "SD",
+  "1920x1080",
+  "http://tvfile.jyrmt.cn:80/nmip-media/channellive/channel104452/playlist.m3u8"
+ ],
+[
+  "广州综合",
+  "",
+  "广东",
+  "SD",
+  "1280x720",
+  "https://tencentplay.gztv.com/live/zonghes.m3u8?txSecret=439b0fd2cf766b363c93a59cbcbe1370&txTime=18d00acf488"
+ ],
+[
+  "怀仁综合",
+  "",
+  "山西",
+  "SD",
+  "1920x1080",
+  "https://1yp7hc5p.live.sxmty.com/live/hls/bff8529922344209985b6e49baa9555a/efa2543628fc4a7ea93d3d6c975f77dc-1.m3u8"
+ ],
+[
+  "旺苍新闻综合",
+  "",
+  "四川",
+  "SD",
+  "1920x1080",
+  "http://channel.wcrmt.cn:80/nmip-media/channellive/channel105268/playlist.m3u8"
+ ],
+[
+  "武进生活",
+  "",
+  "江苏",
+  "SD",
+  "720x576",
+  "http://live.wjyanghu.com/live/CH2.m3u8"
+ ],
+[
+  "湖州新闻综合",
+  "",
+  "浙江",
+  "SD",
+  "1280x720",
+  "http://hzcm-live.media.hugd.com/3f5fa7d64c7c46a38c6bd8ad35e836cc/65128273761b4731ae53729ea6dcf932.m3u8?auth_key=2277598215-9d21c15111244bea8d298c361d31a72e-0-d031198f58d44b0e91ba2e3f3b188865"
+ ],
+[
+  "白银综合",
+  "",
+  "甘肃",
+  "SD",
+  "1920x1080",
+  "http://play.kankanlive.com/live/1720408089419110.m3u8"
+ ],
+[
+  "象山综合",
+  "",
+  "浙江",
+  "SD",
+  "1920x1080",
+  "http://play-sh13.quklive.com/live/1702360350551252.m3u8?auth_key=2037107484-800189c57a5a44d3b823b60cf84f6756-0-a6f6828a62d5c167cff5e68735fa0d39"
+ ],
+[
+  "西峰综合",
+  "",
+  "甘肃",
+  "SD",
+  "1280x720",
+  "https://play.kankanlive.com/live/1683944827526991.m3u8"
+ ],
+[
+  "湖南卫视",
+  "",
+  "卫视",
+  "4K",
+  "3840x2160",
+  "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8|http://218.13.138.139:59901/tsfile/live/0128_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0142_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0128_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "延边卫视",
+  "",
+  "卫视",
+  "SD",
+  "1920x1080",
+  "https://srs.iyb983.cn/video/CYS/index.m3u8"
+ ],
+[
+  "东方卫视4K",
+  "",
+  "卫视",
+  "SD",
+  "1920x1080",
+  "https://bp-resource-dfl.bestv.cn/148/3/video.m3u8"
+ ],
+[
+  "浙江卫视",
+  "",
+  "卫视",
+  "SD",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1043_1.m3u8?key=txiptv&playlive=1&authid=0|http://ali-xwl.cztv.com/live/channel011080Plxw.m3u8"
+ ],
+[
+  "南国都市",
+  "",
+  "广东",
+  "SD",
+  "1920x1080",
+  "https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=550af55c0ea34ce492748481415b6dfa&txTime=1903e7b17de"
+ ],
+[
+  "诸暨新闻综合",
+  "",
+  "浙江",
+  "SD",
+  "1920x1080",
+  "https://l.cztvcloud.com/channels/lantian/SXzhuji3/720p.m3u8"
+ ],
+[
+  "浙江钱江都市",
+  "",
+  "浙江",
+  "SD",
+  "1920x1080",
+  "http://ali-xwl.cztv.com/live/channel021080Plxw.m3u8"
+ ],
+[
+  "CGTN纪录",
+  "",
+  "央视",
+  "SD",
+  "1280x720",
+  "https://0472.org/hls/cgtnd.m3u8"
+ ],
+[
+  "津南一套",
+  "",
+  "天津",
+  "SD",
+  "720x576",
+  "http://play.jinnantv.top/live/JNTV1.m3u8?ztianjd"
+ ],
+[
+  "青海卫视",
+  "",
+  "卫视",
+  "SD",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1060_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0140_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "青岛影视频道",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "https://video10.qtv.com.cn/drm/qtv3at/manifest.m3u8"
+ ],
+[
+  "海口生活娱乐频道",
+  "",
+  "海南",
+  "720p",
+  "HD",
+  "https://live2.hkbtv.cn/live/tv2502.m3u8"
+ ],
+[
+  "海口城乡经济频道",
+  "",
+  "海南",
+  "720p",
+  "HD",
+  "https://live2.hkbtv.cn/live/tv2503.m3u8"
+ ],
+[
+  "海南卫视",
+  "",
+  "海南",
+  "1080p",
+  "HD",
+  "http://120.76.248.139/live/bfgd/4200000473.m3u8|http://61.138.99.166:10080/hls/99/index.m3u8"
+ ],
+[
+  "湖南电视剧",
+  "",
+  "湖南",
+  "4K",
+  "4K",
+  "http://218.77.84.102:85/tsfile/live/148/2004_1.m3u8?key=txiptv"
+ ],
+[
+  "嵊泗综合",
+  "",
+  "浙江",
+  "4K",
+  "4K",
+  "http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8?zzhed"
+ ],
+[
+  "江津新闻综合",
+  "",
+  "重庆",
+  "1080p",
+  "HD",
+  "http://222.179.155.21:1935/ch1.m3u8"
+ ],
+[
+  "阿里郎",
+  "",
+  "西藏",
+  "720p",
+  "HD",
+  "http://amdlive.ctnd.com.edgesuite.net/arirang_1ch/smil:arirang_1ch.smil/chunklist_b3256000_sleng.m3u8"
+ ],
+[
+  "福建少儿",
+  "",
+  "福建",
+  "720p",
+  "HD",
+  "http://183.250.156.180:9999/newlive/live/hls/26/live.m3u8"
+ ],
+[
+  "江西卫视",
+  "",
+  "卫视",
+  "SD",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1061_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0138_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0138_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "新余新闻综合",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "http://175.178.86.156:8001/hls/w_MGyzT4AuoD4I3TRAoQxjGRQwg74r0M/playlist.m3u8"
+ ],
+[
+  "WXTV",
+  "https://i.imgur.com/s8tiTeb.png",
+  "境外",
+  "SD",
+  "SD",
+  "https://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/chunklist_w1177047531.m3u8"
+ ],
+[
+  "红牛REDBULL TV",
+  "",
+  "境外",
+  "1080p",
+  "HD",
+  "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master_3360.m3u8"
+ ],
+[
+  "剑阁综合",
+  "",
+  "四川",
+  "SD",
+  "SD",
+  "https://m3u8.channel.dzsm.com/nmip-media/channellive/channel105549/playlist.m3u8"
+ ],
+[
+  "新疆卫视",
+  "",
+  "卫视",
+  "1080p",
+  "1920x1080",
+  "http://218.84.12.186:8001/hls/main/playlist.m3u8?zxinjd;http://218.84.12.186:8001/hls/main/playlist.m3u8zxinjd|http://183.239.248.218:8181/tsfile/live/0110_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0110_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "广元综合",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://m3u8.channel.dzsm.com/nmip-media/channellive/channel100999/playlist.m3u8"
+ ],
+[
+  "广元公共",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "https://m3u8.channel.dzsm.com/nmip-media/channellive/channel101257/playlist.m3u8"
+ ],
+[
+  "江苏卫视",
+  "",
+  "卫视",
+  "720p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1044_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0127_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "黑龙江卫视",
+  "",
+  "卫视",
+  "1080p",
+  "HD",
+  "https://idclive.hljtv.com:4430/live/hljws_own.m3u8"
+ ],
+[
+  "玉林新闻综合",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "http://51742.hlsplay.aodianyun.com/tv_radio_51742/tv_channel_3289.m3u8?auth_key=4846965841-0-0-9764667fa15da8675d9343a9d685e93b&extra_key=3G7phQNujucfjDfVZX7XtFsfMjeELWIZpjNRADdYpRWOUdAykIw7RkxbAmiF9U934MKf8LNlRPUVp9ooT4UEvKJQlaJrZuMqJnw-UvayII5G4kw7jFgAqhhjpD4DC7gyZEtynT7zMnF8xzE3J1g6soaagSkmkag_tsjqRTH1zeM"
+ ],
+[
+  "江川综合",
+  "",
+  "云南",
+  "720p",
+  "HD",
+  "https://zb-live.ynurl.com/jiangchuan/ad8dc86f-f35a-4203-85f0-dfd0eef52d18.m3u8"
+ ],
+[
+  "陕西体育",
+  "",
+  "陕西",
+  "SD",
+  "SD",
+  "http://gxlive.snrtv.com/sx7-SD.m3u8"
+ ],
+[
+  "淮北矿业新闻综合",
+  "",
+  "安徽",
+  "1080p",
+  "HD",
+  "http://xcblive.hbcoal.com/3/sd/live.m3u8"
+ ],
+[
+  "吉木萨尔综合",
+  "",
+  "新疆",
+  "1080p",
+  "HD",
+  "http://218.31.201.189:9000/api/material/local/mnt/shiping1/prog_index.m3u8"
+ ],
+[
+  "湖南都市",
+  "",
+  "湖南",
+  "4K",
+  "4K",
+  "http://218.77.84.102:85/tsfile/live/147/2003_1.m3u8?key=txiptv"
+ ],
+[
+  "泸州科教频道",
+  "",
+  "四川",
+  "720p",
+  "HD",
+  "http://m3u8.channel.luzhoubs.com/nmip-media/channellive/channel103074/playlist.m3u8"
+ ],
+[
+  "新余公共频道",
+  "",
+  "江西",
+  "1080p",
+  "HD",
+  "http://175.178.86.156:8001/hls/EjS3mAHmjLkHp_QRbjPFmrHrjM3zm2rsa/playlist.m3u8"
+ ],
+[
+  "半岛电视台",
+  "",
+  "境外",
+  "720p",
+  "HD",
+  "https://epg.pw/stream/0b732899375b36eab58d7a77b4943066b480d947237f75d07721b3a87fbd4065.m3u8"
+ ],
+[
+  "辽宁卫视",
+  "",
+  "卫视",
+  "720p",
+  "1920x1080",
+  "http://218.13.138.139:59901/tsfile/live/0121_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0121_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "唯心電視",
+  "",
+  "境外",
+  "SD",
+  "SD",
+  "http://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/playlist.m3u8"
+ ],
+[
+  "广东卫视",
+  "",
+  "卫视",
+  "1080p",
+  "1920x1080",
+  "http://110.72.84.44:808/hls/11/index.m3u8|http://183.239.248.218:8181/tsfile/live/0115_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "天津卫视",
+  "",
+  "卫视",
+  "576p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1050_1.m3u8?key=txiptv&playlive=1&authid=0|http://222.169.85.8:9901/tsfile/live/0135_1.m3u8?key=txiptv&playlive=1&authid=0|http://218.13.138.139:59901/tsfile/live/0135_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/20/index.m3u8"
+ ],
+[
+  "山东卫视",
+  "",
+  "卫视",
+  "576p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1051_1.m3u8?key=txiptv&playlive=1&authid=0|http://222.169.85.8:9901/tsfile/live/0131_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0131_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0131_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/35/index.m3u8"
+ ],
+[
+  "河南卫视",
+  "",
+  "卫视",
+  "576p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1085_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/49/index.m3u8|http://183.239.248.218:8181/tsfile/live/0139_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "四川卫视",
+  "",
+  "卫视",
+  "576p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1052_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/44/index.m3u8|http://183.239.248.218:8181/tsfile/live/0123_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0125_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0111_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "宁夏卫视",
+  "",
+  "卫视",
+  "576p",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1089_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/50/index.m3u8|http://183.239.248.218:8181/tsfile/live/0112_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "广西卫视",
+  "",
+  "卫视",
+  "576p",
+  "SD",
+  "http://183.237.95.108:9901/tsfile/live/1063_1.m3u8?key=txiptv&playlive=1&authid=0|http://110.72.84.44:808/hls/42/index.m3u8|http://218.13.138.139:59901/tsfile/live/0113_1.m3u8?key=txiptv&playlive=1&authid=0|http://112.27.5.218:9901/tsfile/live/faacts/0113_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "深圳卫视",
+  "",
+  "卫视",
+  "c671",
+  "1920x1080",
+  "http://218.13.138.139:59901/tsfile/live/0126_1.m3u8?key=txiptv&playlive=1&authid=0|http://127.0.0.1:8321/sz?c=%E6%B7%B1%E5%9C%B3%E5%8D%AB%E8%A7%86"
+ ],
+[
+  "湖北卫视",
+  "",
+  "卫视",
+  "c672",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1049_1.m3u8?key=txiptv&playlive=1&authid=0|http://218.13.138.139:59901/tsfile/live/0117_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "东南卫视",
+  "",
+  "卫视",
+  "c673",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1065_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0137_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "甘肃卫视",
+  "",
+  "卫视",
+  "c1347",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1087_1.m3u8?key=txiptv&playlive=1&authid=0|http://218.13.138.139:59901/tsfile/live/0143_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0116_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "云南卫视",
+  "",
+  "卫视",
+  "c1349",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1086_1.m3u8?key=txiptv&playlive=1&authid=0|http://218.13.138.139:59901/tsfile/live/0119_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0119_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "安徽卫视",
+  "",
+  "卫视",
+  "c1351",
+  "1920x1080",
+  "http://183.237.95.108:9901/tsfile/live/1054_1.m3u8?key=txiptv&playlive=1&authid=0|http://183.239.248.218:8181/tsfile/live/0130_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "贵州卫视",
+  "",
+  "卫视",
+  "c1353",
+  "1920x1080",
+  "http://218.13.138.139:59901/tsfile/live/0120_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "兵团卫视",
+  "",
+  "卫视",
+  "c1355",
+  "1920x1080",
+  "http://218.13.138.139:59901/tsfile/live/0115_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "厦门卫视",
+  "",
+  "卫视",
+  "720p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1055_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "贵港新闻综合",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "http://110.72.84.44:808/hls/7/index.m3u8|http://110.72.84.64:808/hls/7/index.m3u8"
+ ],
+[
+  "平南综合频道",
+  "",
+  "广西",
+  "576p",
+  "SD",
+  "http://110.72.84.44:808/hls/6/index.m3u8|http://110.72.84.64:808/hls/6/index.m3u8"
+ ],
+[
+  "广西公共",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "http://110.72.84.44:808/hls/202/index.m3u8|http://110.72.84.64:808/hls/202/index.m3u8"
+ ],
+[
+  "广西新闻",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "http://110.72.84.44:808/hls/206/index.m3u8|http://110.72.84.64:808/hls/206/index.m3u8"
+ ],
+[
+  "广西综艺",
+  "",
+  "广西",
+  "1080p",
+  "HD",
+  "http://110.72.84.44:808/hls/334/index.m3u8|http://110.72.84.64:808/hls/334/index.m3u8"
+ ],
+[
+  "农林卫视",
+  "",
+  "其他",
+  "576p",
+  "SD",
+  "http://110.72.84.44:808/hls/18/index.m3u8|http://110.72.84.64:808/hls/18/index.m3u8"
+ ],
+[
+  "中国教育1",
+  "",
+  "其他",
+  "576p",
+  "SD",
+  "http://110.72.84.44:808/hls/129/index.m3u8|http://110.72.84.64:808/hls/129/index.m3u8"
+ ],
+[
+  "卡酷动漫",
+  "",
+  "少儿",
+  "576p",
+  "SD",
+  "http://110.72.84.44:808/hls/138/index.m3u8|http://110.72.84.64:808/hls/138/index.m3u8"
+ ],
+[
+  "广东影视",
+  "",
+  "广东",
+  "576p",
+  "SD",
+  "http://110.72.84.44:808/hls/59/index.m3u8|http://110.72.84.64:808/hls/59/index.m3u8"
+ ],
+[
+  "岭南戏曲",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1093_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+[
+  "广东经济科教",
+  "",
+  "广东",
+  "1080p",
+  "HD",
+  "http://183.237.95.108:9901/tsfile/live/1035_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ]];
+var CAMS=[
+["五四广场","http://video10.qtv.com.cn/aqdwsgc2022/manifest.m3u8","SD"],
+["奥帆中心","http://video10.qtv.com.cn/aqdafzx2022/manifest.m3u8","SD"],
+["市南：胶宁高架福州路口南段","http://video10.qtv.com.cn/sxt3/manifest.m3u8","SD"],
+["市南：快速路大润发、南京路方向","http://video10.qtv.com.cn/sxt1/manifest.m3u8","SD"],
+["市南：胶宁高架银川西路、宁夏路下桥口","http://video10.qtv.com.cn/sxt2/manifest.m3u8","SD"],
+["澳门 100","https://streaming1.dsatmacau.com/traffic/b1300.m3u8","SD"],
+["澳门 101","https://streaming1.dsatmacau.com/traffic/m2110.m3u8","SD"],
+["澳门 102","https://streaming1.dsatmacau.com/traffic/m1067.m3u8","SD"],
+["澳门 103","https://streaming1.dsatmacau.com/traffic/m2116.m3u8","SD"],
+["韩国 CC0003000","https://its.ansan.go.kr:50004/live/1070_FHD.stream/playlist.m3u8","SD"],
+["韩国 CC0004000","https://its.ansan.go.kr:50004/live/1080_FHD.stream/playlist.m3u8","SD"],
+["韩国 CC0005000","https://its.ansan.go.kr:50004/live/1090_FHD.stream/playlist.m3u8","SD"],
+["韩国 CC0006000","https://its.ansan.go.kr:50004/live/1100_FHD.stream/playlist.m3u8","SD"],
+];
+
+var $=function(id){return document.getElementById(id)};
+var CATS=[["All","全部"],["央视","央视"],["卫视","卫视"],["北京","北京"],["上海","上海"],["天津","天津"],["重庆","重庆"],["河北","河北"],["山西","山西"],["内蒙古","内蒙古"],["辽宁","辽宁"],["吉林","吉林"],["黑龙江","黑龙江"],["江苏","江苏"],["浙江","浙江"],["安徽","安徽"],["福建","福建"],["江西","江西"],["山东","山东"],["河南","河南"],["湖北","湖北"],["湖南","湖南"],["广东","广东"],["广西","广西"],["海南","海南"],["四川","四川"],["贵州","贵州"],["云南","云南"],["西藏","西藏"],["陕西","陕西"],["甘肃","甘肃"],["青海","青海"],["新疆","新疆"],["港澳台","港澳台"],["境外","境外"],["其他","其他"]];
+var S={screen:'home',cat:'All',area:'cat',row:0,col:0,cur:-1,catRow:0,camIdx:0,camNum:'',camNumTimer:null,numBuf:'',numTimer:null,hiding:null,stallSince:null,stallTimer:null,trMode:false,trRetry:0,lastPos:0,lastPosAt:null,recovCount:0,lastRecov:0,srcIdx:0};
+var list=[],gridEls=[],catEls=[],cols=1;
+var video=$('video'),hls=null,gp=null,trOrig=null;
+function syncMute(){var b=$('mutebtn');if(b)b.textContent=video.muted?'🔇':'🔊'}
+function toggleMute(){video.muted=!video.muted;syncMute()}
+var h265Wrap=$('h265wrap');
+var _hevcOk=video.canPlayType&&(video.canPlayType('video/mp4; codecs="hvc1"')||video.canPlayType('video/mp4; codecs="hev1"'));
+// FFmpeg WASM 软解码器路径（GoldPlay）
+var _gpLibPath=location.href.replace(/[^/]*$/,'')+'h265player/lib/';
+var HLS_CFG={
+  liveDurationInfinity:true,
+  liveSyncDurationCount:3,
+  liveMaxLatencyDurationCount:12,
+  liveSyncStabilization:'safe',
+  maxBufferLength:45,
+  maxMaxBufferLength:90,
+  backBufferLength:20,
+  maxFragLookUpTolerance:0.25,
+  fragLoadingMaxRetry:4,
+  manifestLoadingMaxRetry:4,
+  levelLoadingMaxRetry:4,
+  fragLoadingRetryDelay:400,
+  manifestLoadingRetryDelay:600,
+  fragLoadingTimeOut:30000,
+  manifestLoadingTimeOut:9000,
+  levelLoadingTimeOut:25000,
+  retryLoadOnError:true,
+  lowLatencyMode:false,
+  enableWorker:false,
+  backwardCompatibility:true,
+  enableESExtensionParser:true,
+  xhrSetup:function(xhr,url){xhr.open('GET',P(url),true);}
+};
+// 5/10 秒长分片（IPTV 节点）专用：多攒 2~3 片、追帧更平滑，牺牲约 20s 延迟换不卡
+var HLS_CFG_DEEP=(function(){var o={};for(var k in HLS_CFG)o[k]=HLS_CFG[k];
+ o.liveSyncDurationCount=12;o.liveMaxLatencyDurationCount=24;o.maxLiveSyncPlaybackRate=1.5;
+ o.maxBufferLength=120;o.maxMaxBufferLength=180;o.fragLoadingMaxRetry=8;o.fragLoadingTimeOut=45000;
+ o.manifestLoadingMaxRetry=3;o.manifestLoadingTimeOut=9000;o.fragLoadingTimeOut=60000;return o;})();
+
+// ---- 消费者：起播门控 + 水位诊断（同 单FIFO 方案 READY/TARGET/ALERT 语义）
+var PIPE_UI={READY_SEC:1.0,TARGET_SEC:30,ALERT_SEC:2};
+function bufAhead(){var v=video,b=-1;try{if(v.buffered&&v.buffered.length)b=v.buffered.end(v.buffered.length-1)-v.currentTime;}catch(e){}return b;}
+function gatePlay(){
+  // 只等一次固定窗口（最多 2.4s），不做长时间轮询，避免和 hls 的 seek/缓冲区管理互相打架
+  var tries=0;
+  (function chk(){
+    var ahead=bufAhead();
+    if(ahead>=PIPE_UI.READY_SEC||tries>=6){try{video.play()}catch(e){}return}
+    tries++;setTimeout(chk,400);
+  })();
+}
+window.__pipe=function(){return {buf:+bufAhead().toFixed(2),ready:PIPE_UI.READY_SEC,target:PIPE_UI.TARGET_SEC,rs:video.readyState,ct:+video.currentTime.toFixed(1)}};
+setInterval(function(){
+  if(S.screen!=='player'||S.cur<0)return;
+  var a=bufAhead();
+  if(a>=0&&a<PIPE_UI.ALERT_SEC&&S.playStarted)console.warn('[PIPE] alert buf='+a.toFixed(1)+'s');
+},2000);
+// 兜底自动续播：换源/重连后偶发 video 停在 paused（play() 被 AbortError 打断），
+// 只要已有可用缓冲就恢复播放，避免"有缓冲但画面不动"
+setInterval(function(){
+  if(S.screen!=='player'||S.cur<0)return;
+  if(!video.paused)return;
+  if(video.readyState<2)return;
+  if(bufAhead()<1)return;
+  video.play().catch(function(){});
+},1000);
+var _deepCfg=false;
+function newHls(){var h=new Hls(_deepCfg?HLS_CFG_DEEP:HLS_CFG);return h}
+// 是否运行在 Electron（可用主进程做系统级全屏）
+var _electron=null;
+try{_electron=require('electron')}catch(e){_electron=null}
+var hasIpc=_electron&&_electron.ipcRenderer;
+function fs(){
+  if(hasIpc){_electron.ipcRenderer.send('fs-toggle');}   // 系统级全屏：真正占满整块显示器
+  else{var p=$('player');var df=document.fullscreenElement||document.webkitFullscreenElement;
+   var m=p.requestFullscreen||p.webkitRequestFullscreen;
+   if(!df){if(m)m.call(p);video.play().catch(function(){})}
+   else{var ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex)ex.call(document)}}
+}
+// 退出全屏（Esc / 返回时用）
+function exitFs(){
+  if(hasIpc){_electron.ipcRenderer.send('fs-exit');}
+  else{var ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex&&document.fullscreenElement)ex.call(document)}
+}
+function back(){stop()}
+// ---- 转圈：视频真正开播就隐藏，卡顿/重缓冲时再显示 ----
+function showSpin(){$('spinner').style.display='grid'}
+function hideSpin(){$('spinner').style.display='none'}
+function resAudit(){
+  if(!video||!video.videoWidth)return;
+  var w=video.videoWidth,h=video.videoHeight;
+  var name=(S.cur>=0&&CH[S.cur])?CH[S.cur][0]:'?';
+  var tag=h>=1000?'1080p':(h>=700?'720p':(h>=560?'576p/SD':'SD'));
+  var cnt=0,ms0=0,fps=0;
+  try{
+    var cb=function(now,t){cnt++;if(!ms0)ms0=now;if(now-ms0<2000){video.requestVideoFrameCallback(cb)}else{fps=Math.round(cnt*1000/(now-ms0));
+      console.log('[res] '+name+' 真实 '+w+'×'+h+' ('+tag+') 实测 '+fps+'fps'+(fps<18?' <- 低于 18fps，链路喂不满该源码率':''));
+      S.realRes={w:w,h:h,fps:fps,at:Date.now()};}};
+    if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(cb);
+  }catch(e){}
+  console.log('[res] '+name+' 解码宽高 '+w+'×'+h+' 归类 '+tag+'（标签 '+((S.cur>=0&&CH[S.cur])?CH[S.cur][3]:'?')+'）');
+}
+window.__res=function(){return S.realRes||null};
+function markStarted(){S.playStarted=true;hideSpin();clearErr();
+  if(!S._resT){S._resT=1;
+    setTimeout(resAudit,2500);
+    if(S._resIv)clearInterval(S._resIv);
+    S._resIv=setInterval(function(){if(S.screen==='player'&&S.playStarted&&!document.hidden)resAudit()},8000);}
+  try{var st=video.getVideoDecodingStats&&video.getVideoDecodingStats();
+   if(st){console.log('[decode] total='+st.totalVideoBytes+' hw='+st.hardwareDecodedBytes+' sw='+st.softwareDecodedBytes);}}catch(e){}}
+video.addEventListener('playing',function(){S.stallSince=null;markStarted();
+  if(S.cur>=0&&S.srcIdx!=null){S.lastGood=S.lastGood||{};S.lastGoodAt=S.lastGoodAt||{};S.lastGood[S.cur]=S.srcIdx;S.lastGoodAt[S.cur]=Date.now();}});
+video.addEventListener('canplay',function(){hideSpin();clearErr();});
+video.addEventListener('waiting',function(){S.stallSince=S.stallSince||Date.now();showSpin()});
+video.addEventListener('stalled',function(){S.stallSince=S.stallSince||Date.now();showSpin()});
+S.stallTimer=setInterval(function(){
+  if(S.screen!=='player'||S.cur<0||!S.playStarted||S.offMode)return;
+  var ct=video.currentTime||0;
+  var buf=-1;try{if(video.buffered&&video.buffered.length)buf=video.buffered.end(video.buffered.length-1)-ct;}catch(e){}
+  if(ct>S.lastPos+0.05){S.lastPos=ct;S.lastPosAt=Date.now();S.stallSince=null;if(Date.now()-(S.lastRecov||0)>15000)S.recovCount=0;return;}
+  if(video.readyState>=3&&!video.paused&&buf>2){S.stallSince=null;return;}
+  if(!S.stallSince)S.stallSince=Date.now();
+  var stallMs=Date.now()-S.stallSince;
+  var threshold=video.videoWidth>0?5000:12000;
+  if(stallMs<threshold)return;
+  if(Date.now()-S.lastRecov<15000){S.recovCount++;}else{S.recovCount=0;}
+  S.lastRecov=Date.now();S.stallSince=null;
+  var be=-1,bs=-1;try{if(video.buffered&&video.buffered.length){be=video.buffered.end(video.buffered.length-1);bs=video.buffered.start(0)}}catch(e){}
+  if(bs>=0&&(ct<bs-0.3||ct>be+0.5)){console.log('[stall] 播放头不在缓冲区间 '+ct.toFixed(1)+' not in ['+bs.toFixed(1)+','+be.toFixed(1)+']，拉进缓冲');try{video.currentTime=bs+0.2}catch(e){}}
+  if(S.recovCount<=1){
+    // 1) 原地救：拉回直播边缘 + 续载，不换源不重建（最便宜的一档）
+    console.log('[stall] 原地恢复 #'+S.recovCount+' buf='+(be>0?(be-video.currentTime).toFixed(1):'-'));
+    if(be>0&&(be-video.currentTime)>2&&(be-video.currentTime)<60){try{video.currentTime=be-0.8}catch(e){}}
+    if(S.trMode){restartTr();}else if(hls){try{hls.startLoad(-1)}catch(e){}}
+    try{video.play()}catch(e){}
+  }else if(S.recovCount===2){
+    // 2) 解码/缓冲状态坏了：让 hls 自愈
+    console.log('[stall] recoverMediaError');
+    if(S.trMode){restartTr();}else if(hls){try{hls.recoverMediaError()}catch(e){}try{hls.startLoad(-1)}catch(e){}}
+  }else if(S.recovCount===3){
+    // 3) 自愈无效：同一个源重建播放器（比换源代价低，内容不变）
+    console.log('[stall] 重建同源播放器');
+    if(S.trMode){restartTr();}else{sameSourceReload();}
+  }else if(S.recovCount===4){
+    if(tryNextSrc('stall'))return;
+  }else if(S.recovCount>=5&&!S.trTried&&!S.trMode){
+    S.trTried=true;S.trMode=true;S.stallSince=null;
+    console.log('[stall] 同源与换源都救不回，切本地低码率转码兜底');showSpin();
+    startTranscode(curSrc());return;
+  }
+},1000);
+video.addEventListener('error',function(){
+  if(S.screen!=='player')return;
+  console.log('[video error] code='+(video.error&&video.error.code));
+  if(!S.playStarted){showErr('');}
+  else if(!S.trMode){sameSourceReload();}
+});
+(function(){var p=$('player'),b=$('fsbtn'),t;
+ S.fs=false;
+ function isFs(){return S.fs}
+ function sync(){b.textContent=isFs()?'⛶ 退出全屏':'⛶ 全屏'}
+ function hideNowbar(){clearTimeout(t);clearTimeout(S.hiding);t=setTimeout(function(){p.classList.add('hid')},5000)}
+ // 用 ipc 状态标志代替 document.fullscreenElement（Electron 系统全屏下该属性不会变）
+ if(hasIpc){
+   _electron.ipcRenderer.on('fs-state',function(e,v){S.fs=v;sync();if(v){p.classList.remove('hid');hideNowbar()}else{p.classList.remove('hid')};if(S.screen==='cams')$('cams').classList.toggle('fs',v)});
+ }
+ document.addEventListener('fullscreenchange',function(){S.fs=!!(document.fullscreenElement||document.webkitFullscreenElement);sync();hideNowbar()});
+ b.onclick=function(e){e.stopPropagation();S.fs=!S.fs;sync();if(hasIpc)fs();else{fs()}};
+ p.addEventListener('mousemove',function(){p.classList.remove('hid');hideNowbar()});
+ p.addEventListener('click',function(e){if(isFs()&&e.target===video)fs()});
+ sync();
+ // 初始化 Electron 全屏状态
+ if(hasIpc){_electron.ipcRenderer.send('fs-query');}
+ var bb=$('backbtn');
+ if(bb)bb.onclick=function(e){e.stopPropagation();stop()};
+ var mb=$('mutebtn');
+ if(mb)mb.onclick=function(e){e.stopPropagation();toggleMute()};
+})();
+function P(u){if(!u)return u;if(u.indexOf('127.0.0.1:8321/')>=0)return u;return /^https?:\/\//.test(u)?('http://127.0.0.1:8321/proxy?u='+encodeURIComponent(u)):u}
+// ---- 多源自动切换：CH[i][5] 用 | 分隔多个源，失败自动切下一个 ----
+function srcList(u){return (u||'').split('|').filter(function(x){return x&&x.indexOf('http')===0})}
+function curSrc(){var c=CH[S.cur];if(!c)return '';var l=srcList(c[5]);if(!l.length)return (c[5]||'').replace(/^dead:/,'');return l[Math.min(S.srcIdx||0,l.length-1)]}
+function tryNextSrc(reason){
+  var c=CH[S.cur];if(!c)return false;
+  var l=srcList(c[5]);if(l.length<2)return false;
+  var tried=S.srcTried||(S.srcTried=new Set());
+  tried.add(S.srcIdx||0);
+  // 环形找下一个没试过的源：预检可能直接选了 #3，失败后必须能回到 #1/#2
+  for(var k=1;k<=l.length;k++){
+    var idx=((S.srcIdx||0)+k)%l.length;
+    if(!tried.has(idx)){
+      S.srcIdx=idx;
+      console.log('[src] '+(reason||'')+' -> #'+(idx+1)+'/'+l.length+' '+l[idx]);
+      play(S.cur,true);
+      return true;
+    }
+  }
+  return false;
+}
+function TR(u,soft){return 'http://127.0.0.1:8321/tr?u='+encodeURIComponent(u)+(soft?'&smooth=1':'')}
+var TR_HOSTS=["ldncctvwbcd","ldocctvwbcd","8.137.121.66:20241","mgtv.com","122.55.252.134","183.11.239.36:808","mobile.ccdntech.com","183.237.95.108","112.46.105.20","221.7.175.154:8445","8.137.121.66:20241","video.epaper.pybtv.cn","tvdrs.luzhoubs.com","cnpull.sccnfb.com","tv.drs.ganzitv.com","play.jinnantv.top","www.wxhcgbds.com","222.179.155.21","hwapi.yntv.net","175.178.86.156","live.hnxttv.com","124.165.251.82","live.rong-lixin.com","yypull.cbg.cn","bl.zjtvrm.cn","lmt.scqstv.cn","lbplay.lbxww.gov.cn","125.65.94.91","srs.txdst.cn","tvfile.lasatv.cn","ltech.0471tv.org.cn","rmplive.hljtv.com","27.128.190.231","dassby.qqff.top","167.88.62.43","38.64.72.148","183.239.108.37","live.264788.xyz","123.207.224.130:123","1.94.31.214"];
+var TR_URLS=["http://183.237.95.108:9901/tsfile/live/1104_1.m3u8?key=txiptv&playlive=0&authid=0","http://183.237.95.108:9901/tsfile/live/1074_1.m3u8?key=txiptv&playlive=0&authid=0","http://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/playlist.m3u8","http://183.11.239.36:808/hls/72/index.m3u8","http://183.250.156.180:9999/newlive/live/hls/19/live.m3u8","http://183.11.239.36:808/hls/26/index.m3u8","http://111.59.24.227:8181/tsfile/live/1001_1.m3u8?authid=0&key=txiptv&playlive=1","https://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/chunklist_w1177047531.m3u8","http://122.55.252.134:8443/live/bba5b536faeacb9b56a3239f1ee8e3b3/1.m3u8","http://220.180.124.18:888/live/ch2.m3u8","http://112.46.85.60:8009/hls/18/index.m3u8","http://183.11.239.36:808/hls/141/index.m3u8","http://183.11.239.36:808/hls/80/index.m3u8","http://jwplay.hebyun.com.cn/live/LPTV001/1500k/tzwj_video.m3u8","http://218.13.138.139:59901/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0","http://218.13.138.139:59901/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0","http://120.198.84.146:9901/tsfile/live/1013_1.m3u8","http://183.239.248.218:8181/tsfile/live/1048_1.m3u8?key=txiptv&playlive=1&authid=0","http://120.196.235.42:9901/tsfile/live/1105_1.m3u8?key=txiptv&playlive=1&authid=0","http://applive.iebrmt.cn/live/ls1.m3u8?txSecret=c9d94de7720d19569051c533a7ec43a9&txTime=8375D652","http://112.92.129.96:9898/hls/3/index.m3u8","http://pili-live-hls.189.i2863.com/i2863-189/live_189_170656.m3u8","https://rmplive.hljtv.com/live/huma.m3u8","http://play.kankanlive.com/live/1683944827526991.m3u8"];
+function needTranscode(u){return !!u&&(TR_HOSTS.some(function(h){return u.indexOf(h)>=0})||TR_URLS.indexOf(u)>=0||/1\.94\.31\.214\/php\/qilu\.php|110\.72\.84\.(44|64):808\/hls\/(3|6|7|8|12|16|17|18|20|24|25|26|29|31|33|34|35|41|42|44|45|46|47|48|49|50|53|54|55|56|57|58|59|97|98|99|100|101|102|105|106|113|114|115|116|117|118)\/|183\.239\.248\.218:8181\/tsfile\/live\/(0003|0005|0006|0008|0011|0013|0014)_1/.test(u))}
+function attachTr(url){
+  _deepCfg=/183\.239\.248\.218|183\.237\.95\.108|218\.13\.138\.139|112\.27\.5\.218|110\.72\.84\./.test(url);
+  trRetry=0;S._trStarted=false;
+  hls=newHls();hls.loadSource(url);hls.attachMedia(video);
+  hls.on(Hls.Events.FRAG_LOADED,function(){S._trStarted=true;trRetry=0;S._trBumps=0;});
+  hls.on(Hls.Events.MANIFEST_PARSED,function(){video.play().catch(function(){video.play().catch(function(){})});
+    var _h=hls;var _trWait=/183\.239\.248\.218|183\.237\.95\.108/.test(url)?60000:30000;setTimeout(function(){ if(!_h||hls!==_h)return; if(video.videoWidth>0)return;
+      markBadSrc(trOrig); console.log('[slow] 转码'+Math.round(_trWait/1000)+'s仍无画面 → 换源'); if(tryNextSrc('trblack'))return; },_trWait);
+  });
+  hls.on(Hls.Events.LEVEL_UPDATED,function(){try{if(S._jumpDone)return;var _b=video.buffered;if(_b.length){var _e=_b.end(_b.length-1);if(video.currentTime<_e-12){video.currentTime=_e-1.5;}S._jumpDone=true;}}catch(x){}});
+  hls.on(Hls.Events.ERROR,function(e,d){
+    if(!(d&&d.fatal))return;
+    if(d.type===Hls.ErrorTypes.NETWORK_ERROR){
+      trRetry++;
+      if(!S._trStarted){
+        if(trRetry>=22){finishTrFail();return;}
+        var w0=Math.min(4000,300*trRetry);
+        setTimeout(function(){try{hls&&hls.startLoad()}catch(x){}},w0);
+      }else{
+        if(trRetry>=5){restartTr();return;}
+        var wait=Math.min(8000,1000*Math.pow(2,trRetry-1));
+        setTimeout(function(){try{hls&&hls.startLoad()}catch(x){}},wait);
+      }
+    }else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){
+      if(trRetry<=2){try{hls.recoverMediaError()}catch(x){}}
+      else{restartTr();}
+    }
+  });
+  if(S._trWatch)clearTimeout(S._trWatch);
+  S._trRebuilt=S._trRebuilt||0;
+  S._trWatch=setTimeout(function(){
+    if(hls&&(!hls.levels||!hls.levels.length)&&video.readyState<2&&S._trRebuilt<2){
+      S._trRebuilt++;
+      try{hls.destroy();hls=null}catch(e){}
+      attachTr(url);
+    }
+  },30000);
+}
+function finishTrFail(){
+  try{if(hls){hls.destroy();hls=null}}catch(e){}
+  stopTranscode();trRetry=0;
+  console.log('[tr] 多次无输出，放弃转码，换下一个源');
+  if(tryNextSrc('tr'))return true;
+  S.playStarted=true;showErr('该频道转码无输出 · 源不可用');return true;
+}
+function restartTr(){
+  if(Date.now()-(S._trStart||0)<50000){console.log('[tr] 起播宽限期内，跳过重启');return}
+  var url=trOrig;
+  if(!url)return;
+  if((S._trBumps||0)>=2){finishTrFail();return;}
+  S._trBumps=(S._trBumps||0)+1;
+  trRetry=0;
+  try{if(hls){hls.destroy();hls=null}}catch(e){}
+  stopTranscode();
+  setTimeout(function(){startTranscode(url)},600);
+}
+function sameSourceReload(){
+  if(S.cur<0)return;
+  S.reloadCount=(S.reloadCount||0)+1;
+  if(S.reloadCount>2){S.reloadCount=0;if(tryNextSrc('rebuild'))return;}
+  console.log('[recover] 同源重建 #'+S.reloadCount+' '+curSrc().slice(0,80));
+  S.netRetry=0;S.playStarted=false;playReal(S.cur,true);
+}
+function recoverCurrent(){
+  if(S.cur<0)return;
+  var c=CH[S.cur];if(!c)return;
+  if(needTranscode(curSrc())){restartTr();}
+  else if(hls){try{hls.recoverMediaError()}catch(e){}try{hls.startLoad()}catch(e){}}
+}
+function waitSeg(url){
+  return new Promise(function(res){var n=0;
+    (function chk(){
+      fetch(url).then(function(r){return r.text()}).then(function(t){
+        var seg=(t.split(/\r?\n/).filter(function(l){return l&&!l.startsWith('#')}))[0];
+        if(!seg){if(++n>100){res()}else{setTimeout(chk,500)};return}
+        var segUrl=new URL(seg,url).href;
+        fetch(segUrl).then(function(s){if(s.ok){res()}else if(++n>100){res()}else{setTimeout(chk,500)}}).catch(function(){if(++n>100){res()}else{setTimeout(chk,500)}});
+      }).catch(function(){if(++n>100)res();else{setTimeout(chk,500)}});
+    })();
+  });
+}
+function startTranscode(url,soft){
+  trOrig=url;S._softOn=!!soft;S._trStart=Date.now();S._trRebuilt=0;S._trBumps=0;S._trStarted=false;
+  h265Wrap.classList.remove('active');video.style.display='flex';
+  try{video.pause();video.removeAttribute('src');video.load()}catch(e){}
+  fetch(TR(url,soft),{redirect:'follow'}).then(function(r){return r.text().then(function(txt){return {ok:r.ok,url:r.url,txt:txt}})})
+    .then(function(res){
+      if(res.ok && /seg\d+\.ts/.test(res.txt)){attachTr(res.url);}
+      else{waitSeg(res.url).then(function(){attachTr(res.url)});}
+    }).catch(function(){attachTr(TR(url,soft))});
+}
+function stopTranscode(){if(trOrig){try{fetch('http://127.0.0.1:8321/tr/stop?u='+encodeURIComponent(trOrig)).catch(function(){})}catch(e){}trOrig=null}}
+function gpBuild(container,src){
+ return new GoldPlay(container,{
+  sourceURL:src,type:'HLS',libPath:_gpLibPath,autoPlay:true,debug:false,
+  processURL:function(url){
+   try{if(url&&!/^https?:\/\//.test(url))url=new URL(url,src).toString();}catch(e){}
+   return P(url);
+  }
+ });
+}
+var GRP={'General':'综合','News':'新闻','Movies':'影视','Sports':'体育','Education':'教育','Culture':'文化','Lifestyle':'生活','Kids':'少儿','Music':'音乐','Documentary':'纪录','Business':'财经','Religious':'宗教','Travel':'旅游','Undefined':'其他','Classic':'经典','Entertainment':'综艺'};
+function qtag(q){return q==='4K'?'q4k':(q==='HD'?'qhd':'qsd')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function curList(){var c=S.cat;return c==='All'?CH:CH.filter(function(x){return x[2]===c})}
+function curIdx(i){var L=curList(),r=-1;for(var k=0;k<L.length;k++){if(L[k][5]===CH[i][5]){r=k;break}}return r}
+function pad2(n){return (n<10?'0':'')+n}
+function tickClock(){var d=new Date();$('clk-t').textContent=pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+ $('clk-d').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'}
+function realRes(){try{if(video&&video.videoWidth>1)return video.videoWidth+'×'+video.videoHeight}catch(e){}return ''}
+function setNow(c){if(!c){$('nc-nm').textContent='—';$('nc-res').textContent='';return}$('nc-nm').textContent=c[0];$('nc-res').textContent=realRes()||c[3]}
+function markPlaying(){gridEls.forEach(function(e){e.classList.remove('playing')});if(S.cur>=0&&gridEls[S.cur])gridEls[S.cur].classList.add('playing')}
+function setNowIco(name, url){var box=$('nb-ph');box.textContent=name.charAt(0);var old=box.querySelector('img');if(old)old.remove();
+ var im=new Image();im.alt='';im.onload=function(){im.classList.add('ok');box.appendChild(im)};im.src=url;
+ setTimeout(function(){if(!im.complete||im.naturalWidth===0)im.src='';},4000)}
+function showErr(msg){var sp=$('spinner');sp.classList.add('err');var m=sp.querySelector('.err');
+ if(!m){m=document.createElement('div');m.className='err';sp.appendChild(m)}m.textContent=msg}
+function clearErr(){var sp=$('spinner');sp.classList.remove('err');var m=sp.querySelector('.err');if(m)m.remove()}
+function startWatchdog(){clearInterval(S.watchdog);var t0=Date.now();
+ S.watchdog=setInterval(function(){
+  if(S.screen!=='player'||S.cur<0)return;
+  if(S.playStarted){clearInterval(S.watchdog);return}
+  var el=Date.now()-t0;
+  var wLimit=S.trMode?75000:32000; if(el>=wLimit&&!S.playStarted){if(tryNextSrc('watchdog'))return;S.playStarted=true;clearInterval(S.watchdog);showErr('无法连接 · 该频道源暂不可用');return}
+  var wRetry=S.trMode?10:7; if(S.netRetry>=wRetry){if(tryNextSrc('retry'))return;clearInterval(S.watchdog);S.playStarted=true;showErr('信号不稳定 · 自动重试失败');return}
+  S.netRetry++;
+  if(hls){try{hls.startLoad(-1)}catch(e){}}
+  else{try{video.load();video.play().catch(function(){})}catch(e){}}
+ },5000)}
+var playToken=0;
+S._fb={};
+S._fbTimer=setInterval(function(){
+  if(S.screen!=='player'||S.cur<0)return;
+  if(!S.t0)S.t0=Date.now();
+  if(Date.now()-S.t0<25000)return;                 // 起播 25s 内是预取攒片期，不判
+  var r=S.realRes;if(!r||Date.now()-r.at>12000)return;
+  if(r.h<1000){S._fb.bad=0;return;}
+  var ahead=-1;try{if(video.buffered&&video.buffered.length)ahead=video.buffered.end(video.buffered.length-1)-video.currentTime;}catch(e){}
+  if(r.fps>=18||ahead>3){S._fb.bad=0;return;}      // 帧率够或缓冲还在涨 → 不切
+  if(S._softOn){                     // 已经在降码率：仍不达标就放弃，回直连，避免来回切
+    S._fb.bad=(S._fb.bad||0)+1;
+    if(S._fb.bad>=3&&!S._fb.give){
+      S._fb.give=1;S._fb.bad=0;
+      console.log('[fb] 降码率后仍 '+(r.fps)+'fps，回退直连，本频道不再降码率');
+      stopTranscode();S.trMode=false;S._softOn=false;
+      playReal(CH[S.cur],true);
+    }
+    return;
+  }
+  S._fb.bad=(S._fb.bad||0)+1;
+  if(S._fb.bad>=3&&!S._fb.tried){
+    S._fb.tried=1;S._fb.bad=0;
+    console.log('[fb] 真实 '+r.w+'×'+r.h+' 只有 '+r.fps+'fps → 多连接预取不足，切降码率兜底');
+    S.trMode=true;startTranscode(curSrc(),true);
+  }
+},5000);
+// 打开频道前并发探测各源（可用性 + 实测速度），选最优源，避免盲用 #1 后等几十秒才换源
+function markBadSrc(u){try{if(!u)return;var b=JSON.parse(localStorage.getItem('ntv_bad')||'[]');if(b.indexOf(u)<0){b.push(u);if(b.length>300)b=b.slice(-300);localStorage.setItem('ntv_bad',JSON.stringify(b));}}catch(e){}}
+function isBadSrc(u){try{var b=JSON.parse(localStorage.getItem('ntv_bad')||'[]');return b.indexOf(u)>=0;}catch(e){return false}}
+function chooseSrc(c){
+  var urls=srcList(c[5]);
+  // 央视 10/11/14/15：按实测速度固定最优源（183.237.95.108 的 1022/1096/1026 约1.3-1.45x，183.239.248.218 的 0011 约1.2x）
+  var FORCE_SRC={'CCTV-10':'tsfile/live/1022_1','CCTV-11':'tsfile/live/0011_1','CCTV-14':'tsfile/live/1096_1','CCTV-15':'tsfile/live/1026_1','CCTV-17':'tsfile/live/1028_1'};
+  var _fk=FORCE_SRC[c[0]];
+  if(_fk){ for(var _fi=0;_fi<urls.length;_fi++){ if(urls[_fi].indexOf(_fk)>=0){ console.log('[probe] 固定最优源 #'+(_fi+1)+' '+urls[_fi]); return Promise.resolve(_fi); } } }
+  if(urls.length<2)return Promise.resolve(0);
+  return fetch('http://127.0.0.1:8321/probe?u='+encodeURIComponent(c[5]),{cache:'no-store'})
+    .then(function(r){return r.json()})
+    .then(function(j){
+      if(!j||!j.results)return 0;
+      console.log('[probe] '+j.results.map(function(x,i){return '#'+(i+1)+':'+(x.ok?x.kbps+'kbps':x.reason)}).join('  ')+(j.best>=0?'  -> #'+(j.best+1):''));
+      var rs=j.results, r0=rs[0];
+      // 分档：0=真高清16:9且h264且带宽够 1=高清16:9任带宽 2=16:9标清 3=4:3/MPEG2(需转码，最次)
+      function tier(x){
+        if(!x||!x.ok)return 9;
+        var ratio=x.h?x.w/x.h:0;
+        var wide=ratio>=1.6;
+        var hd=x.h>=1000&&wide;
+        var m2=(x.codec==='mpeg2');
+        if(hd&&!m2&&x.kbps>=2500)return 0;   // 首选：真1080p 16:9 h264 且带宽够
+        if(wide&&x.h>=700&&!m2)return 1;     // 16:9 标清 h264，流畅优先
+        if(!m2)return 2;                     // 非16:9 h264（能直接解码）
+        if(hd)return 4;                      // 高清但带宽不够，必卡，排最后
+        return 3;                            // MPEG-2 标清，必须转码
+      }
+      // 已知本机解不动的节点（1080p50 实测只出 15–20fps）：带宽按半价参与比较，避免抢到"标称高码率但播不动"的源
+      // 央视官方 CDN（多码率 master，探测会超时）强制置顶
+      function effK(x,k){ var u=urls[k]||''; var kk=x.kbps||0; if(/volcfcdn\.com/.test(u))return 30000+kk; return /218\.13\.138\.139/.test(u)?Math.round(kk/2):kk; }
+      var bestT=9,bestI=-1;
+      for(var k=0;k<rs.length;k++){ var t=tier(rs[k]); if(isBadSrc(urls[k]))t=9; var _nd=rs[k]&&rs[k].need?rs[k].need*1000:0; if(_nd>0&&rs[k].kbps&&(rs[k].kbps/_nd)<1) t+=1.5; if(/120\.198\.84\.146/.test(urls[k]))t=0; if(/183\.239\.248\.218:8181\/tsfile\/live\/0004_1/.test(urls[k]))t=9; if(t<bestT){bestT=t;bestI=k;} else if(t===bestT&&bestI>=0&&effK(rs[k],k)>effK(rs[bestI],bestI)){bestI=k;} }
+      if(bestI>=0){
+        var b=rs[bestI];
+        console.log('[probe] 选 #'+(bestI+1)+' 档'+bestT+' '+b.w+'×'+b.h+' '+b.codec+' '+b.kbps+'kbps'+(bestI!==0?'（#1 档'+tier(r0)+' 不够格）':''));
+        return bestI;
+      }
+      if(r0&&r0.ok){console.log('[probe] 兜底固定 #1');return 0;}
+      return j.best>=0?j.best:0;
+    }).catch(function(e){console.log('[probe] err '+e.message);return 0});
+}
+function play(i,keepSrc){
+  var c=CH[i];if(!c)return;
+  var my=++playToken;
+  if(keepSrc){return playReal(i,true);}
+  var lg=S.lastGood&&S.lastGood[i];
+  // 只允许"上次用的就是首选源、且 60 秒内"这一种复用：
+  // 原来的 10 分钟复用会把已降级/已死的旧源拉回来，覆盖我们验证好的源顺序。
+  if(lg===0&&Date.now()-(S.lastGoodAt&&S.lastGoodAt[i]||0)<60000){
+    S.srcIdx=0;S.srcTried=new Set([0]);console.log('[src] 复用首选源');return playReal(i,true);
+  }
+  if(srcList(c[5]).length<2){S.srcIdx=0;S.srcTried=new Set([0]);return playReal(i,false);}
+  // 先亮屏，探测期间给用户明确反馈
+  S.srcTried=new Set();
+  S.cur=i;S.screen='player';S.playStarted=false;
+  $('player').style.display='flex';$('player').classList.remove('hid');
+  $('spinner').style.display='grid';clearErr();
+  chooseSrc(c).then(function(bi){if(my!==playToken)return;S.srcIdx=bi||0;S.srcTried=new Set([S.srcIdx]);playReal(i,true);});
+}
+var OFF_USE=false; // 内嵌官网页方案暂时关闭：webview 尺寸/播放器未搞定前不许劫持自有源
+var OFF_NAME={'CCTV-2':'cctv2','CCTV-3':'cctv3','CCTV-4':'cctv4','CCTV-5':'cctv5','CCTV-5+':'cctv5plus','CCTV-6':'cctv6','CCTV-7':'cctv7','CCTV-8':'cctv8','CCTV-9':'cctv9','CCTV-10':'cctv10','CCTV-11':'cctv11','CCTV-12':'cctv12','CCTV-13':'cctv13','CCTV-14':'cctv14','CCTV-15':'cctv15','CCTV-16':'cctv16','CCTV-17':'cctv17'};
+function offEl(){return document.getElementById('offv')}
+function hideOff(){S.offMode=false;var w=offEl();if(w)w.style.display='none';}
+function showOff(id){
+  var w=offEl();if(!w)return false;
+  S.offMode=true;
+  var u='https://tv.cctv.com/live/'+id+'/';
+  w.style.display='block';
+  try{if(w.getAttribute('src')!==u)w.setAttribute('src',u);}catch(e){}
+  video.style.display='none';
+  return true;
+}
+function playReal(i,keepSrc){var c=CH[i];S.cur=i;S.screen='player';S.playStarted=false;S.netRetry=0;S.reloadCount=0;S.trMode=false;S.trTried=false;S._jumpDone=false;if(!keepSrc)S.srcIdx=0;var src=curSrc();console.log('[play]',c[0],src);video.muted=false;video.volume=1;syncMute();setNow(c);markPlaying();
+ setNowIco(c[0],c[1]);$('nb-nm').textContent=c[0];$('nb-meta').textContent=c[2]+' · '+(realRes()||c[3])+' · 直播';
+ $('player').style.display='flex';$('player').classList.remove('hid');
+ var sp=$('spinner');sp.style.display='grid';clearErr();
+ if(c[5]&&c[5].indexOf("dead:")===0){S.playStarted=true;showErr("该频道源暂不可用");return;}
+ stopTranscode();trRetry=0;S.lastPos=0;S.lastPosAt=null;S.recovCount=0;S.lastRecov=0;
+ // 清理上一个播放器
+ if(hls){try{hls.destroy()}catch(e){}hls=null}
+ if(gp){try{gp.destroy()}catch(e){}gp=null}
+ h265Wrap.classList.remove('active');video.style.display='flex';try{video.load()}catch(e){}
+ // 央视走官方网页播放器（它的流是私有封装/DRM，第三方解码必花屏）
+ var _oid=OFF_NAME[c[0]];
+ if(OFF_USE&&_oid&&showOff(_oid)){console.log('[play] -> official webview '+_oid);sp.style.display='none';S.playStarted=true;clearInterval(S.watchdog);return;}
+ hideOff();
+ // 优先 hls.js 原生播放；H.265 能否出画面取决于系统 HEVC 扩展，解码失败再兜底 GoldPlay
+ _deepCfg=/183\.239\.248\.218|218\.13\.138\.139|112\.27\.5\.218|110\.72\.84\./.test(src)&&c[0]!=='天津卫视';
+ // 108 节点分片起点缺 SPS/PPS，hls.js 直连只能出声音，必须走重编码
+ if(/183\.237\.95\.108/.test(String(src))||needTranscode(src)){console.log('[play] -> transcode');S.trMode=true;startTranscode(src);startWatchdog();clearTimeout(S.hiding);S.hiding=setTimeout(function(){$('player').classList.add('hid')},5000);return;}
+ if(window.Hls&&Hls.isSupported()&&!/\.(mp4|flv|mkv|webm|mp3)(\?|$)/i.test(src)){
+  console.log('[play] -> hls.js');hls=newHls();hls.loadSource(P(src));hls.attachMedia(video);
+  hls.on(Hls.Events.MANIFEST_PARSED,function(){ console.log('[play] MANIFEST_PARSED');gatePlay();
+    var _h=hls;
+    setTimeout(function(){
+      if(!_h||hls!==_h)return;
+      var bb=-1;try{if(video.buffered&&video.buffered.length)bb=video.buffered.end(video.buffered.length-1);}catch(e){}
+      if(video.videoWidth>0&&bb>0.5)return;
+      markBadSrc(src);
+      console.log('[slow] 起播26s无画面无缓冲 → 换源');
+      if(tryNextSrc('slowstart'))return;
+    },26000);
+  });
+  hls.on(Hls.Events.LEVEL_LOADED,function(){
+    // 嵌套 m3u8 也能拿到 info 了
+  });
+  hls.on(Hls.Events.AUDIO_TRACK_LOADED,function(){});
+  hls.on(Hls.Events.ERROR,function(e,d){
+    if(!(d&&d.fatal))return;
+    S.netRetry++;
+    console.warn('[hls error]',JSON.stringify({type:d.type,details:d.details,fatal:d.fatal,mediaError:d.mediaError,manifestLoader:d.manifestLoader,loader:d.loader,networkError:d.networkError,url:c[0]}));
+    if(d.type===Hls.ErrorTypes.NETWORK_ERROR){
+      // 源站抖（404/超时/断连）先在同源上退避重连，攒够次数才换源
+      if(S.netRetry===6){if(tryNextSrc('net'))return}
+      if(S.netRetry===5){console.log('[net] 同源重连 '+c[0]);sameSourceReload();return}
+      if(S.netRetry>=9){clearErr();showErr('信号中断 · '+c[0]);return}
+      var wait=Math.min(12000,800*Math.pow(2,S.netRetry-1));
+      sp.style.display='grid';clearErr();
+      setTimeout(function(){if(hls)try{hls.startLoad(-1)}catch(x){}},wait);
+    }else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){
+      // codec 不支持 → 先换源，全部失败再切本地 ffmpeg 转码
+      if(S.netRetry<=3){
+        try{hls.recoverMediaError()}catch(x){}
+      }else if(S.netRetry===4){
+        console.log('[media] 解码反复失败，同源重建');sameSourceReload();return;
+      }else{
+        if(tryNextSrc('media'))return;
+        console.log('[fallback] MEDIA_ERROR -> local transcode');
+        try{hls.destroy()}catch(x){}hls=null;
+        startTranscode(src);
+        return;
+      }
+    }else{
+      if(S.netRetry>=2&&tryNextSrc('other'))return;
+      if(S.netRetry>=3){clearErr();showErr('信号中断 · '+c[0]);return}
+      try{hls.startLoad()}catch(x){}
+    }
+  });
+}else{console.log('[play] -> native video');video.src=P(src);video.play().catch(function(e){console.log('[play] native err',e);})}
+ startWatchdog();
+ clearTimeout(S.hiding);S.hiding=setTimeout(function(){$('player').classList.add('hid')},5000)}
+function stop(){if(S.fs)exitFs();clearInterval(S.watchdog);stopTranscode();
+ if(hls){try{hls.destroy()}catch(e){}hls=null}
+ if(gp){try{gp.destroy()}catch(e){}gp=null}
+ h265Wrap.classList.remove('active');
+ try{video.pause()}catch(e){}video.removeAttribute('src');try{video.load()}catch(e){}
+ $('player').style.display='none';S.screen='home';clearTimeout(S.hiding)}
+function zap(d){var L=curList();if(!L.length)return;var i=S.cur<0?0:curIdx(S.cur);if(i<0)i=0;i=Math.max(0,Math.min(L.length-1,i+d));play(CH.indexOf(L[i]))}
+var camEls=[],stripHls=[],mainHls=null;
+function camPlayMain(i){var c=CAMS[i];if(!c)return;var v=$('camv');
+ if(mainHls){try{mainHls.destroy()}catch(e){}mainHls=null}
+ $('cm-idx').textContent=i+1;$('cm-nm').textContent=c[0];
+ if(window.Hls&&Hls.isSupported()){mainHls=newHls();mainHls.loadSource(P(c[1]));mainHls.attachMedia(v);
+  mainHls.on(Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})})}
+ else{v.src=P(c[1]);v.play().catch(function(){})}}
+function openCams(){S.screen='cams';S.camIdx=0;$('cams').style.display='flex';
+ $('cam-cnt').textContent=CAMS.length+' 个机位 · 实时';
+ var strip=$('camstrip');strip.innerHTML='';camEls=[];stripHls=[];
+ CAMS.forEach(function(c,idx){var t=document.createElement('div');t.className='camt';
+  var b=document.createElement('div');b.className='idx';b.textContent=idx+1;t.appendChild(b);
+  var v=document.createElement('video');v.muted=true;v.playsInline=true;v.autoplay=true;v.preload='auto';
+  if(window.Hls&&Hls.isSupported()){var h=newHls();h.loadSource(P(c[1]));h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})});stripHls.push(h);}
+  else{v.src=P(c[1]);v.play().catch(function(){})}
+  v.onerror=function(){t.style.opacity=.5};
+  var nm=document.createElement('div');nm.className='nm';nm.textContent=c[0];
+  t.appendChild(v);t.appendChild(nm);
+  t.onclick=function(){S.camIdx=idx;markCam();camPlayMain(S.camIdx)};
+  strip.appendChild(t);camEls.push(t)});
+  camPlayMain(0);markCam()}
+function closeCams(){S.screen='home';if(S.fs)exitFs();S.fs=false;$('cams').style.display='none';$('cams').classList.remove('fs');
+ if(mainHls){try{mainHls.destroy()}catch(e){}mainHls=null}
+ (stripHls||[]).forEach(function(h){try{h.destroy()}catch(e){}});stripHls=[];
+ camEls.forEach(function(t){var v=t.querySelector('video');if(v){v.pause();try{v.removeAttribute('src');v.load()}catch(e){}}});
+ camEls=[];var mv=$('camv');if(mv){mv.pause();try{mv.removeAttribute('src');mv.load()}catch(e){}}}
+function markCam(){var i=S.camIdx;camEls.forEach(function(t,di){t.classList.toggle('foc',di===i)});
+ if(camEls[i])camEls[i].scrollIntoView({inline:'center',block:'nearest'})}
+function camDigit(k){S.camNum=(S.camNum+k).slice(-2);
+ clearTimeout(S.camNumTimer);S.camNumTimer=setTimeout(function(){S.camNum='';},1200);
+ var n=parseInt(S.camNum,10);if(n>=1&&n<=CAMS.length){S.camIdx=n-1;S.camNum='';camPlayMain(S.camIdx);markCam()}}
+function renderCats(){var n=$('cats');n.innerHTML='';catEls=[];
+ CATS.forEach(function(c){var b=document.createElement('button');b.className='cat'+(c[0]===S.cat?' on':'');
+  b.textContent=c[1]+' '+(c[0]==='All'?CH.length:CH.filter(function(x){return x[2]===c[0]}).length);
+  b.dataset.k=c[0];b.onclick=function(){S.cat=c[0];S.row=0;S.col=0;S.catRow=CATS.findIndex(function(x){return x[0]===c[0]});renderCats();renderGrid()};
+  n.appendChild(b);catEls.push(b)});markCatRow()}
+function markCatRow(){catEls.forEach(function(e,i){e.classList.toggle('foc',S.screen==='home'&&i===S.catRow)});
+ var f=catEls[S.catRow];if(f)f.scrollIntoView({block:'nearest',inline:'center'})}
+function renderGrid(){var L=curList(),g=$('grid');g.innerHTML='';gridEls=[];
+ L.forEach(function(c){var d=document.createElement('div');d.className='card';
+  var lg=document.createElement('div');lg.className='logo';lg.textContent=c[0].charAt(0);
+  var im=new Image();im.alt='';
+  im.onload=function(){im.classList.add('ok');lg.appendChild(im)};
+  im.src=c[1];
+  setTimeout(function(){if(!im.complete||im.naturalWidth===0){im.src='';}  // 4s 内没加载完就放弃，保留字母台标
+  },4000);
+  var tag=document.createElement('span');tag.className='tag '+qtag(c[4]);tag.textContent=c[3];
+  var live=document.createElement('span');live.className='live';live.textContent='LIVE';
+  var nm=document.createElement('div');nm.className='nm';nm.textContent=c[0];
+  var gp=document.createElement('div');gp.className='grp';gp.textContent=c[2];
+  var isDead=c[5]&&c[5].indexOf('dead:')===0;if(isDead){d.classList.add('dead');live.textContent='无信号';}
+  d.appendChild(lg);d.appendChild(tag);d.appendChild(live);d.appendChild(nm);d.appendChild(gp);
+  d.onclick=function(){play(CH.indexOf(c))};
+  g.appendChild(d);gridEls.push(d)});
+ cols=Math.max(1,Math.round(g.clientWidth/ (gridEls[0]?gridEls[0].getBoundingClientRect().width+22:180)));
+ S.row=Math.min(S.row,Math.max(0,Math.ceil(L.length/cols)-1));S.col=Math.min(S.col,cols-1);
+ markFocus();markPlaying()}
+function focusIndex(){return S.row*cols+S.col}
+function markFocus(){gridEls.forEach(function(e,i){e.classList.toggle('foc',S.screen==='home'&&S.area==='grid'&&i===focusIndex())});
+ var f=gridEls[focusIndex()];if(f&&S.area==='grid')f.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})}
+function focusCat(i){S.catRow=Math.max(0,Math.min(CATS.length-1,i));S.area='cat';S.cat=CATS[S.catRow][0];
+ renderCats();if(S.screen==='home')renderGrid();markCatRow()}
+function focusGrid(){if(S.screen!=='home')return;var L=curList();if(!L.length)return;
+ var maxRow=Math.max(0,Math.ceil(L.length/cols)-1);S.row=Math.max(0,Math.min(maxRow,S.row));S.col=Math.max(0,Math.min(cols-1,S.col));markFocus()}
+function enterCat(){if(S.screen!=='home')return;S.row=0;S.col=0;focusGrid()}
+function moveGrid(dr,dc){if(S.screen!=='home')return;var L=curList();if(!L.length)return;
+ var maxRow=Math.max(0,Math.ceil(L.length/cols)-1);
+ if(dr){S.row=Math.max(0,Math.min(maxRow,S.row+dr))}
+ if(dc){S.col=Math.max(0,Math.min(cols-1,S.col+dc))}markFocus()}
+function enter(){if(S.screen==='home'){
+  if(S.area==='cat'){S.area='grid';S.row=0;S.col=0;focusGrid();return}
+  var i=focusIndex();if(gridEls[i])play(CH.indexOf(curList()[i]))}
+ else if(S.screen==='cams'){fs()}
+ else if(S.screen==='player'){zap(1)}}
+function selectCam(i){i=Math.max(0,Math.min(CAMS.length-1,i));S.camIdx=i;markCam();camPlayMain(i)}
+function keydown(e){var k=e.key,nav=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' '];
+ if(nav.indexOf(k)>=0||k==='Escape'||k==='Backspace')e.preventDefault();
+ if(k==='m'||k==='M'){if(S.screen==='home')openCams();else closeCams();return}
+ if(S.screen==='player'){var isFs=S.fs;
+   if(k==='f'||k==='F'){fs();return}
+   if(k==='v'||k==='V'){toggleMute();return}
+   if(k==='Escape'||k==='Backspace'){if(isFs){exitFs();return}back();return}
+   else if(k==='ArrowUp')zap(1);else if(k==='ArrowDown')zap(-1);return}
+ if(S.screen==='cams'){var isFs=S.fs;
+    if(k==='f'||k==='F'){fs();return}
+    if(k==='Escape'||k==='Backspace'){if(isFs){exitFs();return}closeCams();return}
+    if(k==='Enter'||k===' '){fs();return}
+    if(k==='ArrowLeft'||k==='ArrowUp')selectCam(S.camIdx-1);
+    else if(k==='ArrowRight'||k==='ArrowDown')selectCam(S.camIdx+1);
+    else if(k>='1'&&k<='9'){camDigit(k);return}
+    return}
+ // home
+ if(k==='ArrowUp'){if(S.area==='cat'){focusCat(S.catRow-1)}else{S.area='cat';markCatRow()}}
+ else if(k==='ArrowDown'){if(S.area==='cat'){S.area='grid';S.row=0;S.col=0;focusGrid()}else moveGrid(1)}
+ else if(k==='ArrowLeft'){if(S.area==='cat')focusCat(S.catRow-1);else moveGrid(0,-1)}
+ else if(k==='ArrowRight'){if(S.area==='cat')focusCat(S.catRow+1);else moveGrid(0,1)}
+ else if(k==='Enter'||k===' '){enter()}
+ else if(k==='Escape'||k==='Backspace'){back()}
+ else if(k==='Home'){S.area='grid';S.row=0;S.col=0;focusGrid()}
+ else if(k==='End'){S.area='grid';S.row=Math.max(0,Math.ceil(curList().length/cols)-1);S.col=0;focusGrid()}
+ else if(k>='0'&&k<='9'){numKey(k)}}
+function numKey(k){S.numBuf=(S.numBuf+k).slice(-2);var n=parseInt(S.numBuf,10);
+ clearTimeout(S.numTimer);S.numTimer=setTimeout(function(){S.numBuf='';},1200);
+ var L=curList();if(n>=1&&n<=L.length){play(CH.indexOf(L[n-1]))}}
+window.addEventListener('resize',function(){if(S.screen==='home')renderGrid()});
+function boot(){tickClock();setInterval(tickClock,1000);renderCats();renderGrid();
+ S.catRow=0;focusCat(0);
+ setTimeout(function(){var s=$('splash');s.style.opacity='0';setTimeout(function(){s.style.display='none'},500)},1300)}
+document.addEventListener('keydown',keydown);
+window.addEventListener('load',boot);
+
+</script>
+</body>
+</html>

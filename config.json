@@ -1,0 +1,35 @@
+{
+  "sources": [
+    {
+      "id": "iptv-org-cn",
+      "name": "iptv-org 中国频道(带分组/台标)",
+      "url": "https://iptv-org.github.io/iptv/countries/cn.m3u",
+      "headers": {}
+    },
+    {
+      "id": "iptv-org-cn-raw",
+      "name": "iptv-org 中国频道(原始流,含更多备源)",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u",
+      "headers": {}
+    },
+    {
+      "id": "iptv-org-zho",
+      "name": "iptv-org 海外华语台(港台/新马/凤凰/NTD 等)",
+      "url": "https://iptv-org.github.io/iptv/languages/zho.m3u",
+      "headers": {}
+    }
+  ],
+  "probe": {
+    "concurrency": 8,
+    "playlist_timeout": 8.0,
+    "segment_timeout": 10.0,
+    "max_segment_bytes": 8388608,
+    "max_bandwidth_bps": 20000000,
+    "min_speed_mbps": 0.8,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+  },
+  "curate": {
+    "alternates": 1,
+    "only_working": true
+  }
+}

@@ -1,0 +1,12 @@
+const fs=require("fs");
+const t=fs.readFileSync("G:/Home PC/NetworkTV/tv_ui.html","utf8");
+const i=t.indexOf("const CH=");
+const seg=t.slice(i,i+200000);
+const rows=[];
+const re=/\["([^"]+)","([^"]*)","([^"]+)","([^"]*)","([^"]*)"(,\s*"([^"]*)")?/g;
+let m; while((m=re.exec(seg))) rows.push({name:m[1],group:m[3],q:m[4],url:m[7]||""});
+const g={}; rows.forEach(function(r){g[r.group]=(g[r.group]||0)+1;});
+console.log("总条目 "+rows.length);
+console.log("分组: "+Object.keys(g).map(function(k){return k+":"+g[k]}).join(" , "));
+console.log("=== 山东组:");
+rows.filter(function(r){return r.group==="山东"}).forEach(function(r){console.log("  "+r.name+" ["+r.q+"] "+(r.url||"").slice(0,60));});
