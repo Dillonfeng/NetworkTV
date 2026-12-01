@@ -17,6 +17,7 @@
     "files": [
       "main.js",
       "tv_ui.html",
+      "tv_preload.js",
       "vendor/**",
       "h265player/**"
     ],

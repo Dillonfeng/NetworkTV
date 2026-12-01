@@ -1091,6 +1091,70 @@ function serveSz(u, res) {
   });
 }
 
+// ===== CCTV 官方直播（vdnx v3 接口）=====
+// authKey 公式逆向自 liveplayer.js：ms-rand3-md5(channel+ms+rand3+SALT)，其 setH5Str 即标准 MD5
+const CCTV_SALT = 'a4220a71b31746908fa3e7fdd7a6852a';
+const CCTV_CACHE = new Map();   // channel -> { url, exp }
+function _cctvAuthKey(ch, ms) {
+  let r = Math.floor(Math.random() * 1000); if (r - 100 < 0) r += 100;
+  const sig = crypto.createHash('md5').update(String(ch) + String(ms) + String(r) + CCTV_SALT, 'utf8').digest('hex');
+  return String(ms) + '-' + r + '-' + sig;
+}
+function _cctvResolve(ch, cb) {
+  const hit = CCTV_CACHE.get(ch);
+  if (hit && hit.exp > Date.now()) { cb(null, hit.url); return; }
+  const ms = Date.now();
+  const api = 'https://vdnx.live.cntv.cn/api/v3/vdn/live?channel=' + encodeURIComponent(ch) + '&vn=1&pdrm=1&uid=&hbss=' + ms;
+  const headers = { 'User-Agent': UA, 'Referer': 'https://tv.cctv.com/', 'auth-key': _cctvAuthKey(ch, ms) };
+  https.get(api, { headers }, r => {
+    let d = ''; r.on('data', c => d += c);
+    r.on('end', () => {
+      let o = null; try { o = JSON.parse(d); } catch (e) {}
+      const m3u8 = o && ((o.manifest && o.manifest.hls_cdrm) || (o.backup && o.backup.hls_cdrm));
+      if (!m3u8) { cb(new Error('cctv ' + ch + ' status=' + (o && o.status) + ' ' + ((o && o.tip_msg) || ''))); return; }
+      _cctvPickVariant(m3u8, (e2, finalUrl) => {
+        CCTV_CACHE.set(ch, { url: finalUrl, exp: Date.now() + 60000 });
+        console.log('[cctv] ' + ch + ' -> ' + finalUrl.slice(0, 84));
+        cb(null, finalUrl);
+      });
+    });
+  }).on('error', cb);
+}
+// 若返回的是多码率主清单，取第一个(最高码率)变体的媒体清单，避免 probe 把变体当分片判成 not-media
+function _cctvPickVariant(master, cb) {
+  https.get(master, { headers: { 'User-Agent': UA } }, r => {
+    if (r.statusCode >= 400) { r.resume(); cb(null, master); return; }
+    let d = ''; r.on('data', c => { if (d.length < 8000) d += c; });
+    r.on('end', () => {
+      const lines = d.split(/\r?\n/).map(s => s.trim());
+      let vi = -1;
+      for (let i = 0; i < lines.length; i++) { if (lines[i].indexOf('#EXT-X-STREAM-INF') === 0) { vi = i; break; } }
+      if (vi >= 0) {
+        for (let j = vi + 1; j < lines.length; j++) {
+          const t = lines[j];
+          if (t && t.charAt(0) !== '#') {
+            try { cb(null, new URL(t, master).toString()); return; } catch (e) {}
+          }
+        }
+      }
+      cb(null, master);
+    });
+  }).on('error', () => cb(null, master));
+}
+
+function serveCctv(u, res) {
+  const c = (u.searchParams.get('c') || 'cctv2').trim();
+  _cctvResolve(c, (e, m3u8) => {
+    if (e || !m3u8) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('cctv resolve failed: ' + (e && e.message));
+      return;
+    }
+    res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(m3u8) }));
+    res.end();
+  });
+}
+
 function serveRz(u, res) {
   const c = (u.searchParams.get('c') || '').toLowerCase();
   rzFetchList((e, j) => {
@@ -1115,6 +1179,7 @@ function serveProxy(req, res) {
   if (u.pathname === '/probe') { serveProbe(u, res); return; }
   if (u.pathname === '/rz') { serveRz(u, res); return; }
   if (u.pathname === '/sz') { serveSz(u, res); return; }
+  if (u.pathname === '/cctv') { serveCctv(u, res); return; }
   const target = u.searchParams.get('u');
   if (!target || !(target.startsWith('http://') || target.startsWith('https://'))) {
     res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' }));

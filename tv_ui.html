@@ -84,7 +84,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 #h265wrap{flex:1;width:100%;height:100%;background:#000;display:none;position:relative}
 #h265wrap.active{display:flex}
 #h265wrap canvas{width:100%;height:100%;object-fit:contain}
-#nowbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:16px;
+#nowbar{position:absolute;left:0;right:0;bottom:0;z-index:9;display:flex;align-items:center;gap:16px;
   padding:clamp(24px,4vw,60px) var(--pad);background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0));transition:opacity .4s,transform .4s}
 #player.hid #nowbar{opacity:0;transform:translateY(20px);pointer-events:none}
 #nowbar .ico{position:relative;width:clamp(40px,4vw,64px);height:clamp(40px,4vw,64px);border-radius:12px;overflow:hidden;
@@ -108,7 +108,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   font-family:inherit;font-weight:700;font-size:clamp(13px,1.2vw,17px);padding:8px 16px;border-radius:999px;
   letter-spacing:.4px;transition:.15s;display:flex;align-items:center;gap:6px}
 .bbtn:hover{background:rgba(255,255,255,.16)}
-#spinner{position:absolute;inset:0;display:none;place-items:center;pointer-events:none}
+#spinner{position:absolute;inset:0;z-index:8;display:none;place-items:center;pointer-events:none}
 #spinner .ring{width:64px;height:64px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--accent2);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #spinner .err{position:absolute;color:#ffb4bd;font-size:clamp(15px,1.5vw,22px);text-align:center;max-width:60%;line-height:1.6}
@@ -183,7 +183,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   </div>
   <div id="player">
     <video id="video" playsinline></video>
- <webview id="offv" src="about:blank" style="display:none;position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#000;z-index:3"></webview>
+ <webview id="offv" src="about:blank" style="position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#000;z-index:3;opacity:0;pointer-events:none;transition:opacity .18s"></webview>
     <div id="h265wrap"></div>
     <div id="spinner"><div class="ring"></div></div>
     <div id="nowbar">
@@ -1032,7 +1032,7 @@ var CH=[[
   "央视",
   "1080p",
   "HD",
-  "http://110.72.84.44:808/hls/97/index.m3u8|http://183.239.248.218:8181/tsfile/live/0002_1.m3u8?key=txiptv&playlive=1&authid=0"
+  "http://127.0.0.1:8321/cctv?c=cctv2|http://110.72.84.44:808/hls/97/index.m3u8|http://183.239.248.218:8181/tsfile/live/0002_1.m3u8?key=txiptv&playlive=1&authid=0"
  ],
 [
   "CCTV-3",
@@ -6281,7 +6281,9 @@ function chooseSrc(c){
 function play(i,keepSrc){
   var c=CH[i];if(!c)return;
   var my=++playToken;
+  S.offFail=false;
   if(keepSrc){return playReal(i,true);}
+  if(OFF_USE&&OFF_NAME[c[0]]){S.srcIdx=0;S.srcTried=new Set([0]);return playReal(i,false);}
   var lg=S.lastGood&&S.lastGood[i];
   // 只允许"上次用的就是首选源、且 60 秒内"这一种复用：
   // 原来的 10 分钟复用会把已降级/已死的旧源拉回来，覆盖我们验证好的源顺序。
@@ -6296,17 +6298,72 @@ function play(i,keepSrc){
   $('spinner').style.display='grid';clearErr();
   chooseSrc(c).then(function(bi){if(my!==playToken)return;S.srcIdx=bi||0;S.srcTried=new Set([S.srcIdx]);playReal(i,true);});
 }
-var OFF_USE=false; // 内嵌官网页方案暂时关闭：webview 尺寸/播放器未搞定前不许劫持自有源
-var OFF_NAME={'CCTV-2':'cctv2','CCTV-3':'cctv3','CCTV-4':'cctv4','CCTV-5':'cctv5','CCTV-5+':'cctv5plus','CCTV-6':'cctv6','CCTV-7':'cctv7','CCTV-8':'cctv8','CCTV-9':'cctv9','CCTV-10':'cctv10','CCTV-11':'cctv11','CCTV-12':'cctv12','CCTV-13':'cctv13','CCTV-14':'cctv14','CCTV-15':'cctv15','CCTV-16':'cctv16','CCTV-17':'cctv17'};
+var OFF_USE=true; // 央视官方流是 DRM 加扰，第三方解码必花屏 → 内嵌官方播放页（webview 裁剪到播放器区）
+var OFF_NAME={'CCTV-1':'cctv1','CCTV-2':'cctv2','CCTV-3':'cctv3','CCTV-4':'cctv4','CCTV-5':'cctv5','CCTV-5+':'cctv5plus','CCTV-6':'cctv6','CCTV-7':'cctv7','CCTV-8':'cctv8','CCTV-9':'cctv9','CCTV-9 (576i)':'cctv9','CCTV-10':'cctv10','CCTV-11':'cctv11','CCTV-12':'cctv12','CCTV-13':'cctv13','CCTV-14':'cctv14','CCTV-15':'cctv15','CCTV-16':'cctv16','CCTV-17':'cctv17'};
 function offEl(){return document.getElementById('offv')}
-function hideOff(){S.offMode=false;var w=offEl();if(w)w.style.display='none';}
+// 注入到官方页：只保留 #player 播放器区并铺满视口，隐藏站点导航/侧栏/广告，顺带尝试自动播放
+var OFF_CSS='html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important}'
+ +'body *{visibility:hidden!important}'
+ +'#player,#player *{visibility:visible!important}'
+ +'#player{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;z-index:2147483647!important;background:#000!important}'
+ +'#player video{width:100%!important;height:100%!important;object-fit:contain!important;background:#000!important}';
+function offInject(){
+  var w=offEl();if(!w||!w.executeJavaScript)return;
+  var js="(function(){"
+    +"var CSS="+JSON.stringify(OFF_CSS)+";"
+    +"function apply(){try{var st=document.getElementById('__ntv_crop');if(!st){st=document.createElement('style');st.id='__ntv_crop';(document.head||document.documentElement).appendChild(st);}st.textContent=CSS;"
+    +"var pl=document.getElementById('player');if(pl){window.dispatchEvent(new Event('resize'));}"
+    +"var v=document.querySelector('#player video');if(v&&v.paused){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){});}}catch(e){}}"
+    +"apply();"
+    +"if(!window.__ntvCropT){window.__ntvCropT=1;var t=setInterval(apply,700);setTimeout(function(){clearInterval(t);window.__ntvCropT=0;},15000);}"
+    +"})();";
+  try{w.executeJavaScript(js).catch(function(){});}catch(e){}
+}
+var _offWired=false;
+function pokeNowbar(){
+  var p=document.getElementById('player');if(!p)return;
+  try{p.dispatchEvent(new MouseEvent('mousemove'))}catch(e){p.classList.remove('hid')}
+}
+function offFail(){
+  if(!S.offMode)return;
+  console.log('[off] 官方页不可播 → 回退普通源');
+  S.offFail=true;hideOff();
+  var v=document.getElementById('video');if(v)v.style.display='flex';
+  playReal(S.cur,true);
+}
+function offPreloadSrc(){
+  try{return new URL('tv_preload.js',location.href).href}catch(e){return ''}
+}
+(function(){var w=document.getElementById('offv');var pre=offPreloadSrc();if(w&&pre){try{w.setAttribute('preload',pre)}catch(e){}}})();
+window.addEventListener('resize',function(){if(S.offMode)offInject();});
+function offWire(){
+  var w=offEl();if(!w||_offWired)return;_offWired=true;
+  var pre=offPreloadSrc();if(pre){try{w.setAttribute('preload',pre)}catch(e){}}
+  ['dom-ready','did-stop-loading','did-finish-load'].forEach(function(ev){try{w.addEventListener(ev,offInject);}catch(e){}});
+  try{w.addEventListener('ipc-message',function(e){
+    if(!e||!e.channel)return;
+    if(e.channel==='ntv-poke')pokeNowbar();
+    else if(e.channel==='ntv-offfail')offFail();
+  })}catch(e){}
+}
+function hideOff(){S.offMode=false;var w=offEl();if(w){w.style.opacity='0';w.style.pointerEvents='none';try{if(w.getAttribute('src')!=='about:blank')w.setAttribute('src','about:blank');}catch(e){}}}
 function showOff(id){
   var w=offEl();if(!w)return false;
+  offWire();
   S.offMode=true;
   var u='https://tv.cctv.com/live/'+id+'/';
-  w.style.display='block';
+  w.style.opacity='1';w.style.pointerEvents='auto';
   try{if(w.getAttribute('src')!==u)w.setAttribute('src',u);}catch(e){}
+  setTimeout(offInject,800);setTimeout(offInject,2500);
   video.style.display='none';
+  // 窗口首次布局/切换频道后 webview 视口可能是 0x0，多档强制重排后再注入
+  [0,120,400,900,1600].forEach(function(ms){setTimeout(function(){
+    var p=document.getElementById('player');if(!p)return;
+    p.style.display='flex';void p.offsetWidth;
+    try{window.dispatchEvent(new Event('resize'))}catch(e){}
+    offInject();
+  },ms)});
+  pokeNowbar(); // 启动控件自动隐藏计时（webview 内鼠标活动由 preload 转发回来重置）
   return true;
 }
 function playReal(i,keepSrc){var c=CH[i];S.cur=i;S.screen='player';S.playStarted=false;S.netRetry=0;S.reloadCount=0;S.trMode=false;S.trTried=false;S._jumpDone=false;if(!keepSrc)S.srcIdx=0;var src=curSrc();console.log('[play]',c[0],src);video.muted=false;video.volume=1;syncMute();setNow(c);markPlaying();
@@ -6321,7 +6378,7 @@ function playReal(i,keepSrc){var c=CH[i];S.cur=i;S.screen='player';S.playStarted
  h265Wrap.classList.remove('active');video.style.display='flex';try{video.load()}catch(e){}
  // 央视走官方网页播放器（它的流是私有封装/DRM，第三方解码必花屏）
  var _oid=OFF_NAME[c[0]];
- if(OFF_USE&&_oid&&showOff(_oid)){console.log('[play] -> official webview '+_oid);sp.style.display='none';S.playStarted=true;clearInterval(S.watchdog);return;}
+ if(OFF_USE&&_oid&&!S.offFail&&showOff(_oid)){console.log('[play] -> official webview '+_oid);sp.style.display='none';S.playStarted=true;clearInterval(S.watchdog);return;}
  hideOff();
  // 优先 hls.js 原生播放；H.265 能否出画面取决于系统 HEVC 扩展，解码失败再兜底 GoldPlay
  _deepCfg=/183\.239\.248\.218|218\.13\.138\.139|112\.27\.5\.218|110\.72\.84\./.test(src)&&c[0]!=='天津卫视';
@@ -6378,7 +6435,7 @@ function playReal(i,keepSrc){var c=CH[i];S.cur=i;S.screen='player';S.playStarted
 }else{console.log('[play] -> native video');video.src=P(src);video.play().catch(function(e){console.log('[play] native err',e);})}
  startWatchdog();
  clearTimeout(S.hiding);S.hiding=setTimeout(function(){$('player').classList.add('hid')},5000)}
-function stop(){if(S.fs)exitFs();clearInterval(S.watchdog);stopTranscode();
+function stop(){if(S.fs)exitFs();clearInterval(S.watchdog);stopTranscode();hideOff();
  if(hls){try{hls.destroy()}catch(e){}hls=null}
  if(gp){try{gp.destroy()}catch(e){}gp=null}
  h265Wrap.classList.remove('active');
