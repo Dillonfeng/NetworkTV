@@ -1,7 +1,8 @@
 # NetworkTV 项目状态交接（Handoff）
 
-更新时间：2026-11-27 17:45
-当前产物：`dist\win-unpacked\NetworkTV.exe`（17:40 打包，约 188MB，ffmpeg 已随包）
+更新时间：2026-12-03 16:30
+当前产物：`dist\win-unpacked\NetworkTV.exe`（16:22:34 打包，188MB，ffmpeg 已随包）
+代码状态：已提交 `38f8549`（feat(carouse): 新增轮播频道98台 + 公共选源策略 + 切台名即更新），本地领先 origin/main 2 个 commit，未 push
 
 ---
 
@@ -502,5 +503,86 @@ node -e "const s=require('fs').readFileSync('dist/win-unpacked/resources/app.asa
 6. 找接口：所有 `IRequestApi.getApi()` 返回的就是真实路径（**没有 `/api` 前缀**），如 `/channel/get_df_channel_by_province`、`/channel/get_channel_source`。
 7. 解 APK 内 JS 插件（`assets/js/*.js` 是加密的）：`base64 → 每字节 (b-1)&0xff → 再 base64 → 去掉 com.yuntu.a8.info.encrypt`，可得到 `other_live.js` 等解析脚本（里面能看到历史代理域名）。
 8. 注意：`org.fungo.fungobox.viewmodel.PlayerViewModel.getChannelSource` 是 **native 方法**，播放逻辑在 `.so` 里，Java 层看不到；`df_live` 直接把 `sourceLabels[].source` 交给播放器，不做二次转发。
+
+---
+
+## 12. 轮播（Carousel）频道挖掘与接入（2026-12-03）
+
+### 轮播识别
+- 云图 `GET /channel/get_tag_list?tagId=N` 返回的频道条目里，`playType === "carouse"` 的就是轮播台。
+- 扫 tagId 0–80 得 179 个轮播台；81–220 全是普通 CCTV（非轮播）。
+
+### 取流接口（与普通频道不同）
+- 普通频道走 `get_channel_source?tvId=`；**轮播不走这个接口**，返回的源不可用。
+- 轮播走：`http://user.xiaoyouzb.net/p/get_current_carousel?tvId=<contentId>`
+  - 返回 `{error_code, data:[{title, startTs, endTs, videos:[{tag,url}], videoHtml, tvName}]}`。
+  - `videos[0].url` 是直链 m3u8，可播；`videoHtml` 为 `http://zgyj_vod/<base64>` 时是私有协议，未解（zgyj/yinhe/gitv 字符串在 so 里）。
+  - 同一 tvId 每次请求返回当前正在播的节目，`videos` 里只有一集；播完要重新请求取下一集。
+
+### main.js 新增 `/car` 路由
+- `GET /car?tvId=<id>`：请求 `user.xiaoyouzb.net/p/get_current_carousel`，取 `data[0].videos[0].url`，60 秒缓存，302 到 `/proxy?u=<url>`。
+- 已在 `serveProxy` 注册。
+
+### 实测入库情况
+- 扫 tagId 30（少儿 15/11）、41（财经 5/4）、42（电视剧 124/56）、46（央视栏目 29/29）→ **100 个可播**。
+- 15 个 zgyj 私有协议未解；其余为 myhwcdn 域名废弃、cj1nym 网页页、403 等。
+- 同名合并多源（如「三国演义」2 个 tvId）→ **98 条**，新建「轮播」分类（CATS 数组在「卫视」后加 `["轮播","轮播"]`）。
+- CH 总数：970 → **1068 条**，源为 `http://127.0.0.1:8321/car?tvId=<id>`。
+- 轮播 `ended` 事件：播放器监听 `ended`，自动 `playReal` 重新请求下一集。
+
+### 未破解的私有协议
+- `zgyj_vod` / `yinhe` / `gitv`：base64 编码的私有协议地址，解析逻辑在 `liblsvmp.so` 里，Java 层看不到。
+- 涉及 15 个电影题材台（科幻、动作、tag15 的 6 个影视合集），暂未接入。
+
+---
+
+## 13. 公共选源策略 + 切台体验优化（2026-12-03）
+
+### 山东卫视卡顿根因与修复
+- 现象：解码错误式卡顿（非网络卡顿），hls.js 报 bufferAppendError。
+- 山东卫视 6 源实测（见下表），公共策略会自动选 112.27.5.218（余量 0.95，1080p h264）。
+- 修复：
+  - `tr108` 正则加 `(0011|0131)`，0131 加入转码白名单作兜底；
+  - `viaProxy` 排除 0131（代理会拖坏 m3u8）；
+  - 删除上一版临时加的 `FORCE_SRC {'山东卫视':'faacts/0131_1'}`，改走公共策略。
+
+| 源 | 分辨率 | 编码 | 实测 kbps | 需 kbps | 余量 |
+|---|---|---|---|---|---|
+| 183.237.95.108:9901/1051 | 解不出 | - | 10235 | 7972 | 1.28 |
+| 222.169.85.8:9901/0131 | 1920x1080 | h264 | 1836 | 8300 | 0.22 |
+| 183.239.248.218:8181/0131 | 1920x1080 | h264 | 6989 | 8801 | 0.79 |
+| **112.27.5.218:9901/faacts/0131** | **1920x1080** | **h264** | **3094** | **3241** | **0.95** |
+| 110.72.84.44:808/hls/35 | 720x576 | mpeg2 | 15311 | 6013 | 2.55 |
+| 183.11.239.36:808/hls/43 | 1920x1080 | h264 | 943 | 10962 | 0.09 |
+
+### 公共选源策略 `effScore(x, k)`
+- 同画质档内按「实测 kbps ÷ 流实际需要 kbps」的**余量比**选源，而非绝对码率。
+- 央视 `volcfcdn` 置顶；`218.13.138.139` 余量半价。
+- 替代原来的 `effK`，保证不卡顿的前提下尽量选清晰度高的源。
+
+### 切台名称即更新
+- `play()` 进入探测阶段就设置 `nc-nm`/`nb-nm`/`nb-meta`（显示「探测源中」）、`setNowIco`，不等解码成功。
+- `playReal` 用声明清晰度 `c[3]` 而非 `realRes()`。
+- 新增 `video 'playing'` 监听，出画面后回填真实分辨率。
+
+---
+
+## 14. 当前未跟踪文件（未入库）
+
+| 文件 | 大小 | 说明 | 建议 |
+|---|---|---|---|
+| `1.1.5.apk.1` | 26MB | 全聚合 APK（云图源逆向参考），非代码 | 不入库（二进制，体积大） |
+| `_gen_huayu.py` | 948B | 一次性 m3u 生成脚本（依赖已 ignore 的 `_new_ok.json`） | 可选；非当前轮播工作所需 |
+
+---
+
+## 15. 遗留 / 后续
+
+1. **zgyj/yinhe 私有协议解析**：15 个电影题材台（科幻、动作、tag15 的 6 个影视合集），解析逻辑在 `liblsvmp.so`，需逆向 so 或抓包 APK 实际请求。
+2. **RTHK TV 31 源 403**：是否删除待用户确认。
+3. **110.72 节点未知编号未命名**：补充标识。
+4. **全聚合 1448 个常规频道**：仍有约 400 个未入库（用户未要求，留作长期）。
+5. **山东卫视兜底**：若 112.27 仍卡，考虑把 `faacts/0131` 切成 720p 转码（保持 16:9）。
+6. **未 push**：本地 2 个 commit（`4015c75` 央视官方页、`38f8549` 轮播），需用户确认后 push。
 
 
