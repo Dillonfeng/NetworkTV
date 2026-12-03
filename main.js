@@ -70,7 +70,7 @@ function ensureTrSession(url, smooth) {
   // MPEG-2 标清源：锁死原 SAR（16:15 = 4:3），不 scale、不拉伸，画幅一律不动。
   // zerolatency 强制关闭 B 帧和 lookahead，场景切换处码率分配跟不上 -> 局部块。
   // 改 film 调优 + 3 帧 B + lookahead，GOP 压到 12 帧，切换瞬间不再糊。
-  const tr108 = /183\.237\.95\.108|183\.239\.248\.218:8181\/tsfile\/live\/0011_1|120\.198\.84\.146/.test(url); // 0011(CCTV-11) 1080p50 软解只有 8-18fps，改走限帧 25 转码
+  const tr108 = /183\.237\.95\.108|183\.239\.248\.218:8181\/tsfile\/live\/(0011|0131)_1|120\.198\.84\.146/.test(url); // 0011(CCTV-11)/0131(山东卫视) 1080p50 软解只有 8-18fps，改走限帧 25 转码
   const vArgs = mpeg2Host
     ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'film',
        '-pix_fmt', 'yuv420p',
@@ -110,7 +110,7 @@ function ensureTrSession(url, smooth) {
          '-g', '40', '-profile:v', 'main', '-b:v', '1400k', '-maxrate', '1600k', '-bufsize', '2800k']
       : ['-c:v', 'copy'];
   // 108 节点走本机 proxy 会把 m3u8 弄坏（##EXT-X-VERSION / End of file 循环），ffmpeg 直连反而稳
-  const viaProxy = /183\.239\.248\.218|218\.13\.138\.139/.test(url) && !/tsfile\/live\/0011_1/.test(url); // 0011 走转码时不能用本机 proxy，代理会拖坏 m3u8（ffmpeg 直连实测 30s 出片）
+  const viaProxy = /183\.239\.248\.218|218\.13\.138\.139/.test(url) && !/tsfile\/live\/(0011|0131)_1/.test(url); // 0011/0131 走转码时不能用本机 proxy，代理会拖坏 m3u8（ffmpeg 直连实测 30s 出片）
   const inputUrl = viaProxy ? ('http://127.0.0.1:8321/proxy?u=' + encodeURIComponent(url)) : url;
   const s = { id, url, proc: null, dir: null, playlist: null, lastUsed: Date.now(), dead: false, stopped: false, retries: 0 };
 
@@ -1155,6 +1155,234 @@ function serveCctv(u, res) {
   });
 }
 
+// ===== 西海岸传媒（黄岛台）官方 App 接口 =====
+// iqilu 302 与 91kds 两个老源现已不可用（91kds 域名被挪作广告页；iqilu 302 是山东移动专属 CDN，跨省访问一律挂起）。
+// App 接口每次签发 litenews/100ycdn 的会话流，才是当前真正在用的地址。
+const XHA_API = 'https://app.litenews.cn/v1/app/play/tv/live?_orgid_=';
+const XHA_CACHE = new Map();   // org:key -> { url, exp }
+function _xhaResolve(org, key, cb) {
+  const ck = org + ':' + key;
+  const hit = XHA_CACHE.get(ck);
+  if (hit && hit.exp > Date.now()) { cb(null, hit.url); return; }
+  https.get(XHA_API + org, { headers: { 'User-Agent': UA, 'Referer': 'http://www.qwmedia.cn/tv.html?tv' } }, r => {
+    let d = ''; r.on('data', c => d += c);
+    r.on('end', () => {
+      let o = null;
+      try { o = JSON.parse(d); } catch (e) {
+        try { const a = d.indexOf('('), b = d.lastIndexOf(')'); o = JSON.parse(d.slice(a + 1, b)); } catch (e2) {}
+      }
+      const list = (o && o.data) || [];
+      // key 可以是频道 id，也可以是频道名片段（机构号不同的台，id 无规律，按名字更稳）
+      let item = null;
+      for (const x of list) { if (String(x.id) === key) { item = x; break; } }
+      if (!item) { for (const x of list) { if (x && x.name && String(x.name).indexOf(key) >= 0) { item = x; break; } } }
+      const m3u8 = item && item.stream;
+      if (!m3u8) { cb(new Error('xha org=' + org + ' key=' + key + ' no stream')); return; }
+      XHA_CACHE.set(ck, { url: m3u8, exp: Date.now() + 60000 });
+      console.log('[xha] ' + org + '/' + key + ' -> ' + m3u8.slice(0, 84));
+      cb(null, m3u8);
+    });
+  }).on('error', cb);
+}
+function serveXha(u, res) {
+  const org = (u.searchParams.get('o') || '227').trim();
+  const c = (u.searchParams.get('n') || u.searchParams.get('c') || '1').trim();
+  _xhaResolve(org, c, (e, m3u8) => {
+    if (e || !m3u8) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('xha resolve failed: ' + (e && e.message));
+      return;
+    }
+    res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(m3u8) }));
+    res.end();
+  });
+}
+
+// ===== 海南网络广播电视台官方签名源（/hn?c=<channelCode>）====
+const HN_API = 'https://ps.hnntv.cn/ps/livePlayUrl?appCode=&token=&channelCode=';
+const HN_CACHE = new Map();
+function _hnResolve(code, cb) {
+  const hit = HN_CACHE.get(code);
+  if (hit && hit.exp > Date.now()) { cb(null, hit.url); return; }
+  const q = https.get(HN_API + encodeURIComponent(code), { headers: { 'User-Agent': UA, 'Referer': 'https://www.hnntv.cn/live.html' }, timeout: 8000 }, r => {
+    let d = '';
+    r.on('data', c => d += c);
+    r.on('end', () => {
+      try {
+        const j = JSON.parse(d);
+        const url = j.resultSet && j.resultSet[0] && j.resultSet[0].url;
+        if (r.statusCode !== 200 || !url) { cb(new Error('hn no stream')); return; }
+        HN_CACHE.set(code, { url, exp: Date.now() + 30 * 60000 });
+        cb(null, url);
+      } catch (e) { cb(e); }
+    });
+  });
+  q.on('timeout', () => q.destroy(new Error('hn resolve timeout')));
+  q.on('error', cb);
+}
+function serveHn(u, res) {
+  const code = (u.searchParams.get('c') || '').trim();
+  if (!code) { res.writeHead(400, Object.assign({}, CORS)); res.end('hn bad channel'); return; }
+  _hnResolve(code, (e, m3u8) => {
+    if (e || !m3u8) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('hn resolve failed: ' + (e && e.message));
+      return;
+    }
+    res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(m3u8) }));
+    res.end();
+  });
+}
+
+// ===== 云图轮播台当前节目（/car?tvId=<contentId>）====
+// 畅享TV/全聚合的轮播台不走 get_channel_source，而是取「当前正在播的那一集」的地址
+const CAR_API = 'http://user.xiaoyouzb.net/p/get_current_carousel?tvId=';
+const CAR_CACHE = new Map();
+function _carResolve(id, cb) {
+  const hit = CAR_CACHE.get(id);
+  if (hit && hit.exp > Date.now()) { cb(null, hit.url); return; }
+  const q = http.get(CAR_API + encodeURIComponent(id), { headers: { 'User-Agent': UA }, timeout: 8000 }, r => {
+    let d = '';
+    r.on('data', c => d += c);
+    r.on('end', () => {
+      try {
+        const j = JSON.parse(d);
+        const cur = j && Array.isArray(j.data) ? j.data[0] : null;
+        const url = cur && Array.isArray(cur.videos) && cur.videos[0] && cur.videos[0].url;
+        if (r.statusCode !== 200 || !url) { cb(new Error('car no stream')); return; }
+        CAR_CACHE.set(id, { url, exp: Date.now() + 60000 });
+        cb(null, url);
+      } catch (e) { cb(e); }
+    });
+  });
+  q.on('timeout', () => q.destroy(new Error('car resolve timeout')));
+  q.on('error', cb);
+}
+function serveCar(u, res) {
+  const id = (u.searchParams.get('tvId') || '').trim();
+  if (!id) { res.writeHead(400, Object.assign({}, CORS)); res.end('car bad tvId'); return; }
+  _carResolve(id, (e, m3u8) => {
+    if (e || !m3u8) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('car resolve failed: ' + (e && e.message));
+      return;
+    }
+    res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(m3u8) }));
+    res.end();
+  });
+}
+
+// ===== 云图山东频道通用解析（/yt?id=<tvId>）=====
+// sourceLabels 里的 91kds 地址需要走官方「91专线」重写 + 签名，逻辑来自 APK 的 JS 插件 replay.js。
+const YT_SRC_API = 'http://nowtv-new.xiaoyouzb.net/channel/get_channel_source?tvId=';
+const KDS_CFG_API = 'http://tvnow-pic.xiaoyouzb.net/00000091host/1.json';
+const KDS_SALT = 'ahkajfkahlajjaflfakhfakfbuyaozaigaolefuquqikangbuzhu';
+const YT_CACHE = new Map();
+let KDS_CFG = null;
+let KDS_CFG_AT = 0;
+function _ytDec(d) { d = d.slice(2); d = d.slice(0, 20) + d.slice(21); return Buffer.from(d, 'base64').toString('utf8'); }
+function _kdsCfg(cb) {
+  if (KDS_CFG && Date.now() - KDS_CFG_AT < 600000) { cb(null, KDS_CFG); return; }
+  http.get(KDS_CFG_API, { headers: { 'User-Agent': UA }, timeout: 8000 }, r => {
+    let d = ''; r.on('data', c => d += c);
+    r.on('end', () => {
+      try { KDS_CFG = JSON.parse(d); KDS_CFG_AT = Date.now(); cb(null, KDS_CFG); }
+      catch (e) { cb(e); }
+    });
+  }).on('error', cb);
+}
+function _kdsBuild(cfg, origin, forceH) {
+  const H = String(cfg.host || '').replace(/^https?:\/+/, '').replace(/^\/+/, ''); // 裸主机：origin 自带 http:// 前缀
+  const h1 = H + '/' + cfg.key1 + cfg.num1;
+  const h2 = H + '/' + cfg.key2 + cfg.num2;
+  const b7 = forceH === 2 ? h2 : h1;
+  let lurl = origin.replace('&pwd=jsdecode', '');
+  const id = origin.indexOf('&id=') !== -1 ? origin.substring(origin.indexOf('&id=') + 4).split('&')[0] : origin.substring(origin.indexOf('?id=') + 4).split('&')[0];
+  for (const p of [['v.91kds.com/b7', b7], ['v.91kds.com/c7', h2], ['v.91kds.cn/b7', b7], ['v.91kds.cn/c7', h2], ['v.91kds.cn/live1', h1], ['v.91kds.cn/live2', h2], ['utuxx.91kds.cn/live1', h1], ['utuxx.91kds.cn/live2', h2]]) {
+    lurl = lurl.split(p[0]).join(p[1]);
+  }
+  const nwtime = Math.floor(Date.now() / 1000);
+  const sign = crypto.createHash('md5').update(id + cfg.app + KDS_SALT + cfg.version + cfg.mac + nwtime + cfg.ev).digest('hex');
+  return lurl + '&app=' + cfg.app + '&version=' + cfg.version + '&mac=' + cfg.mac + '&nwtime=' + nwtime + '&sign=' + sign + '&ev=' + cfg.ev;
+}
+// 91专线偶发 302 不带 Location（并发/时间边界），必须探测确认后再交给 /proxy
+function _ytProbe(u, tries, cb) {
+  http.get(u, { headers: { 'User-Agent': UA }, timeout: 7000 }, r => {
+    const code = r.statusCode;
+    if (code >= 300 && code < 400 && r.headers.location) { r.resume(); cb(null, true); return; }
+    r.resume();
+    if (code === 200) { cb(null, true); return; }
+    if (tries > 1) setTimeout(() => _ytProbe(u, tries - 1, cb), 300);
+    else cb(new Error('probe ' + code));
+  }).on('timeout', () => { if (tries > 1) setTimeout(() => _ytProbe(u, tries - 1, cb), 300); else cb(new Error('probe timeout')); })
+    .on('error', () => { if (tries > 1) setTimeout(() => _ytProbe(u, tries - 1, cb), 300); else cb(new Error('probe error')); });
+}
+function serveYt(u, res) {
+  const id = (u.searchParams.get('id') || '').trim();
+  const forceH = u.searchParams.get('h') === '2' ? 2 : 1;
+  if (!id) {
+    res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+    res.end('yt bad id');
+    return;
+  }
+  _ytSources(id, (e, list) => {
+    if (e || !list) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('yt source failed: ' + (e && e.message));
+      return;
+    }
+    _kdsCfg((e2, cfg) => {
+      const cands = [];
+      for (const s of list) {
+        if (/pwd=jsdecode|91kds/.test(s)) { if (cfg && cfg.host) cands.push(_kdsBuild(cfg, s, forceH)); }
+        else if (/^https?:\/\//.test(s)) cands.push(s);
+      }
+      if (!cands.length) {
+        res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+        res.end('yt no playable source for ' + id);
+        return;
+      }
+      let k = 0;
+      const next = () => {
+        if (k >= cands.length) {
+          res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+          res.end('yt probe failed for ' + id);
+          return;
+        }
+        const play = cands[k++];
+        if (/\.flv(\?|$)/i.test(play)) {
+          console.log('[yt] ' + id + ' -> tr ' + play.slice(0, 90));
+          res.writeHead(302, Object.assign({}, CORS, { location: '/tr?u=' + encodeURIComponent(play) }));
+          res.end();
+          return;
+        }
+        _ytProbe(play, 3, (err) => {
+          if (err) { next(); return; }
+          console.log('[yt] ' + id + ' -> ' + play.slice(0, 90));
+          res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(play) }));
+          res.end();
+        });
+      };
+      next();
+    });
+  });
+}
+function _ytSources(id, cb) {
+  const hit = YT_CACHE.get(id);
+  if (hit && hit.exp > Date.now()) { cb(null, hit.list); return; }
+  const t = Math.floor(Date.now() / 1000);
+  const sign = crypto.createHash('md5').update('fungolive' + t).digest('hex');
+  http.get(YT_SRC_API + id + '&uid=&s_ver=1.1.5&nwtime=' + t + '&sign=' + sign, { headers: { 'User-Agent': UA }, timeout: 8000 }, r => {
+    let d = ''; r.on('data', c => d += c);
+    r.on('end', () => {
+      let list = [];
+      try { const j = JSON.parse(d); const o = JSON.parse(_ytDec(j.data)); list = (o.sourceLabels || []).map(x => x.source).filter(Boolean); } catch (e) {}
+      if (!list.length) { cb(new Error('yt ' + id + ' no source')); return; }
+      YT_CACHE.set(id, { list, exp: Date.now() + 60000 });
+      cb(null, list);
+    });
+  }).on('error', cb);
+}
 function serveRz(u, res) {
   const c = (u.searchParams.get('c') || '').toLowerCase();
   rzFetchList((e, j) => {
@@ -1180,6 +1408,10 @@ function serveProxy(req, res) {
   if (u.pathname === '/rz') { serveRz(u, res); return; }
   if (u.pathname === '/sz') { serveSz(u, res); return; }
   if (u.pathname === '/cctv') { serveCctv(u, res); return; }
+  if (u.pathname === '/xha') { serveXha(u, res); return; }
+  if (u.pathname === '/hn') { serveHn(u, res); return; }
+  if (u.pathname === '/car') { serveCar(u, res); return; }
+  if (u.pathname === '/yt') { serveYt(u, res); return; }
   const target = u.searchParams.get('u');
   if (!target || !(target.startsWith('http://') || target.startsWith('https://'))) {
     res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' }));

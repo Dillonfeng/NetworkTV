@@ -173,3 +173,334 @@ npm.cmd run dist
 ### vdnx 返回结构（已确认）
 `{"status":"1","play":"1","manifest":{"hls_cdrm":"<master m3u8>"},"backup":{"hls_cdrm":"..."},"client_sid":"..."}`
 CDN 域名/region 会轮换；无 auth-key 时 status=20「暂时无法播放」。
+
+---
+
+## 9. 云图TV（畅享TV 1.1.5）逆向：青岛区县频道
+
+### 接口（可用）
+- Host：`http://nowtv-new.xiaoyouzb.net`（`.cn` 已无解析）
+- 签名：`nwtime=<unix 秒>&sign=md5("fungolive"+nwtime)`，缺签名返回 `{"code":-25,"errorMessage":"sign check error"}`
+- 响应解密（`RequestHandler.decodeEPG`）：`data` 先删前 2 字符，再删下标 20 的字符，base64 解码即 JSON
+- 频道列表：`GET /channel/get_df_channel_by_province?province=山东`（233 条）
+- 播放源：`GET /channel/get_channel_source?tvId=<contentId>&uid=&s_ver=1.1.5`
+
+### APK 内 JS 插件解密（`org.fungo.jsparser.Parser.decrypt`）
+base64 解码 → 每字节 `(b-1)&0xff` → 再 base64 解码 → 去掉 SALT `com.yuntu.a8.info.encrypt`。
+`assets/js/*.js` 全部可解。`other_live.js` 里老代理 `http://xproxy.tvesou.com/lk/pplive.m3u8` 域名已被他人接管（返回博客首页），不可用。
+
+### 青岛区县源映射（已加入 `CH`，山东组）
+| 频道 | tvId | 源 |
+|---|---|---|
+| 青岛黄岛新闻 | 191584 | `jsylivealone302.iqilu.com/huangdao/huangdao_tv01.m3u8` / `v.91kds.com/b7/iqilu.m3u8?id=sdqdhd1&pwd=jsdecode` |
+| 青岛黄岛生活 | 191585 | huangdao_tv02 / `sdqdhd2` |
+| 青岛即墨新闻综合 | 189432 | `/live/jimo_tv01.m3u8` / `sdqdjm1` |
+| 青岛即墨生活服务 | 189433 | `/live/jimo_tv02.m3u8` / `sdqdjm2` |
+| 青岛平度新闻 | 189483 | `livealone302.iqilu.com/pingdu/pingdu_tv01.m3u8` / `sdqdpd1` |
+| 青岛平度生活 | 189484 | pingdu_tv02 / `sdqdpd2` |
+| 青岛崂山电视台 | 90858 | `sdqdls1` |
+| 青岛胶州新闻/生活 | 90864/90865 | `sdqdjz1` / `sdqdjz2` |
+| 青岛莱西综合/生活 | 90868/90869 | `sdqdlx1` / `sdqdlx2` |
+| 青岛李沧频道 | 91608 | `sdqdlc1` |
+
+### 网络限制（重要）
+- 本机出口 `210.21.230.186`（深圳联通），上述源**全部不可达**：
+  - `v.91kds.com`(162.4.84.215)：TCP 可连，带该 Host 的请求立即 RST
+  - `jsylivealone302.iqilu.com`（移动 CDN 4 节点）超时；同 IP 换 `jsylivealone` vhost 返回 403（vhost/运营商级 ACL）
+  - 山东电信内网 `150.138.8.143` 公网超时；腾讯 CDN `livealone302` 可连但路径 404
+- **不要把结论写成「云图源全是移动专属」**：2026-12-02 抽样广东 37 个频道（36 个 http(s) 源）验证：
+  - 只有 8 个落在 `v.91kds.com`（全部 ECONNABORTED，和山东一样被 RST）
+  - 其余 28 个是各台自有域名，其中 3 个当场可播：`v.zsbtv.com.cn`（中山）、`iswtv.swrtv.com`（汕尾）、`epaper.pybtv.cn`
+  - 大量 404 / ENOTFOUND / 403，说明**云图清单本身老化**，它更适合当「频道目录」，不宜当「可用源」用
+- 本机网络更像被企业/校园防火墙过滤（对特定 Host 直接 RST、TLS 存在自签中间人证书、Cloudflare/DoH 被断），不能直接推断成运营商限制。
+
+### RST 定性证据（2026-12-02，curl -v）
+- `v.91kds.com` → `162.4.84.215` 在 223.5.5.5 / 119.29.29.29 / 180.76.76.76 三个解析器上答案一致，排除 DNS 投毒。
+- HTTP：连接建立后 `Request completely sent off` → `Empty reply from server`（服务端/链路不发响应即断）。
+- HTTPS：`Send failure: Connection was aborted`，连 TLS ClientHello（含 SNI）都发不出去，`sent 0 of 449 bytes`。
+- 结论：拦截发生在 **HTTP 请求/TLS 握手之前**，属链路侧 DPI，**不是**应用的「用户绑定/MAC 绑定」——若是账号或 MAC 校验，握手会完成并返回 403/401。
+- **APK 内取证明**：全包搜索 `jsdecode` / `91kds` 命中 0 次（`pwd=` 只在 classes3.dex，`sourceLabels` 在 classes3.dex + liblsvmp.so）。说明畅享TV **不对 91kds 做任何特殊处理或自带代理**，就是把接口返回的 URL 原样交给播放器。
+  ⇒ 只要投影仪（家庭移动固网）能播，那条链路必然可达该域名；公司联通 / 深圳移动 4G 被 RST 属各自链路的独立过滤。
+- 待验证：家庭移动固网（与投影仪同一 Wi-Fi）实测 `黄岛新闻`。移动 4G 热点与固网出口不同，不能互推。
+
+---
+
+## 10. 当前状态（2026-12-02 12:20）
+
+### 已完成
+- `tv_ui.html` 的 `CH` 新增 12 个青岛区县频道（山东组、青岛 QTV-6 之后）：
+  黄岛新闻/生活、即墨新闻综合/生活服务、平度新闻/生活、崂山电视台、胶州新闻/生活、莱西综合/生活、李沧频道。
+  - 黄岛/即墨/平度：iqilu CDN + 91kds 双源；崂山/胶州/莱西/李沧：仅 91kds 单源。
+  - 91kds 地址形如 `http://v.91kds.com/b7/iqilu.m3u8?id=sdqdxx1&pwd=jsdecode`，`pwd=jsdecode` 是否为纯口令（直接回 m3u8）**尚未验证**。
+- 已重新打包：`dist\win-unpacked\NetworkTV.exe`（2026-12-02 12:11），已确认 `resources\app.asar` 内包含新增频道字符串。
+- `node tools\_syntax_check.js` 通过。
+- 改动**未提交 git**。
+
+### 待验证（晚上，移动网络，与投影仪同一网络）
+1. 直接打开「青岛黄岛新闻」→ 看是否出画、清晰度、卡顿。
+2. 若失败，抓 `/proxy?u=` 的返回：区分两种原因
+   - iqilu 返回 403/超时 → 移动线路也不通，需换源；
+   - 91kds 返回 HTML/JS 而不是 `#EXTM3U` → 需要在 `main.js` 的 `/proxy` 里加一层 jsdecode 解包（先看返回内容形态再写）。
+3. 崂山/胶州/莱西/李沧只有 91kds 单源，重点看它们能否出画。
+4. 通过后：把山东其余地市（233 条列表里还有济南、烟台、潍坊等）按同样方式补齐，再提交 git 并重新打包。
+5. **如果移动网络也全不通**：说明云图的区县源已整体失效，策略改为「云图只当频道目录」，另找该台的官网/H5/融媒体 App 源（参考 §11 第 3 条），找不到就不加，避免堆死链。
+
+### 参考命令
+- 真实播放器验证：`node tools\_cdp_play.js 青岛黄岛新闻 30`（需先以 `--remote-debugging-port=9222` 启动；注意 Electron 在沙箱内会崩，需非沙箱）
+
+---
+
+## 10.1 黄岛新闻修复（2026-12-02 19:30，已闭环）
+
+### 根因（推翻 §9 的「移动线路即可播」假设）
+- `v.91kds.com` 域名已被挪作他用：根路径/任意无扩展名路径返回广告跳转页（`Redirecting...` + 反广告脚本），
+  任何带扩展名的路径（`/b7/iqilu.m3u8`、`/b7/test.txt`、`/abc.m3u8`）一律 `socket hang up`（TCP 已建立、请求发出后被断）。
+  **域名 NS 已变成 `ns1/ns2.parklogic.com`（域名停放）**，即 91kds 已整体失效；云图 API 仍返回它，只是云图数据陈旧。
+- `jsylivealone302.iqilu.com` 是山东移动专属 CDN（CNAME → `txlivecdn.com` → `dcloudlive`）：
+  本机（深圳移动宽带 120.231.206.138）对 9 个解析 IP 全部挂起；同类路径 `/nosuch/x.m3u8` 也挂起，非资源缺失。
+  官网 `http://www.qwmedia.cn/tv.html?tv` 在同一网络下播放器同样报 network error → **证明与本应用无关**。
+- 用户的投影仪 APK 能播、且李沧消失，说明 App 侧有别的东西（`parseSource()` 是 native 方法，Java 层看不到 URL 重写）；
+  但官方「闪电云」平台接口能直接拿到可用流，按它接入即可，无需继续逆向 native。
+
+### 可用源（litenews 官方接口，已接入）
+- `GET https://app.litenews.cn/v1/app/play/tv/live?_orgid_=<机构号>`（Referer 任意即可；Node 请求返回纯 JSON，JSONP 也能解）
+- 每条 `stream` 是 `https://alivealone302.litenews.cn/<org>/<hash>/playlist.m3u8?k=&t=`（主清单，含 `wsSession` 会话参数，指向 `100ycdn.com`）。
+- 实测：主清单 200 → 变体 200 → 分片 200（首字节 0x47，TS 正常），分片 60–175ms。
+
+### 青岛区县机构号（1..9000 枚举得到，2026-12-02）
+| 频道 | 路由 |
+|---|---|
+| 黄岛新闻 / 生活（+FM926 id=5） | `/xha?c=1` / `/xha?c=3`（org 默认 227） |
+| 即墨新闻综合 / 生活服务 | `/xha?o=221&n=综合频道` / `n=生活服务`（生活上游 404） |
+| 平度新闻 / 生活 | `/xha?o=45&n=综合频道` / `n=生活服务` |
+| 崂山电视台 | `/xha?o=295&n=崂山` |
+| 莱西综合 / 生活 | `/xha?o=253&n=莱西综合` / `n=莱西生活` |
+| 李沧 | 上游 404（与 APK 列表消失一致）→ **已从 CH 删除** |
+| 胶州新闻 / 生活 | `/xha?o=305&c=1` / `&c=3`（机构名是「综合频道/生活频道」，不带“胶州”字样，枚举时靠名字匹配会漏） |
+
+### 改动
+- `main.js`：`XHA_API` / `XHA_CACHE` / `_xhaResolve(org,key)` / `serveXha`，路由 `GET /xha?o=<org>&n=<名字片段|id>`：
+  拉官方接口取 stream → 302 到 `/proxy?u=<stream>`（缓存 60s）。`n` 支持频道 id 或频道名片段。
+- `tv_ui.html`：黄岛新闻/生活、即墨×2、平度×2、崂山、莱西×2 全部改为单源 `/xha?...`（死源移除，单源不走 /probe）；
+  李沧频道整条删除。
+- 打包：`dist\win-unpacked\NetworkTV.exe`（21:08:14），asar 已确认 `/xha`、`o=221/295/253/305` 均在，`sdqdlc1` 已消失。
+- 改动**未提交 git**。
+
+### 验证（打包版 `tools\_cdp_play.js`）
+- 青岛黄岛新闻 40s：起播 2s / 36 播放 / 0 卡顿 / 0 错误
+- 青岛黄岛生活 20s、青岛莱西生活 20s：起播 2s / 0 卡顿 / 0 错误
+- 青岛崂山电视台 dev 60s：起播 2s / 55 播放 / 0 卡顿 / 0 错误（首次 25s 测试曾触发一次 bufferAppendError 转码，长测稳定）
+- 青岛莱西综合 dev 25s：起播 2s / 22 播放 / 0 卡顿 / 0 错误
+- 青岛胶州新闻 25s：起播 2s / 22 播放 / 0 卡顿 / 0 错误
+- 青岛胶州生活 25s：起播 2s / 21 播放 / 1 卡顿（恢复）/ 0 错误
+- 青岛即墨新闻综合 20s：起播 5s / 15 播放 / 1 卡顿（恢复）/ 0 错误
+- 路由批量检查：黄岛×2、即墨新闻、平度×2、崂山、莱西×2、胶州×2 均 302→200 `#EXTM3U`；即墨生活、李沧 502（上游 404）。
+
+### 遗留
+- 即墨生活上游 404（路由保留，恢复后自动可用）。
+- 长时间挂播（数小时）下 `wsSession` 是否会过期未验证；若中途断流，热重开频道即可重新签发。
+
+---
+
+## 10.2 APK 的源解析机制（2026-12-02 21:00）
+
+用户的投影仪装的就是 `E:\1.1.5.apk.1`，它能播胶州/崂山/莱西，说明 `v.91kds.com/...&pwd=jsdecode` 在客户端会被重写。链路已完整还原：
+
+1. `org/fungo/feature_jsparser/UrlParser.parse()`：对 `pwd=jsdecode` 的源调用 JS 解析器（WebView 执行）。
+2. JS 插件清单：`http://nowtv.xiaoyouzb.cn/list_android_js_meta_v2.php?version=4.1.6`；插件体在 `http://tvnow-pic.xiaoyouzb.net/app_js_new/encrypt_*.js`。
+   解密算法：base64 → 每字节 `(b-1)&0xff` → 再 base64 → 去掉 SALT `com.yuntu.a8.info.encrypt`。
+3. `encrypt_yt_source_root.js` 把 `pwd=jsdecode` 分派给 `replay.js` 的 `kdsLiveParsePlay`：
+   - 取 `http://tvnow-pic.xiaoyouzb.net/00000091host/1.json`（host/key1/key2/num1/num2/app/version/mac/ev）；
+   - `v.91kds.com/b7` → `host/key1+num1`（`c7` → `host/key2+num2`），删掉 `&pwd=jsdecode`；
+   - 追加 `app/version/mac/nwtime/sign/ev`，`sign=md5(id+app+salt+version+mac+nwtime+ev)`，salt=`ahkajfkahlajjaflfakhfakfbuyaozaigaolefuquqikangbuzhu`；
+   - 拼出的地址会 302 到 `alivealone302.litenews.cn`（与 /xha 同一个后端）。
+4. 实测：黄岛×2、胶州×2 经该算法均 200；即墨生活、李沧即使走该专线仍 404 → 上游确实下线，与是否走 APK 无关。
+   李沧的第 1 个源是 `sddft://qdlc`（from `http://tv.wasu.cn`），APK 里该频道被过滤掉也与此吻合。
+
+> 结论：胶州频道已用 litenews org 305 接入（比 91专线更直接，未引入额外路由）；即墨生活两台接口都返回 404，属于源侧问题。
+
+---
+
+## 10.3 山东全省频道批量接入（2026-12-02 21:40）
+
+### 做法
+- 云图山东列表：`/channel/get_df_channel_by_province?province=山东` → **233 个**频道（含 8 个省级、5 个济南、220 个地市/区县）。
+- 新路由 `GET /yt?id=<tvId>`（main.js）：
+  1. 拉云图 `get_channel_source`（签名 `md5("fungolive"+nwtime)`，data 需去前 2 字符并删第 20 位后 base64 解码）；
+  2. 源是 `91kds...&pwd=jsdecode` → 走官方「91专线」重写 + 签名（`tvnow-pic/00000091host/1.json`）；
+  3. 其它 `http(s)://` 源直接透传；`sddft://`/`tvnow://` 等自定义 scheme 跳过；
+  4. 302 到 `/proxy?u=<play>`，交给现有代理做清单重写。
+- **逐个实测**：主清单 → 变体 → 实拉一个分片（FIL 首字节 0x47 才通过），152/233 可用（81 个上游已死）。
+- 写入 CH：
+  - **新增 140 个**（全部 `山东` 分类，源 `http://127.0.0.1:8321/yt?id=<tvId>`）；
+  - **重复 12 个**中，仅 `潍坊新闻综合`、`烟台新闻综合`（原源是别的后端）追加 `/yt` 作为第二源；
+    另外 10 个（黄岛×2/即墨×2/胶州×2/莱西×2/崂山/平度×2 中的同源项）本身就走 `/xha` 同后端，跳过不重复加。
+  - 李沧、沾化、东阿、东平、岱岳、莘县、济铁、东昌、临清、宁津、安丘民生、临沂个别等 81 个上游 404，未加入。
+
+### 注意
+- CH 数组末尾是 ` ]]`（最后一个条目与数组共用收尾），批量插入时必须先闭合上一个条目 ` ],`，再补 ` ];`，否则会把新条目塞进最后一个频道里（已踩过）。
+- 打包：`dist\win-unpacked\NetworkTV.exe`（21:5x），asar 已含 `/yt?id=` 与 140 条新频道。
+
+### 验证（打包版）
+- 潍坊生活 18/20s、章丘综合 17/20s、荣成综合 17/20s、文登电视一套 21/25s：0 错误。
+- 潍坊新闻综合（第二源，走 ffmpeg 转码）17/20s 0 卡顿。
+- 烟台新闻综合（第二源）15/20s 1 卡顿。
+- 青岛黄岛新闻（保持单源不探测）16/20s 0 卡顿 0 错误。
+
+---
+
+## 10.4 CCTV-6 官网不可播时的回退修复（2026-12-02 23:0x）
+
+### 根因
+- CCTV-6 官方页 `tv.cctv.com/live/cctv6/` 正常加载，`#player video` 存在但 `readyState=0`，页面文案是
+  **「本时段节目暂时无法播放，请移至移动端观看」**。
+- `tv_preload.js` 的坏文案正则只匹配「暂不支持播放该视频内容…」等旧文案，没覆盖这句；同时 video 元素存在且 `error=null`，
+  于是 `ntv-offfail` 永远不发，主界面就一直停在官方页。
+
+### 修复
+- [tv_preload.js](file:///G:/Home%20PC/NetworkTV/tv_preload.js#L37)：坏文案新增 `本时段节目暂时无法播放|请移至移动端观看|节目暂时无法播放`；判定窗口 10s→5s。
+- [tv_ui.html](file:///G:/Home%20PC/NetworkTV/tv_ui.html#L7536-L7547)：`offFail()` 回退时跳过 `183.237.95.108` 这类必须 ffmpeg 重编码的源，
+  直接选可硬解的普通源（CCTV-6 → `110.72.84.44`），避免回退后还要转码、起播 29s 的问题。
+
+### 验证
+- 打包版 CCTV-6：7s 判定失败 → 自动切源#2，约 15s 出画面，缓冲 18–23s，0 错误（探测脚本因起播>10s 标 ❌，实际播放正常）。
+- 回归 CCTV-13：官方 webview 内 `readyState=4 / 1280×720 / paused=false`，未受影响。
+- 其它央视台若官方页出现同类文案，会自动走同一回退；`S.offFail` 在每次 `play(i)` 时重置，不会污染后续频道。
+
+---
+
+## 10.5 CCTV-9 / CCTV-14 官方页 ID 修正（2026-12-02 23:4x）
+
+### 根因
+- OFF_NAME 里 `CCTV-9 -> cctv9` 但官方实际路径是 **`cctvjilu`**；`cctv9` 返回 403，webview 被带到
+  `https://www.cctv.com/index.shtml` 首页。首页里还有一个无关的 promo `<video>`（rs=0/paused/error=null），
+  所以「无 video」规则不触发，节目一直黑屏。
+- `CCTV-14 -> cctv14` 返回 404（正确是 **`cctvchild`**）。
+
+### 修复
+- [tv_ui.html](file:///G:/Home%20PC/NetworkTV/tv_ui.html#L7511)：`CCTV-9/CCTV-9 (576i) -> cctvjilu`，`CCTV-14 -> cctvchild`。
+- [tv_preload.js](file:///G:/Home%20PC/NetworkTV/tv_preload.js#L40-L43)：5s 后若页面已 `complete` 但 URL 不在
+  `tv.cctv.com/live/` 下（403/404 被重定向到首页），直接发 `ntv-offfail` 回退普通源。
+
+### 验证（打包版，webview 内实测）
+```
+CCTV-9   -> tv.cctv.com/live/cctvjilu/  rs=4 paused=false 1280×720
+CCTV-9 (576i) -> 同上
+CCTV-14  -> tv.cctv.com/live/cctvchild/ rs=4 paused=false 1280×720
+CCTV-13  -> 回归正常（cctv13，rs=4）
+```
+
+---
+
+## 10.6 广东频道复核：番禺综合（HTTP-FLV）接入（2026-12-03 08:5x）
+
+### 结论修正
+- 之前的「广东只有 3 条可用且都已有」不准确：可用的是 **中山综合、汕尾综合、番禺综合**，
+  其中中山/汕尾在应用里已有，**番禺综合是漏掉的**。
+- 漏掉原因：番禺是 `http://video.epaper.pybtv.cn:8080/live/rtmp_live_demo.flv`，纯 HTTP-FLV，
+  之前的校验只认 `#EXTM3U`/TS 分片，把 FLV 判成不可用。
+
+### 修复
+- [tv_ui.html](file:///G:/Home%20PC/NetworkTV/tv_ui.html#L7290)：`needTranscode()` 增加 `.flv` 判断，FLV 直接交给 ffmpeg 转本地 HLS。
+- [tv_ui.html](file:///G:/Home%20PC/NetworkTV/tv_ui.html#L2805-L2812)：新增「番禺综合」条目（广东组）。
+
+### 验证（打包版）
+```
+番禺综合: 起播 5s，12/16s，转码模式，错误 0（缓冲 1–4s，首段有 1 次抖动后恢复）
+中山综合: 起播 3s，18/20s，0 卡顿 0 错误（原条目不变）
+```
+
+### 其余广东条目仍不可用的原因（复测过 Referer/UA，无改善）
+- 私有协议：`ytulivea://`（广东珠江）、`gztv://`（广州影视/新闻/南国都市）、`sztv://`（深圳 7 条）、`dgtv://`、`gdes://`
+- 失效：珠海 403、潮州 403、湛江/揭阳 DNS 不存在、河源 404、东莞 php ECONNRESET、清远超时、中山香山 405（body 是 m3u8 但状态码 405）
+- 深圳 7 条已由 `/sz` 路由覆盖，不重复添加
+
+---
+
+## 10.7 北京频道接入（2026-12-03 09:4x）
+
+### 接口与验证
+- `get_df_channel_by_province?province=北京` 共 **29 条**，按最新规则（HLS + HTTP-FLV + 91专线 h1/h2 + 302 跟随 + 重试）实测：
+  **12 条可用**，本次新增 11 条（文山综合属云南，误入北京列表，不加）。
+
+### 新增条目（北京组，统一走 `/yt?id=`）
+```
+北京文艺  90308   北京影视  95015   北京财经  90311   北京生活  95016
+北京新闻  90315   北京科教  90309   卡酷少儿  90251
+中国国际教育1~4  192642/192643/192644/192645（cec-tv.com.cn 直链）
+```
+
+### 过程中修掉的两个通用 bug
+- [main.js](file:///G:/Home%20PC/NetworkTV/main.js#L1220-L1231)：`_kdsBuild` 的 `cfg.host` 生产环境自带 `http://`，而替换模板
+  只替换 `v.91kds.com/b7`（保留原 scheme），直接拼接会得到 `http://http://...`。改为「裸主机」后由原 URL 的 scheme 补齐。
+- 北京源用 `?id=` 而不是 `&id=`，校验脚本原来只解析 `&id=`，导致签名 id 为空、91专线 302 不带 Location；已兼容两种写法。
+- [main.js](file:///G:/Home%20PC/NetworkTV/main.js#L1232-L1246)：`/yt` 新增 `_ytProbe`（3 次重试）后再 302 到 `/proxy`，
+  规避 91专线偶发「302 无 Location」；某个源探测失败会自动换下一个源；`.flv` 源直接 302 到 `/tr`。
+
+### 验证（打包版）
+```
+北京文艺       起播 2s  19/20s  0 卡顿 0 错误
+北京新闻       起播 3s  21/25s  0 卡顿 0 错误
+卡酷少儿       起播 2s  18/20s  0 卡顿 0 错误
+中国国际教育1  起播 3s  18/20s  0 卡顿 0 错误
+中国国际教育2  起播 2s  14/15s  0 卡顿 0 错误
+潍坊生活（山东回归）起播 2s  13/15s  0 卡顿 0 错误
+```
+
+### 未加入的北京源
+北京卫视（不在省列表，已在卫视组）、大兴/门头沟/平谷（91专线不认 id）、房山/石景山/通州/顺义（官方站 404/超时/签名过期）、
+清华大学/中国气象/环球旅行/爱家购物/京视剧场/置业/书画/弈坛/早期教育（失效）、车迷频道（无源）。
+
+---
+
+## 11. 如何新增频道（标准流程）
+
+### 1) 数据格式
+`tv_ui.html` 里只有一张表 `var CH=[[...],[...]]`，每条固定 6 个字段：
+
+```js
+[
+  "频道名",     // [0] 显示名，唯一性靠它（curIdx 用 [5] 匹配）
+  "",           // [1] logo URL，空串即可
+  "山东",       // [2] 分组名，左侧分类按钮按此字段自动生成
+  "720p",       // [3] 显示清晰度
+  "HD",         // [4] 标签 HD/SD，决定样式（qtag）
+  "url1|url2"   // [5] 源，多个用 | 分隔，失败的自动轮换
+]
+```
+
+- 多源：`srcList()` 按 `|` 切分；`tryNextSrc()` 环形切换未试过的源；起播前用 `/probe` 并发探测按实测 kbps 选源。
+- 代理：所有 url 由 `P()` 自动包成 `http://127.0.0.1:8321/proxy?u=...`，主进程负责跟随 3xx、重写 m3u8、并发拉分片。
+- 需要本地转码的源：把 host 加到 `TR_HOSTS` 或整条 URL 加到 `TR_URLS`，走 `/tr`（ffmpeg 兜底）。
+- 加密源（如青岛 qtv 的 `drm/qtvNat/manifest.m3u8`）由 `main.js` 的 `qtvDecrypt/qtvSegFetch` 处理，直接填原地址即可。
+
+### 2) 改完必做的三步
+```powershell
+node tools\_syntax_check.js      # inline script 语法
+npm.cmd run dist                 # 打包，产物 dist\win-unpacked\NetworkTV.exe
+node tools\_cdp_play.js <频道名> 30   # 真实播放器验证（非沙箱启动 electron，CDP 9222）
+```
+打包后可用下面命令确认新频道确实进了 asar：
+```powershell
+node -e "const s=require('fs').readFileSync('dist/win-unpacked/resources/app.asar').toString('utf8');console.log(s.includes('频道名'))"
+```
+
+### 3) 找源的常用路径（按成功率排序）
+1. **官方站/官方 App 接口**（本例云图 `/channel/get_df_channel_by_province` + `/channel/get_channel_source`）：拿到的是 App 真正在用的地址，最可靠。
+2. **公开 IPTV 清单**（gitee/jsdelivr 上的 `国内电视台*.m3u8`、`*各县电视台CDN版.txt`）：用 `https://cdn.jsdelivr.net/gh/<user>/<repo>@main/<file>` 拉取，比 raw.githubusercontent 稳。
+3. 官网页面抓播放器配置（`v.iqilu.com/live/<cate>/` 这类页面里有 `_vCId`/`tcplayer` 配置）。
+4. 注意运营商限制：移动 CDN（`*.iqilu.com` 的 302 系列、`150.138.8.143`）只对移动线路开放，联通/电信出口会超时或被 RST。
+
+### 4) 逆向云图（可复现步骤）
+1. 解包：`1.1.5.apk.1` 解压到临时目录，得到 `classes.dex / classes2.dex / classes3.dex`。
+2. 反编译：jadx 1.5.7（带 JRE）
+   `java.exe -cp jadx-gui-1.5.7-all.jar jadx.cli.JadxCLI <apk 目录> -d <输出目录> --show-bad-code`
+   - 关键类：`org/fungo/fungobox/api/ContiesVideoList.java`、`ChannelSource.java`、`org/fungo/common/util/SignUtils.java`、`org/fungo/common/network/http/handler/RequestHandler.java`、`org/fungo/common/network/host/ServiceHostManager.java`
+3. 取 Host：`Host.service_nowtv_new = "http://nowtv-new.xiaoyouzb.cn"`（`.cn` 已死，实测 `.net` 可用）。
+4. 取签名：`nwtime=<unix 秒>`、`sign=md5("fungolive"+nwtime)`（`SignUtils.TAG_SIGN_LIVE`），作为 **query 参数** 带上；缺了返回 `code=-25 sign check error`。
+5. 解响应：`RequestHandler.decodeEPG` —— 删 `data` 前 2 字符、再删下标 20 的字符，然后 base64 解码。
+6. 找接口：所有 `IRequestApi.getApi()` 返回的就是真实路径（**没有 `/api` 前缀**），如 `/channel/get_df_channel_by_province`、`/channel/get_channel_source`。
+7. 解 APK 内 JS 插件（`assets/js/*.js` 是加密的）：`base64 → 每字节 (b-1)&0xff → 再 base64 → 去掉 com.yuntu.a8.info.encrypt`，可得到 `other_live.js` 等解析脚本（里面能看到历史代理域名）。
+8. 注意：`org.fungo.fungobox.viewmodel.PlayerViewModel.getChannelSource` 是 **native 方法**，播放逻辑在 `.so` 里，Java 层看不到；`df_live` 直接把 `sourceLabels[].source` 交给播放器，不做二次转发。
+
+

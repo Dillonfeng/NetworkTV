@@ -27,16 +27,19 @@ let failReported = false;
 function checkFail() {
   if (failReported) return;
   const elapsed = Date.now() - startedAt;
-  if (elapsed < 10000) return; // 前 10 秒是初始化窗口，不判
+  if (elapsed < 5000) return; // 前 5 秒是初始化窗口，不判
 
   const v = document.querySelector('#player video') || document.querySelector('video');
   const playing = !!(v && v.readyState >= 2 && !v.paused && v.videoWidth > 0);
   if (playing) return;
 
   const txt = document.body ? (document.body.innerText || '') : '';
-  const badText = /暂不支持播放该视频内容|暂不支持播放该时段内容|该视频已下架|该视频不存在|不支持播放该视频内容|由于播出安排变更/.test(txt);
+  const badText = /暂不支持播放该视频内容|暂不支持播放该时段内容|该视频已下架|该视频不存在|不支持播放该视频内容|由于播出安排变更|本时段节目暂时无法播放|请移至移动端观看|节目暂时无法播放/.test(txt);
 
   let bad = badText;
+  // 频道页 403/404 时会被重定向到首页，此时页面只剩导航，永远等不到 video → 直接回退
+  if (!bad && document.readyState === 'complete' &&
+      !(location.hostname === 'tv.cctv.com' && location.pathname.indexOf('/live/') === 0)) bad = true;
   if (!bad && v && v.error) bad = true;
   // 页面已加载完但完全没有 video 元素（10s 后）
   if (!bad && !v && document.readyState === 'complete') bad = true;
