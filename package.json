@@ -16,10 +16,14 @@
     },
     "files": [
       "main.js",
+      "channel_sync.js",
       "tv_ui.html",
       "tv_preload.js",
       "vendor/**",
-      "h265player/**"
+      "h265player/**",
+      "data/removed_channels.json",
+      "data/audit_removed2.json",
+      "data/audit_removed3.json"
     ],
     "win": {
       "target": "dir",
@@ -41,5 +45,8 @@
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
   }
 }

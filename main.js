@@ -8,9 +8,10 @@ const https = require('https');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
 const { URL } = require('url');
 const crypto = require('crypto');
+try { require('dns').setDefaultResultOrder('ipv4first'); } catch (e) {}
 
 const PORT = 8321;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
@@ -59,7 +60,9 @@ function ensureTrSession(url, smooth) {
   // 源侧只需稳定给到 ~2Mbps 即可流畅（原本需要 3.5Mbps+）。
   const LOWBR_HOSTS = /74\.91\.26\.218|192\.187\.123\.50|107\.150\.50\.82|38\.75\.136\.137|63\.141\.230\.178/;
   const offCdn = /ldncctvwbcd|ldocctvwbcd/.test(url);
-  const mpeg2Host = /110\.72\.84\.(44|64):808\/hls\/(3|6|8|12|16|17|18|20|24|25|26|29|31|33|34|35|41|42|44|45|46|47|48|49|50|53|55|56|57|58|59|97|98|99|100|101|102|105|106|113|114|115|116|117|118)\/|183\.239\.248\.218:8181\/tsfile\/live\/(0003|0005|0006|0008|0013|0014)_1/.test(url); // 央视频官方 CDN：-c:v copy 转封装，不重编码
+  const mpeg2Host = /110\.72\.84\.(44|64):808\/hls\/(3|6|8|12|16|17|18|20|24|25|26|29|31|33|34|35|41|42|44|45|46|47|48|49|50|53|55|56|57|58|59|97|98|99|100|101|102|105|106|113|114|115|116|117|118)\/|183\.239\.248\.218:8181\/tsfile\/live\/(0003|0005|0006|0008|0013|0014)_1/.test(url);
+  // 120.198.95.220 同时承载 4:3(16:15) 与 16:9(64:45) 的 MPEG-2 台，保留源 SAR，不做强制拉伸
+  const mpeg2KeepSar = /120\.198\.95\.220:9901/.test(url); // 央视频官方 CDN：-c:v copy 转封装，不重编码
   // 5 秒分片的 IPTV 节点：单连接只给到 ~4.5Mbps 而流本身就要 4.5Mbps，
   // 直连必抖。这里原分辨率重编码压到 2.4M（不动画幅），播端才有余量。
   // smooth=true：播放端判定「多连接预取喂不动」后显式要求降码率（同分辨率、不动画幅）
@@ -71,7 +74,14 @@ function ensureTrSession(url, smooth) {
   // zerolatency 强制关闭 B 帧和 lookahead，场景切换处码率分配跟不上 -> 局部块。
   // 改 film 调优 + 3 帧 B + lookahead，GOP 压到 12 帧，切换瞬间不再糊。
   const tr108 = /183\.237\.95\.108|183\.239\.248\.218:8181\/tsfile\/live\/(0011|0131)_1|120\.198\.84\.146/.test(url); // 0011(CCTV-11)/0131(山东卫视) 1080p50 软解只有 8-18fps，改走限帧 25 转码
-  const vArgs = mpeg2Host
+  const vArgs = mpeg2KeepSar
+    ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'film',
+       '-pix_fmt', 'yuv420p',
+       '-bf', '2', '-rc-lookahead', '10',
+       '-g', '12', '-keyint_min', '12', '-sc_threshold', '40',
+       '-profile:v', 'main', '-level', '3.1',
+       '-b:v', '2200k', '-maxrate', '3000k', '-bufsize', '3600k']
+    : mpeg2Host
     ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'film',
        '-pix_fmt', 'yuv420p',
        '-vf', 'setsar=16/15',
@@ -110,8 +120,10 @@ function ensureTrSession(url, smooth) {
          '-g', '40', '-profile:v', 'main', '-b:v', '1400k', '-maxrate', '1600k', '-bufsize', '2800k']
       : ['-c:v', 'copy'];
   // 108 节点走本机 proxy 会把 m3u8 弄坏（##EXT-X-VERSION / End of file 循环），ffmpeg 直连反而稳
-  const viaProxy = /183\.239\.248\.218|218\.13\.138\.139/.test(url) && !/tsfile\/live\/(0011|0131)_1/.test(url); // 0011/0131 走转码时不能用本机 proxy，代理会拖坏 m3u8（ffmpeg 直连实测 30s 出片）
-  const inputUrl = viaProxy ? ('http://127.0.0.1:8321/proxy?u=' + encodeURIComponent(url)) : url;
+  // 转码源默认全部走本机代理：分片由代理做 Range 多路并发，ffmpeg 单连被限速的源也能喂满。
+  // 例外：0011/0131 走代理会把 m3u8 拖坏（ffmpeg 直连实测 30s 出片）。
+  const viaProxy = !/tsfile\/live\/(0011|0131)_1/.test(url);
+  const inputUrl = viaProxy ? ('http://127.0.0.1:8321/proxy?u=' + encodeURIComponent(url) + '&lf=1') : url;
   const s = { id, url, proc: null, dir: null, playlist: null, lastUsed: Date.now(), dead: false, stopped: false, retries: 0 };
 
   function spawnProc() {
@@ -123,11 +135,16 @@ function ensureTrSession(url, smooth) {
     const args = [
       '-hide_banner', '-loglevel', 'error',
       '-user_agent', UA,
-      ...(/1\.94\.31\.214/.test(url) ? [] : ['-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5', '-reconnect_at_eof', '1']),
-      '-analyzeduration', (hevcHost || offCdn || mpeg2Host || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '500000'),
-      '-probesize', (hevcHost || offCdn || mpeg2Host || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '64k'),
+      // reconnect_at_eof 会让直播源起播多等十几秒（copy 源实测 13.9s -> 1.1s），这些 host 不带
+      ...(/1\.94\.31\.214/.test(url) ? [] : ((mpeg2KeepSar || /221\.7\.175\.154:8445/.test(url))
+        ? ['-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5']
+        : ['-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5', '-reconnect_at_eof', '1'])),
+      '-analyzeduration', (hevcHost || offCdn || mpeg2Host || mpeg2KeepSar || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '500000'),
+      '-probesize', (hevcHost || offCdn || mpeg2Host || mpeg2KeepSar || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '64k'),
       '-rw_timeout', '15000000',
       '-fflags', '+genpts',
+      // 经本机代理时列表只保留最新几片；8445 源分片 5s/GOP 长，都从最后一片起播才能快速出片
+      ...((viaProxy || /221\.7\.175\.154:8445/.test(url)) ? ['-live_start_index', '-1'] : []),
       '-i', inputUrl,
       '-map', '0:v?', '-map', '0:a?',
       ...vArgs,
@@ -226,7 +243,7 @@ function getWithRedirects(urlStr, timeoutMs, maxRedirects = 5, extraHeaders = nu
     const agent = u.protocol === 'https:' ? httpsAgent : httpAgent;
     const baseHeaders = Object.assign({ 'user-agent': UA, 'accept': '*/*' }, /qtv\.com\.cn/i.test(u.hostname) ? { referer: 'https://www.qtv.com.cn/' } : {});
     const headers = extraHeaders ? Object.assign(baseHeaders, extraHeaders) : baseHeaders;
-    const req = mod.get(u, { timeout: timeoutMs, agent: agent, headers: headers }, (res) => {
+    const req = mod.get(u, { timeout: timeoutMs, agent: agent, headers: headers, insecureHTTPParser: true }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && maxRedirects > 0) {
         res.resume();
         getWithRedirects(new URL(res.headers.location, u).toString(), timeoutMs, maxRedirects - 1, extraHeaders, hardMs).then(resolve, reject);
@@ -250,7 +267,7 @@ function isHls(data) {
   const head = data.slice(0, 2048).toString('utf-8').replace(/^\uFEFF/, '');
   return head.trimStart().startsWith('#EXTM3U') || head.includes('#EXTINF') || head.includes('#EXT-X-');
 }
-function proxyPath(u) { return '/proxy?u=' + encodeURIComponent(u); }
+function proxyPath(u, lf) { return '/proxy?u=' + encodeURIComponent(u) + (lf ? '&lf=1' : ''); }
 
 // 源站同一频道会被负载均衡到多套后端，各自分片编号/时间轴独立。
 // 列表刷新时若"血统"（host+目录+文件名前缀）变化，必须插入 DISCONTINUITY。
@@ -262,7 +279,33 @@ function lineageOf(u) {
     return x.host + (m ? m[1] + m[2] : x.pathname.replace(/\d+/g, '#'));
   } catch (e) { return String(u); }
 }
-function rewritePlaylist(text, baseUrl, lineageKey) {
+// ffmpeg 输入用：只保留最后 n 个分片，避免从已过期的旧分片起播（源分片 5s 滚动）
+function trimLatestSegments(text, n) {
+  const lines = text.split(/\r?\n/);
+  const head = [];
+  const groups = [];
+  let cur = [];
+  let mediaSeq = 0;
+  for (const raw of lines) {
+    const t = raw.trim();
+    if (!t) continue;
+    if (/^#EXT-X-MEDIA-SEQUENCE:/.test(t)) { mediaSeq = parseInt(t.split(':')[1], 10) || 0; continue; }
+    if (!cur.length && !groups.length && !/^#EXTINF/.test(t) && t.charAt(0) === '#') { head.push(t); continue; }
+    cur.push(t);
+    if (t.charAt(0) !== '#') { groups.push(cur); cur = []; }
+  }
+  if (cur.length) groups.push(cur);
+  if (!groups.length) return text;
+  const keep = groups.slice(-n);
+  const offset = groups.length - keep.length;
+  const out = ['#EXTM3U'];
+  for (const h of head) if (!/^#EXTM3U$/.test(h) && !/^##?EXT-X-VERSION/.test(h) && !/^#EXT-X-MEDIA-SEQUENCE/.test(h)) out.push(h);
+  out.push('##EXT-X-VERSION:3');
+  out.push('#EXT-X-MEDIA-SEQUENCE:' + (mediaSeq + offset));
+  for (const g of keep) for (const l of g) out.push(l);
+  return out.join('\n') + '\n';
+}
+function rewritePlaylist(text, baseUrl, lineageKey, cut, lf) {
   // VOLC_MASTER_ONE 央视官方 CDN 的 master 只保留最高档一路，并补 CODECS（否则 hls.js 探测 SPS 失败）
   if (/volcfcdn\.com/.test(baseUrl) && /#EXT-X-STREAM-INF/.test(text)) {
     var vl = text.split(/\r?\n/), vinf = null, vuri = null;
@@ -305,13 +348,44 @@ function rewritePlaylist(text, baseUrl, lineageKey) {
     }
     if (t.startsWith('#')) {
       if (needDisc && !discDone && t.startsWith('#EXTINF')) { out.push('#EXT-X-DISCONTINUITY'); discDone = true; }
-      out.push(line.replace(URI_RE, (m, uri) => 'URI="' + proxyPath(new URL(uri, baseUrl).toString()) + '"'));
+      out.push(line.replace(URI_RE, (m, uri) => 'URI="' + proxyPath(new URL(uri, baseUrl).toString(), lf) + '"'));
       continue;
     }
     let abs = t;
     try { abs = new URL(t, baseUrl).toString(); } catch (e) {}
     if (DISC_BEFORE.has(abs)) out.push('#EXT-X-DISCONTINUITY');
-    out.push(proxyPath(abs));
+    out.push(proxyPath(abs, lf));
+  }
+  // 轮播台：列表是整集且无 ENDLIST，播放器会当直播反复刷新、并从头播。
+  // 这里按 offsetTs 丢掉已播过的分片，补 VOD 标记和 ENDLIST，播完触发 ended 进下一集。
+  if (cut > 0) {
+    const head = [], segs = [];
+    let i = 0;
+    for (; i < out.length; i++) {
+      const t = out[i].trim();
+      if (t.startsWith('#EXTINF')) break;
+      if (t.startsWith('#EXT-X-MEDIA-SEQUENCE')) continue;
+      if (t === '#EXT-X-ENDLIST') continue;
+      head.push(out[i]);
+    }
+    while (i < out.length) {
+      const t = out[i].trim();
+      if (t.startsWith('#EXTINF')) {
+        const d = parseFloat(t.split(':')[1].split(',')[0]) || 0;
+        const uri = (out[i + 1] || '').trim();
+        if (uri && uri.charAt(0) !== '#') segs.push({ inf: out[i], uri, d });
+        i += 2;
+        continue;
+      }
+      i++;
+    }
+    let acc = 0, k = 0;
+    while (k < segs.length && acc + segs[k].d <= cut) { acc += segs[k].d; k++; }
+    if (k >= segs.length) k = Math.max(0, segs.length - 1);
+    const fixed = head.concat(['#EXT-X-MEDIA-SEQUENCE:0', '#EXT-X-PLAYLIST-TYPE:VOD']);
+    for (let j = k; j < segs.length; j++) { fixed.push(segs[j].inf); fixed.push(segs[j].uri); }
+    fixed.push('#EXT-X-ENDLIST');
+    return fixed.join('\r\n');
   }
   return out.join('\r\n');
 }
@@ -399,6 +473,57 @@ function segCachePeek(u) {
   const e = SEG_CACHE.get(u);
   return e ? e.buf : null;
 }
+// 广东新闻类源：分片片头缺 SPS/PPS，hls.js 直连只能出声音。
+// 用 ffmpeg -c copy 纯重封装（不重编码），把 SPS/PPS 提到片头，播端即可直连、走并发预取。
+const FIX_SPS_RE = /183\.237\.95\.108:9901\/tsfile\/live\/live_1031_1_|120\.198\.84\.146:9901\/tsfile\/live\/live_1013_1_/;
+// 青海卫视：1920x1080 被源站错标成 SAR 3:4 / DAR 4:3，只改 SPS 画幅标记为方形像素。
+// 同类错标（抽帧确认画面本身是 16:9 或 4:3 居中，仅标记写错）一并修正：
+//   缙云综合/缙云新闻综合、荥阳综合、龙华有线、上街电视台
+const FIX_DAR_RE = new RegExp(
+  '112\\.27\\.5\\.218:9901/tsfile/live/faacts/0140_1[^/]*\\.ts(?:\\?|$)' +
+  '|l\\.cztvcloud\\.com/channels/lantian/SXjinyun1/[^?]*\\.ts' +
+  '|tvpull\\.dxhmt\\.cn:9081/tv/(10182|10902|10106)-1-\\d+\\.ts'
+);
+let fixSeq = 0;
+function tsHasSpsPps(buf) {
+  const n = Math.min(buf.length, 131072);
+  let sps = false, pps = false;
+  for (let i = 0; i + 4 < n; i++) {
+    if (buf[i] !== 0 || buf[i + 1] !== 0 || buf[i + 2] !== 1) continue;
+    const t = buf[i + 3] & 0x1f;
+    if (t === 7) sps = true;
+    else if (t === 8) pps = true;
+    if (sps && pps) return true;
+  }
+  return false;
+}
+function remuxTsCopy(buf, fixAspect) {
+  return new Promise((resolve, reject) => {
+    const dir = path.join(os.tmpdir(), 'networktv-fix', String(process.pid) + '-' + (++fixSeq));
+    try { fs.mkdirSync(dir, { recursive: true }); } catch (e) {}
+    const inp = path.join(dir, 'in.ts'), out = path.join(dir, 'out.ts');
+    try { fs.writeFileSync(inp, buf); } catch (e) { return reject(e); }
+    let proc;
+    try {
+      const args = ['-hide_banner', '-loglevel', 'error', '-y', '-copyts', '-i', inp, '-c', 'copy'];
+      if (fixAspect) args.push('-bsf:v', 'h264_metadata=sample_aspect_ratio=1/1');
+      args.push('-f', 'mpegts', out);
+      proc = spawn(ffmpegPath(), args, { windowsHide: true });
+    } catch (e) { return reject(e); }
+    let err = '';
+    proc.stderr.on('data', (d) => { if (err.length < 2048) err += d; });
+    const to = setTimeout(() => { try { proc.kill('SIGKILL'); } catch (e) {} reject(new Error('remux timeout')); }, 12000);
+    proc.on('error', (e) => { clearTimeout(to); reject(e); });
+    proc.on('close', (code) => {
+      clearTimeout(to);
+      try {
+        if (code === 0 && fs.existsSync(out)) resolve(fs.readFileSync(out));
+        else reject(new Error('ffmpeg ' + code + ' ' + err.slice(-160)));
+      } catch (e) { reject(e); }
+      finally { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
+    });
+  });
+}
 const SEG_PAR_MIN = 256 * 1024;   // 小于 256KB 的分片不走双连接
 
 async function readAll(res) {
@@ -453,7 +578,7 @@ function nestedHostQuickFail(host) {
 }
 
 // isPrefetch=true: 后台预取，受 SEG_MAX_PREFETCH 限制，有播放请求在等时主动让路
-async function segFetch(u, isPrefetch) {
+async function segFetch(u, isPrefetch, maxLanes) {
   const hit = segCacheGet(u);
   if (hit) { log('[seg] HIT  ' + u.slice(-50)); if (!isPrefetch) PF.playServed = true; return Promise.resolve(hit); }
   const inf = SEG_INFLIGHT.get(u);
@@ -481,7 +606,7 @@ async function segFetch(u, isPrefetch) {
       let buf = null, lastErr = null;
       for (let attempt = 0; attempt < maxAttempts && !buf; attempt++) {
         try {
-          const b = await downloadSeg(u);
+          const b = await downloadSeg(u, maxLanes);
           if (!isPlaylistBytes(b) && !looksLikeErrorBytes(b)) { buf = b; break; }
           if (isPlaylistBytes(b)) noteNestedHost(host);
           lastErr = new Error('not media (' + b.length + 'B)');
@@ -490,6 +615,14 @@ async function segFetch(u, isPrefetch) {
       }
       if (!buf) throw lastErr || new Error('not media');
       noteSegPts(u, buf);
+      // 片头缺 SPS/PPS 的源：副本重封装补回，交给 hls.js 直连
+      if (FIX_SPS_RE.test(u) && !tsHasSpsPps(buf)) {
+        try { const fb = await remuxTsCopy(buf); if (fb && fb.length > 4096) buf = fb; }
+        catch (e) { log('[fix] FAIL ' + e.message); }
+      } else if (FIX_DAR_RE.test(u)) {
+        try { const fb = await remuxTsCopy(buf, true); if (fb && fb.length > 4096) buf = fb; }
+        catch (e) { log('[dar] FAIL ' + e.message); }
+      }
       if (!isPrefetch) PF.playServed = true;
       const took = Date.now() - t0;
       log('[seg] MISS ' + took + 'ms ' + (buf.length?Math.round(buf.length/1024)+'KB':'?') + ' ' + u.slice(-50));
@@ -554,13 +687,14 @@ const HOST_COOL_MS = 4000;
 const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
 function hostOfU(u) { try { return new URL(u).hostname; } catch (e) { return '?'; } }
 const BIG_HOSTS = /183\.239\.248\.218|218\.13\.138\.139|222\.169\.85\.8|110\.72\.84\.|183\.237\.95\.108/;
+// 多连不再按 host 白名单：每个 host 首次拉分片时探测 Range，支持就默认多路，不支持自动退回单连。
+const MULTI_LANES = 50;
 // 实测拒绝并发/206 的源：222.169.85.8 三路并发 26s 拿到 0 字节，Range 1MB 要 8.9s（整包 5MB 反而更快）
 const NO_PAR_HOSTS = /222\.169\.85\.8/;
 function hostB(host) {
   let b = HOST_B.get(host);
   if (!b) {
-    const big = BIG_HOSTS.test(host);
-    b = { limit: big ? 6 : 2, active: 0, q: [], ok: 0, fail: 0, coolUntil: 0, par: big ? 1 : 0, parHoldUntil: 0 };
+    b = { limit: 60, active: 0, q: [], ok: 0, fail: 0, coolUntil: 0, par: 1, parHoldUntil: 0, multi: undefined };
     HOST_B.set(host, b);
   }
   return b;
@@ -654,10 +788,58 @@ async function downloadSegTwo(u) {
   if (buf.length < total) throw new Error('short ' + buf.length + '/' + total);
   return mediaGuard(buf);
 }
-async function downloadSeg(u) {
+// 探测分片总大小：返回 0 表示源不支持 Range
+async function probeSegTotal(u) {
+  const pr = await getWithRedirects(u, 12000, 3, { range: 'bytes=0-0' });
+  const rs = pr.res;
+  if (rs.statusCode !== 206) { rs.resume(); return 0; }
+  const total = parseInt((String(rs.headers['content-range'] || '').split('/')[1] || '0'), 10);
+  try { await readAll(rs); } catch (e) {}
+  return total && total >= SEG_PAR_MIN ? total : 0;
+}
+// 多路分段：整片切成 n 段并发下载后拼接（源支持 Range 时用于突破单连限速）
+async function downloadSegMulti(u, n, total) {
+  if (!total) total = await probeSegTotal(u);
+  if (!total) throw new Error('no-range');
+  const part = Math.ceil(total / n);
+  const parts = await Promise.all(Array.from({ length: n }, (_, i) => {
+    const a = i * part, b = Math.min(total - 1, (i + 1) * part - 1);
+    return fetchChunk(u, a, b, 2);
+  }));
+  const buf = Buffer.concat(parts);
+  if (buf.length < total) throw new Error('short ' + buf.length + '/' + total);
+  return mediaGuard(buf);
+}
+async function downloadSeg(u, maxLanes) {
   const host = hostOfU(u);
   const b = hostB(host);
   let lastErr = null;
+  // 通用多连：路数按分片大小自动算（每路约 180KB），小分片不浪费并发、大分片能喂满高码率
+  if (b.multi !== false && !NO_PAR_HOSTS.test(host)) {
+    const rels = [];
+    const t0 = Date.now();
+    try {
+      const total = await probeSegTotal(u);
+      if (!total) throw new Error('no-range');
+      const lanes = Math.max(4, Math.min(maxLanes || 12, Math.ceil(total / 110000)));
+      for (let i = 0; i < lanes; i++) rels.push(await hostAcquire(host, true));
+      const buf = await downloadSegMulti(u, lanes, total);
+      if (b.multi === undefined) { b.multi = true; log('[host] ' + host + ' 支持 Range，按分片大小自动多连（本次 ' + lanes + ' 路）'); }
+      hostOk(host);
+      noteSegSpeed(host, buf.length, Date.now() - t0, segDurOf(u));
+      return buf;
+    } catch (e) {
+      if (/no-range/.test(e.message)) {
+        if (b.multi === undefined) { b.multi = false; log('[host] ' + host + ' 不支持 Range，退回单连'); }
+      } else if (/HTTP 404/.test(e.message)) {
+        lastErr = e;
+      } else {
+        // 支持 Range 但拒绝并发（或被限流）：该 host 直接关掉多连，避免每个分片都先失败一轮
+        if (b.multi === undefined) { b.multi = false; log('[host] ' + host + ' 多连失败(' + e.message.slice(0, 40) + ')，退回单连'); }
+        hostFail(host); lastErr = e;
+      }
+    } finally { rels.forEach((r) => r()); }
+  }
   for (let attempt = 0; attempt < SEG_REQ_BUDGET; attempt++) {
     const is404 = () => /HTTP 404/.test(String((lastErr && lastErr.message) || ''));
     if (attempt > 0 && !is404()) await sleepMs(250 * attempt);
@@ -742,10 +924,16 @@ async function pfPump() {
   } finally { PF.pumps--; }
   if (fetched > 0) log('[pf] pump done: fetched=' + fetched + ' cached=' + pfCachedSec().toFixed(1) + 's failSet=' + PF.failSet.size);
 }
-function prefetchSegments(originalText, baseUrl) {
+function prefetchSegments(originalText, baseUrl, cut) {
   // 183 两节点是单连接吃满带宽的 tsfile 源：预取会抢当前分片带宽，实测关闭后 fps 由 11→25
   if(/183\.239\.248\.218|183\.237\.95\.108/.test(String(baseUrl))){ PF.segs=[]; PF.playServed=false; return; }
   PF.segs = parseSegsWithDur(originalText, baseUrl);
+  // 轮播台从直播位置起播：预取也只取该位置之后的分片，避免白拉片头抢带宽
+  if (cut > 0 && PF.segs.length) {
+    let acc = 0, k = 0;
+    while (k < PF.segs.length && acc + PF.segs[k].dur <= cut) { acc += PF.segs[k].dur; k++; }
+    PF.segs = PF.segs.slice(k);
+  }
   if (!PF.segs.length) PF.playServed = false;
   PF.slow = 0;
   // 播放列表已滚动：清掉不在当前列表里的失败记录，避免无限增长/永久跳过
@@ -755,9 +943,10 @@ function prefetchSegments(originalText, baseUrl) {
 }
 // 播放列表专用：上游池 TTFB 实测 0.6s / 15.6s / 超时 三态抖动，单次请求几乎必被拖死。
 // 改为短超时多试：每次 6s，最多 3 次，命中快路径就立即返回。
-function fetchPlaylistText(target, attempts, perAttempt) {
+function fetchPlaylistText(target, attempts, perAttempt, maxBytes) {
   const n = attempts || 3;
   const tmo = perAttempt || 6000;
+  const cap = maxBytes || 16384;
   let attempt = 0;
   const tryOne = () => new Promise((resolve, reject) => {
     attempt++;
@@ -774,7 +963,7 @@ function fetchPlaylistText(target, attempts, perAttempt) {
       up.on('data', (c) => {
         parts.push(c);
         const head = Buffer.concat(parts);
-        if (head.length > 16384) { up.destroy(); finish(); }
+        if (head.length > cap) { up.destroy(); finish(); }
       });
       up.on('end', finish);
       up.on('error', () => { if (!done) { done = true; reject(new Error('stream err')); } });
@@ -803,16 +992,17 @@ function plCacheSet(u, text, finalUrl) {
   PL_CACHE.set(u, { text, finalUrl, t: Date.now() });
   if (PL_CACHE.size > 24) PL_CACHE.delete(PL_CACHE.keys().next().value);
 }
-function getPlaylistCached(u) {
-  const hit = plCacheGet(u);
+function getPlaylistCached(u, maxBytes) {
+  const key = maxBytes ? (u + '|' + maxBytes) : u;
+  const hit = plCacheGet(key);
   if (hit) return Promise.resolve({ text: hit.text, finalUrl: hit.finalUrl });
-  const inf = PL_INFLIGHT.get(u);
+  const inf = PL_INFLIGHT.get(key);
   if (inf) return inf;
-  const p = fetchPlaylistText(u, 2, 9000).then((r) => {
-    plCacheSet(u, r.text, r.finalUrl);
+  const p = fetchPlaylistText(u, 2, 9000, maxBytes).then((r) => {
+    plCacheSet(key, r.text, r.finalUrl);
     return r;
-  }).finally(() => PL_INFLIGHT.delete(u));
-  PL_INFLIGHT.set(u, p);
+  }).finally(() => PL_INFLIGHT.delete(key));
+  PL_INFLIGHT.set(key, p);
   return p;
 }
 
@@ -1238,21 +1428,198 @@ function serveHn(u, res) {
 // 畅享TV/全聚合的轮播台不走 get_channel_source，而是取「当前正在播的那一集」的地址
 const CAR_API = 'http://user.xiaoyouzb.net/p/get_current_carousel?tvId=';
 const CAR_CACHE = new Map();
+// 新版轮播接口返回 videoHtml（cj1nym 剧集页），真实 m3u8 由页面 JS 请求。
+// Electron 直连该站会被系统层拦截，只能借系统 Edge 无头 + CDP 抓真实地址。
+const EDGE_PORT = 9223;
+const EDGE_DIR = path.join(os.tmpdir(), 'ntv-edge-resolve');
+let edgeProc = null;
+let edgeWaiters = null;
+let carChain = Promise.resolve();
+// 无头 Edge 只服务轮播台解析，普通频道不会启动它。
+// 闲置 90 秒后自动回收，避免长期占用内存；下次解析时按需重新拉起。
+let edgeLastUse = 0;
+setInterval(() => {
+  if (!edgeProc || !edgeLastUse) return;
+  if (Date.now() - edgeLastUse <= 90000) return;
+  const p = edgeProc;
+  edgeProc = null;
+  try { p.kill(); } catch (e) {}
+}, 30000).unref();
+function edgeExePath() {
+  const cands = [
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
+  ];
+  for (const c of cands) { try { if (fs.existsSync(c)) return c; } catch (e) {} }
+  return '';
+}
+function ensureEdge() {
+  return new Promise((resolve, reject) => {
+    if (edgeProc && !edgeProc.killed) return resolve();
+    if (edgeWaiters) { edgeWaiters.push({ resolve, reject }); return; }
+    edgeWaiters = [{ resolve, reject }];
+    const exe = edgeExePath();
+    if (!exe) { const w = edgeWaiters; edgeWaiters = null; w.forEach(x => x.reject(new Error('no edge'))); return; }
+    edgeProc = spawn(exe, [
+      '--headless=new', '--remote-debugging-port=' + EDGE_PORT,
+      '--user-data-dir=' + EDGE_DIR, '--disable-gpu',
+      '--mute-audio',
+      '--ignore-certificate-errors', '--no-proxy-server', '--disable-quic',
+      '--autoplay-policy=no-user-gesture-required',
+      '--no-first-run', '--no-default-browser-check', 'about:blank'
+    ], { windowsHide: true, stdio: 'ignore' });
+    edgeProc.on('exit', () => { edgeProc = null; });
+    let tries = 0;
+    const poll = () => {
+      http.get('http://127.0.0.1:' + EDGE_PORT + '/json/version', r => {
+        r.resume();
+        const w = edgeWaiters; edgeWaiters = null; w && w.forEach(x => x.resolve());
+      }).on('error', () => {
+        if (++tries > 60) { const w = edgeWaiters; edgeWaiters = null; w && w.forEach(x => x.reject(new Error('edge timeout'))); return; }
+        setTimeout(poll, 250);
+      });
+    };
+    setTimeout(poll, 300);
+  });
+}
+function edgeGrabM3u8(pageUrl) {
+  edgeLastUse = Date.now();
+  return new Promise((resolve, reject) => {
+    ensureEdge().then(() => {
+      http.get('http://127.0.0.1:' + EDGE_PORT + '/json/list', r => {
+        let d = ''; r.on('data', c => d += c);
+        r.on('end', () => {
+          let list = []; try { list = JSON.parse(d); } catch (e) {}
+          const tab = list.find(x => x.type === 'page');
+          if (!tab) return reject(new Error('no cdp page'));
+          const WebSocket = require('ws');
+          const ws = new WebSocket(tab.webSocketDebuggerUrl);
+          let done = false;
+          let fallback = '';
+          let apiTried = false;
+          let cdpId = 10;
+          const finish = (e, u) => {
+            if (done) return; done = true;
+            edgeLastUse = Date.now();
+            // 抓到地址后立刻离开播放页，避免无头 Edge 继续拉流占用带宽
+            try { if (u) ws.send(JSON.stringify({ id: 3, method: 'Page.navigate', params: { url: 'about:blank' } })); } catch (x) {}
+            setTimeout(() => { try { ws.close(); } catch (x) {} }, u ? 400 : 0);
+            e ? reject(e) : resolve(u);
+          };
+          ws.on('open', () => {
+            ws.send(JSON.stringify({ id: 1, method: 'Network.enable' }));
+            ws.send(JSON.stringify({ id: 2, method: 'Page.navigate', params: { url: pageUrl } }));
+          });
+          ws.on('message', raw => {
+            let m = null; try { m = JSON.parse(raw.toString()); } catch (e) {}
+            if (!m) return;
+            // 页面自己先请求的是 480 线路，先记下做兜底
+            if (m.method === 'Network.requestWillBeSent') {
+              const u = m.params.request.url;
+              if (/\.m3u8(\?|$)/i.test(u) && !fallback) {
+                fallback = u;
+                setTimeout(() => { if (!done) finish(null, fallback); }, 6000);
+              }
+            }
+            // 抓取剧集地址接口，里面同时给了 1080/720/480 三条线，取最高
+            if (m.method === 'Network.responseReceived' && /episode\/url/i.test(m.params.response.url) && !apiTried) {
+              apiTried = true;
+              ws.send(JSON.stringify({ id: ++cdpId, method: 'Network.getResponseBody', params: { requestId: m.params.requestId } }));
+            }
+            if (m.id > 10 && m.result && m.result.body) {
+              let body = null; try { body = JSON.parse(m.result.body); } catch (e) {}
+              if (body) {
+                const items = [];
+                (function walk(o) {
+                  if (!o || typeof o !== 'object') return;
+                  if (o.url && (o.resolution || o.name || o.definition)) items.push(o);
+                  for (const k of Object.keys(o)) walk(o[k]);
+                })(body);
+                if (items.length) {
+                  items.sort((a, b) => (Number(b.resolution) || 0) - (Number(a.resolution) || 0));
+                  finish(null, items[0].url);
+                }
+              }
+            }
+          });
+          ws.on('error', e => finish(e));
+          setTimeout(() => finish(new Error('grab timeout')), 25000);
+        });
+      }).on('error', reject);
+    }).catch(reject);
+  });
+}
+// 银河 zgyj_vod 轮播（花千骨、跨过鸭绿江、奔腾年代）：
+// 取流地址由 playauth 接口动态签发，算法来自 APK 的 JS 插件。
+const ZGYJ_KEY = 'fUw8mWqp0ih8KRPzmgHnoL4fx0X0N78o4Od6D4lFTV32S7uVa2mYSZjRofquHHU16gkpjvInD07bKwb05S0hlJYfYMmUyQprvoEqM2I8Dfe2oX0MTAJEg8DYDul6lJqg';
+function _zgyjTime() {
+  const d = new Date();
+  const p = n => (n < 10 ? '0' + n : '' + n);
+  return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+function _zgyjMac() {
+  const h = '0123456789ABCDEF';
+  const g = [];
+  for (let i = 0; i < 6; i++) g.push(h[Math.floor(Math.random() * 16)] + h[Math.floor(Math.random() * 16)]);
+  return g.join(':');
+}
+function zgyjVod(originUrl, cb) {
+  const b64 = originUrl.replace('http://zgyj_vod/', '');
+  const ts = Math.floor(Date.now() / 1000);
+  const str = ZGYJ_KEY.substring(ts % (ZGYJ_KEY.length - 19), (ts % (ZGYJ_KEY.length - 19)) + 20);
+  const token = crypto.createHash('sha256').update(str + '86400').digest('hex') + '_' + ts + '_86400';
+  const mac = _zgyjMac();
+  const url = 'http://hecmcc-gvp-zy-vod.playauth.gitv.tv/gitv_vod_auth/' + b64 +
+    '?playAuthToken=' + token + '&gAreaId=CHN&gAppChannel=DEFAULT&gSoftTermId=SMART_SPEAKER' +
+    '&gManufacturer=vivo&gModel=V2185A&gMac=' + encodeURIComponent(mac) +
+    '&gStbId=unknown&gOsType=android&gOsVersion=12&gApiLevel=32&gAppVersionCode=1482' +
+    '&gAppVersionName=1.4.82&gDowngrade=NONEMERGENCY&gRomVersion=DEFAULT&gProductLineCode=GVP' +
+    '&gTimestamp=' + _zgyjTime() + '&gRequests=1';
+  const q = http.get(url, { headers: { 'User-Agent': 'okhttp/3.8.1' }, timeout: 10000 }, r => {
+    let d = '';
+    r.on('data', c => d += c);
+    r.on('end', () => {
+      let j = null; try { j = JSON.parse(d); } catch (e) {}
+      const play = j && j.data && j.data.playUrl;
+      if (j && j.code === 'A000000' && play) cb(null, play);
+      else cb(new Error('zgyj auth ' + (j && j.code || r.statusCode)));
+    });
+  });
+  q.on('timeout', () => q.destroy(new Error('zgyj timeout')));
+  q.on('error', cb);
+}
 function _carResolve(id, cb) {
   const hit = CAR_CACHE.get(id);
-  if (hit && hit.exp > Date.now()) { cb(null, hit.url); return; }
+  if (hit && hit.exp > Date.now()) { cb(null, hit.url, hit.off || 0); return; }
   const q = http.get(CAR_API + encodeURIComponent(id), { headers: { 'User-Agent': UA }, timeout: 8000 }, r => {
     let d = '';
     r.on('data', c => d += c);
     r.on('end', () => {
-      try {
-        const j = JSON.parse(d);
-        const cur = j && Array.isArray(j.data) ? j.data[0] : null;
-        const url = cur && Array.isArray(cur.videos) && cur.videos[0] && cur.videos[0].url;
-        if (r.statusCode !== 200 || !url) { cb(new Error('car no stream')); return; }
-        CAR_CACHE.set(id, { url, exp: Date.now() + 60000 });
-        cb(null, url);
-      } catch (e) { cb(e); }
+      let j = null; try { j = JSON.parse(d); } catch (e) {}
+      const cur = j && Array.isArray(j.data) ? j.data[0] : null;
+      if (!cur) { cb(new Error('car no program')); return; }
+      const off = Number(cur.offsetTs) || 0; // 当前这一集已经播到的秒数
+      const direct = cur.videos && cur.videos[0] && cur.videos[0].url;
+      if (direct) {
+        CAR_CACHE.set(id, { url: direct, off, exp: Date.now() + 60000 });
+        cb(null, direct, off);
+        return;
+      }
+      const page = cur.videoHtml;
+      if (!page) { cb(new Error('car no stream')); return; }
+      if (page.startsWith('http://zgyj_vod/')) {
+        zgyjVod(page, (e, u) => {
+          if (e) { cb(e); return; }
+          CAR_CACHE.set(id, { url: u, off, exp: Date.now() + 60000 });
+          cb(null, u, off);
+        });
+        return;
+      }
+      carChain = carChain.catch(() => {}).then(() => edgeGrabM3u8(page));
+      carChain.then(
+        u => { CAR_CACHE.set(id, { url: u, off, exp: Date.now() + 60000 }); cb(null, u, off); },
+        e => cb(e)
+      );
     });
   });
   q.on('timeout', () => q.destroy(new Error('car resolve timeout')));
@@ -1261,14 +1628,119 @@ function _carResolve(id, cb) {
 function serveCar(u, res) {
   const id = (u.searchParams.get('tvId') || '').trim();
   if (!id) { res.writeHead(400, Object.assign({}, CORS)); res.end('car bad tvId'); return; }
-  _carResolve(id, (e, m3u8) => {
+  _carResolve(id, (e, m3u8, off) => {
     if (e || !m3u8) {
       res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
       res.end('car resolve failed: ' + (e && e.message));
       return;
     }
-    res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(m3u8) }));
+    // cut=已播秒数：代理会丢掉前面的分片并从该位置开始播，避免每次都放片头
+    const loc = proxyPath(m3u8) + (off > 3 ? '&cut=' + Math.floor(off) : '');
+    res.writeHead(302, Object.assign({}, CORS, { location: loc }));
     res.end();
+  });
+}
+
+// CNTV 轮播的普通 450 线路只有 480×270；官方 H5 播放器可以解密同一 GUID 的 720p H5e 线路。
+// 这里只提供最小播放页，解密、码率自适应和分片请求全部由 CNTV 官方播放器完成。
+// 轮播进度通过裁剪子列表实现：播放器始终从头（0）播，列表起点即当前轮播分片。
+// 直接 seek 到中段会让 H5e 加密流的解密/参考帧链断开 → 花屏。
+// 在 CNTV 播放器脚本加载前劫持 fetch / XHR：把子列表 m3u8 改写到同源本地裁剪代理。
+// 原始 m3u8 是 https，webRequest redirectURL 到 http 会被 Mixed Content 降级阻止，故在页面层改写（同源 http 不受限）。
+const CNTV_HIJACK = "(function(){var R=/\\/asp\\/h5e\\/hls\\//,M=/\\.m3u8(\\?|$)/,A=/\\/main\\.m3u8/;function w(u){try{if(typeof u!=='string')return u;if(R.test(u)&&M.test(u)&&!A.test(u))return 'http://networktv.cctv.com:8321/cntv-hls?src='+encodeURIComponent(u)}catch(e){}return u}if(window.fetch){var f=window.fetch;window.fetch=function(i,n){try{var u=(typeof i==='string')?i:(i&&i.url);if(u){var x=w(u);if(x!==u)i=(typeof i==='string')?x:new Request(x,n||i)}}catch(e){}return f.apply(this,arguments)}}var o=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{var x=w(u);if(x!==u)u=x}catch(e){}return o.apply(this,[m,u].concat([].slice.call(arguments,2)))}})();";
+function cntvPlayerHtml(guid, offset) {
+  return '<!doctype html><html><head><meta charset="utf-8"><style>' +
+    'html,body,#_video{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head>' +
+    '<body><div id="_video"></div><script>' +
+    'var guid=' + JSON.stringify(guid) + ',videoid="_video",wvideo="100%",hvideo="100%";' +
+    'var isAutoPlay="true",isHttps="true",h5p2p=false,playerType="vod_h5",drm="true";' +
+    'var ntvEnded=false;' +
+    '</script>' +
+    '<script>' + CNTV_HIJACK + '</script>' +
+    '<script src="https://js.player.cntv.cn/creator/swfobject.js"></script>' +
+    '<script src="https://js.player.cntv.cn/creator/vodplayer.js"></script>' +
+    '<script>isVodDrmLegalDomainUrl=function(){return true;};</script>' +
+    '<script src="https://p5.img.cntv.cn/photoAlbum/templet/common/DEPA1567070010882321/ptjszx_player.js"></script>' +
+    // 列表已裁到当前分片，起播点固定为 0；进度由 /cntv-hls 决定
+    '<script>var ntvCreateVodPlayer=createVodPlayer;createVodPlayer=function(p){p.start=0;return ntvCreateVodPlayer(p);};newplayer();setInterval(function(){var v=document.querySelector("video");' +
+    'if(v&&v.ended&&!ntvEnded){ntvEnded=true;setTimeout(function(){location.reload();},1200);}' +
+    '},700);</script></body></html>';
+}
+function serveCntv(u, res) {
+  const id = (u.searchParams.get('tvId') || '').trim();
+  if (!id) { res.writeHead(400, Object.assign({}, CORS)); res.end('cntv bad tvId'); return; }
+  // 每次进入都取当前集与当前进度；一集播完刷新页面时也能直接接到下一集。
+  CAR_CACHE.delete(id);
+  _carResolve(id, (e, mediaUrl, off) => {
+    const m = !e && mediaUrl && mediaUrl.match(/\/default\/([0-9a-f]{32})\//i);
+    if (!m) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain; charset=utf-8' }));
+      res.end('cntv resolve failed: ' + (e && e.message || 'not cntv'));
+      return;
+    }
+    CNTV_OFFSETS.set(m[1], Math.floor(off || 0)); // 供 /cntv-hls 裁列表使用
+    const body = cntvPlayerHtml(m[1], off);
+    res.writeHead(200, Object.assign({}, CORS, {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'content-length': Buffer.byteLength(body)
+    }));
+    res.end(body);
+  });
+}
+
+// 官方 720p 是分段加密的：播放器从中途起播时按字节对齐会错位，部分位置会一直花屏。
+// 这里把列表裁成「从当前分片开头开始」，播放器就总是从完整分片解码，任意进度都干净。
+const CNTV_OFFSETS = new Map();
+function cntvFetchText(url, cb) {
+  // 该 CDN 对桌面 Chrome UA 直接 403，普通 UA 才放行
+  const rq = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 12000 }, r => {
+    if (r.statusCode !== 200) { r.resume(); cb(new Error('http ' + r.statusCode)); return; }
+    let d = ''; r.setEncoding('utf8');
+    r.on('data', c => { d += c; });
+    r.on('end', () => cb(null, d));
+  });
+  rq.on('timeout', () => rq.destroy(new Error('timeout')));
+  rq.on('error', cb);
+}
+function cntvTrimPlaylist(text, baseUrl, off) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+  const segs = [];
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (/^#EXTINF/.test(lines[i])) { segs.push([lines[i], lines[i + 1].trim()]); i++; }
+  }
+  const idx = Math.floor(Math.max(0, off) / 10); // 分片固定 10 秒
+  if (!segs.length || idx <= 0 || idx >= segs.length) return text;
+  const out = ['#EXTM3U', '#EXT-X-VERSION:3', '#EXT-X-TARGETDURATION:10',
+    '#EXT-X-MEDIA-SEQUENCE:' + idx, '#EXT-X-PLAYLIST-TYPE:VOD'];
+  for (let i = idx; i < segs.length; i++) out.push(segs[i][0], new URL(segs[i][1], baseUrl).href);
+  out.push('#EXT-X-ENDLIST', '');
+  return out.join('\n');
+}
+function serveCntvHls(u, res) {
+  let target = null, guid = '';
+  try {
+    const src = new URL(u.searchParams.get('src') || '');
+    const m = src.pathname.match(/\/default\/([0-9a-f]{32})\/.*\.m3u8$/i);
+    if (src.protocol === 'https:' && /\/asp\/h5e\/hls\//.test(src.pathname) && !/\/main\.m3u8$/.test(src.pathname) && m) {
+      target = src.href; guid = m[1];
+    }
+  } catch (e) {}
+  if (!target) {
+    res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain; charset=utf-8' }));
+    res.end('cntv hls bad src');
+    return;
+  }
+  const off = CNTV_OFFSETS.get(guid) || 0;
+  cntvFetchText(target, (e, text) => {
+    if (e) { log('[cntv-hls] fetch err ' + e.message); res.writeHead(302, Object.assign({}, CORS, { location: target })); res.end(); return; }
+    const body = cntvTrimPlaylist(text, target, off);
+    res.writeHead(200, Object.assign({}, CORS, {
+      'content-type': 'application/vnd.apple.mpegurl',
+      'cache-control': 'no-store',
+      'content-length': Buffer.byteLength(body)
+    }));
+    res.end(body);
   });
 }
 
@@ -1401,9 +1873,93 @@ function serveRz(u, res) {
   });
 }
 
+// ---- 咪咕直播(miguhd://)解析：算法来自 APK 服务端下发的 encrypt_other_live.js ----
+const MIGU_APPV = '2600034600';
+function miguDdCalcu(puData, pid) {
+  const keys = 'cdabyzwxkl';
+  const out = [];
+  const half = Math.floor(puData.length / 2);
+  const d = new Date();
+  const ds = '' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  for (let i = 0; i < half; i++) {
+    out.push(puData[puData.length - i - 1]);
+    out.push(puData[i]);
+    if (i === 1) out.push('v');
+    else if (i === 2) out.push(keys[parseInt(ds[2], 10)]);
+    else if (i === 3) out.push(keys[pid[6]]);
+    else if (i === 4) out.push('a');
+  }
+  return out.join('');
+}
+function resolveMiguUrl(pid) {
+  return new Promise((resolve, reject) => {
+    const ts = String(Date.now());
+    const appVersionID = MIGU_APPV + '-99000-201600010010028';
+    const clientId = crypto.createHash('md5').update(String(Date.now())).digest('hex');
+    const inner = crypto.createHash('md5').update(ts + pid + MIGU_APPV.substring(0, 8)).digest('hex');
+    const salt = ('000000' + Math.floor(Math.random() * 1000000)).slice(-6) + '25';
+    const suffix = '2cac4f2c6c3346a5b34e085725ef7e33migu' + salt.substring(0, 4);
+    const sign = crypto.createHash('md5').update(inner + suffix).digest('hex');
+    const api = 'https://play.miguvideo.com/playurl/v1/play/playurl?sign=' + sign + '&rateType=3&contId=' + pid + '&timestamp=' + ts + '&salt=' + salt + '&flvEnable=false&super4k=false';
+    const headers = {
+      'AppVersion': MIGU_APPV,
+      'TerminalId': 'android',
+      'X-UP-CLIENT-CHANNEL-ID': appVersionID,
+      'ClientId': clientId,
+      'appCode': 'miguvideo_default_android',
+      'User-Agent': 'okhttp/3.12.0',
+      'accept': '*/*',
+    };
+    const rq = https.get(api, { headers, timeout: 12000, agent: httpsAgent }, (up) => {
+      let d = '';
+      up.on('data', (c) => d += c);
+      up.on('end', () => {
+        try {
+          const j = JSON.parse(d);
+          const url = j.body && j.body.urlInfo && j.body.urlInfo.url;
+          if (!url) return reject(new Error('migu no url code=' + (j.code || '') + ' ' + (j.message || '')));
+          const puData = (url.split('&puData=')[1] || '').split('&')[0];
+          resolve(url + '&ddCalcu=' + miguDdCalcu(puData, pid) + '&sv=10004&ct=android');
+        } catch (e) { reject(e); }
+      });
+    });
+    rq.on('timeout', () => { rq.destroy(); reject(new Error('migu api timeout')); });
+    rq.on('error', reject);
+  });
+}
+// 咪咕 CDN 响应不符合 Node HTTP 解析器，用系统 curl 取播放列表
+function curlPlaylist(url) {
+  return new Promise((resolve, reject) => {
+    execFile('curl.exe', ['-sL', '--http1.1', '--max-time', '20', '-w', '\n__FINAL__%{url_effective}', url], { maxBuffer: 8 * 1024 * 1024, windowsHide: true }, (err, stdout) => {
+      if (err) return reject(err);
+      const i = stdout.lastIndexOf('\n__FINAL__');
+      if (i < 0) return reject(new Error('curl no final url'));
+      resolve({ text: stdout.slice(0, i).replace(/\r/g, ''), finalUrl: stdout.slice(i + 10).trim() });
+    });
+  });
+}
+function serveMigu(u, res) {
+  const pid = u.searchParams.get('pid');
+  if (!pid || !/^\d+$/.test(pid)) { res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' })); res.end('bad pid'); return; }
+  resolveMiguUrl(pid).then((realUrl) => {
+    console.log('[migu] ' + pid + ' -> ' + realUrl.slice(0, 110));
+    return curlPlaylist(realUrl).then(({ text, finalUrl }) => {
+      prefetchSegments(text, finalUrl);
+      const body = rewritePlaylist(text, finalUrl, realUrl);
+      res.writeHead(200, Object.assign({}, CORS, { 'content-type': 'application/vnd.apple.mpegurl', 'content-length': Buffer.byteLength(body) }));
+      res.end(body);
+    });
+  }).catch((e) => {
+    console.log('[migu] fail ' + pid + ' ' + e.message);
+    res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+    res.end('migu error: ' + e.message);
+  });
+}
+
 function serveProxy(req, res) {
   if (req.method === 'OPTIONS') { res.writeHead(204, CORS); res.end(); return; }
   const u = new URL(req.url, 'http://127.0.0.1');
+  if (u.pathname === '/migu') { serveMigu(u, res); return; }
   if (u.pathname === '/probe') { serveProbe(u, res); return; }
   if (u.pathname === '/rz') { serveRz(u, res); return; }
   if (u.pathname === '/sz') { serveSz(u, res); return; }
@@ -1411,8 +1967,11 @@ function serveProxy(req, res) {
   if (u.pathname === '/xha') { serveXha(u, res); return; }
   if (u.pathname === '/hn') { serveHn(u, res); return; }
   if (u.pathname === '/car') { serveCar(u, res); return; }
+  if (u.pathname === '/cntv') { serveCntv(u, res); return; }
+  if (u.pathname === '/cntv-hls') { serveCntvHls(u, res); return; }
   if (u.pathname === '/yt') { serveYt(u, res); return; }
   const target = u.searchParams.get('u');
+  const cut = parseFloat(u.searchParams.get('cut') || '0') || 0; // 轮播台从当前直播位置开始
   if (!target || !(target.startsWith('http://') || target.startsWith('https://'))) {
     res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
     res.end('bad url');
@@ -1449,10 +2008,13 @@ function serveProxy(req, res) {
     return;
   }
   if (/\.m3u8(\?|$)/i.test(target)) {
-    getPlaylistCached(target).then(({ text, finalUrl }) => {
-      console.log('[play] finalUrl=' + finalUrl + ' target=' + target);
-      prefetchSegments(text, finalUrl);
-      const body = rewritePlaylist(text, finalUrl, target);
+    // lf=1：ffmpeg 输入。不走播放列表缓存、不预取，只给最新 2 片，避免从过期分片起播
+    const isLavf = u.searchParams.get('lf') === '1';
+    const plP = isLavf ? fetchPlaylistText(target, 2, 9000, 0) : getPlaylistCached(target, cut > 0 ? 1048576 : 0);
+    plP.then(({ text, finalUrl }) => {
+      console.log('[play] finalUrl=' + finalUrl + ' target=' + target + (isLavf ? ' (lf)' : ''));
+      if (!isLavf) prefetchSegments(text, finalUrl, cut);
+      const body = rewritePlaylist(isLavf ? trimLatestSegments(text, 2) : text, finalUrl, target, cut, isLavf);
       res.writeHead(200, Object.assign({}, CORS, {
         'content-type': 'application/vnd.apple.mpegurl',
         'content-length': Buffer.byteLength(body),
@@ -1466,7 +2028,7 @@ function serveProxy(req, res) {
   }
   // 普通分片：走分段并发下载（突破源站单连接限速），并复用缓存/预取结果
   if (/\.(ts|m4s|mp4|aac)(\?|$)/i.test(target) || /segment/i.test(target)) {
-    segFetch(target).then((buf) => {
+    segFetch(target, false, u.searchParams.get('lf') === '1' ? MULTI_LANES : 12).then((buf) => {
       res.writeHead(200, Object.assign({}, CORS, { 'content-type': 'video/mp2t', 'content-length': buf.length }));
       res.end(buf);
     }).catch((e) => {
@@ -1490,8 +2052,8 @@ function serveProxy(req, res) {
     let ended = false;
     const finishPlaylist = (full) => {
       const text = full.toString('utf-8');
-      prefetchSegments(text, finalUrl);
-      const body = rewritePlaylist(text, finalUrl, target);
+      prefetchSegments(text, finalUrl, cut);
+      const body = rewritePlaylist(text, finalUrl, target, cut);
       res.writeHead(200, Object.assign({}, CORS, {
         'content-type': 'application/vnd.apple.mpegurl',
         'content-length': Buffer.byteLength(body),
@@ -1555,7 +2117,23 @@ function serveProxy(req, res) {
 // ---- 鍚姩 ----
 function startProxy() {
   return new Promise((resolve, reject) => {
-    function handleRequest(req,res){if(req.url&&req.url.indexOf("/tr")===0)return serveTr(req,res);serveProxy(req,res);}
+    function handleRequest(req,res){
+      if(req.url&&req.url.indexOf("/tr")===0)return serveTr(req,res);
+      // 频道增量补丁：打包后 asar 只读，界面启动时从这里合并
+      if(req.url&&req.url.indexOf("/channels")===0){
+        let body;
+        try{body=fs.readFileSync(channelSync.patchFile(),"utf8");}catch(e){body='{"added":[],"removed":[],"relabel":[]}';}
+        res.writeHead(200,Object.assign({},CORS,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}));
+        res.end(body);return;
+      }
+      // 播放中的心跳：后台同步看到就推迟，避免抢带宽
+      if(req.url&&req.url.indexOf("/sync-busy")===0){
+        channelSync.markBusy();
+        res.writeHead(200,Object.assign({},CORS,{"content-type":"application/json","cache-control":"no-store"}));
+        res.end('{"busy":true}');return;
+      }
+      serveProxy(req,res);
+    }
 const server = http.createServer(handleRequest);
     server.on('error', reject);
     server.listen(PORT, '127.0.0.1', () => {
@@ -1583,6 +2161,10 @@ function log(msg) {
 process.on('uncaughtException', (e) => { log('[FATAL] uncaughtException: ' + (e && e.stack ? e.stack : e)); });
 process.on('unhandledRejection', (e) => { log('[FATAL] unhandledRejection: ' + (e && e.stack ? e.stack : e)); });
 
+// ---- 频道自更新（每月后台同步，补丁写在可写目录，界面启动时合并）----
+const channelSync = require('./channel_sync');
+channelSync.init({ dataDir: path.dirname(LOG), ffmpeg: ffmpegPath(), log: log });
+
 const isElectron = typeof process.versions !== 'undefined' && !!process.versions.electron;
 
 // 代理在顶层立即启动（不依赖 GUI 就绪），端口占用时不阻塞应用
@@ -1603,6 +2185,25 @@ startProxy().then(() => {
 if (isElectron) {
   // Electron 主进程：启动窗口
   const { app, BrowserWindow, ipcMain } = require('electron');
+  // 仅把独立子域指向本地 CNTV 播放页；tv.cctv.com 仍用于现有央视直播页。
+  app.commandLine.appendSwitch('host-resolver-rules', 'MAP networktv.cctv.com 127.0.0.1');
+  // CNTV 官方 H5 播放器在当前页面域名下拼接少量相对资源，统一改回官方资源域名。
+  const cntvWiredSessions = new Set();
+  function wireCntvSession(ses) {
+    if (!ses || cntvWiredSessions.has(ses)) return;
+    cntvWiredSessions.add(ses);
+    ses.webRequest.onBeforeRequest({ urls: ['*://networktv.cctv.com/h5vod/*', '*://*/asp/h5e/hls/*/*.m3u8*', '*://*/asp/h5e/hls/*'] }, (details, callback) => {
+
+
+      if (details.url.indexOf('networktv.cctv.com/h5vod/') >= 0) {
+        callback({ redirectURL: details.url.replace('networktv.cctv.com', 'player.cntv.cn') });
+        return;
+      }
+      // 子列表由页面层 CNTV_HIJACK 转发到 /cntv-hls 裁剪（同源 http，避开 Mixed Content）；这里全部放行。
+      callback({});
+    });
+  }
+  app.on('web-contents-created', (event, contents) => wireCntvSession(contents.session));
   // ---- 基础 GPU 加速（通用配置，不绑特定硬件）----
   app.commandLine.appendSwitch('enable-gpu');
   app.commandLine.appendSwitch('ignore-gpu-blocklist');
@@ -1626,6 +2227,7 @@ if (isElectron) {
         webviewTag: true, // 央视官方 DRM 播放页用 <webview> 内嵌
       },
     });
+    wireCntvSession(win.webContents.session);
     // 允许无用户手势自动播放
     win.webContents.session.setPermissionRequestHandler((wc, permission, cb) => {
       cb(permission === 'media' || permission === 'mediaKeySystem');
@@ -1639,9 +2241,21 @@ if (isElectron) {
     win.webContents.on('render-process-gone', (e, d) => log('[renderer gone] ' + JSON.stringify(d)));
     win.on('closed', () => { win = null; });
   }
-  app.on('ready', createWindow);
+  app.on('ready', () => {
+    createWindow();
+    // 启动 90 秒后检查：本月没同步过才跑，播放中会自动推迟
+    setTimeout(() => {
+      channelSync.runSync().then((r) => log('[sync] ' + JSON.stringify(r && r.report ? r.report : r)))
+        .catch((e) => log('[sync] 失败: ' + (e && e.message)));
+    }, 90 * 1000);
+  });
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   app.on('window-all-closed', () => app.quit());
+  // 退出时收掉轮播解析用的无头 Edge，避免残留后台进程
+  app.on('will-quit', () => {
+    try { channelSync.stop(); } catch (e) {}
+    try { if (edgeProc && !edgeProc.killed) edgeProc.kill(); } catch (e) {}
+  });
   log('[app] electron main started');
 } else if (require.main === module) {
   // 纯 Node：只跑代理（验证用），Ctrl+C 退出
