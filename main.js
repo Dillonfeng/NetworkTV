@@ -985,7 +985,9 @@ const PL_CACHE = new Map();
 const PL_INFLIGHT = new Map();
 function plCacheGet(u) {
   const v = PL_CACHE.get(u);
-  if (v && Date.now() - v.t < 5000) return v;
+  // 短窗口源（如 xha：3 片×1s）下 5s 缓存会让播放器拿到整个已过期的窗口，
+  // hls.js 只能重置时间轴 → 表现为“转圈后乱跳”。改成 0.9s，只保留同一瞬间的并发去重。
+  if (v && Date.now() - v.t < 900) return v;
   return null;
 }
 function plCacheSet(u, text, finalUrl) {

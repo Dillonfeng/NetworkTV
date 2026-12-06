@@ -9707,37 +9707,28 @@ S.stallTimer=setInterval(function(){
   }
   // 同一源 60 秒内累计卡顿 3 次 → 该源喂不动当前清晰度，降级到下一档源
   // （不限 15 秒内连续卡：间隔十几秒的周期性卡顿正是带宽临界时的表现）
-  if(!S.stallWinStart||Date.now()-S.stallWinStart>60000){S.stallWinStart=Date.now();S.stallCount=0;}
-  S.stallCount=(S.stallCount||0)+1;
-  if(S.stallCount>=3){
-    S.stallCount=0;S.stallWinStart=0;
-    console.log('[stall] 60秒内卡顿3次 → 降级换源');
-    if(tryNextSrc('unstable'))return;
-  }
+  // 同一源的周期性卡顿不再直接换源：换源会换后端位置，正是“乱跳”的来源。
+  // 只有同源重建（recovCount>=3）也无效时才换源。
   var be=-1,bs=-1;try{if(video.buffered&&video.buffered.length){be=video.buffered.end(video.buffered.length-1);bs=video.buffered.start(0)}}catch(e){}
-  if(bs>=0&&(ct<bs-0.3||ct>be+0.5)){console.log('[stall] 播放头不在缓冲区间 '+ct.toFixed(1)+' not in ['+bs.toFixed(1)+','+be.toFixed(1)+']，拉进缓冲');try{video.currentTime=bs+0.2}catch(e){}}
+  // 播放头判在缓冲外时不再拉回 range 0（多区间时 bs≈0 会直接跳回开头），交给 hls 续载
   if(S.recovCount<=1){
-    // 1) 原地救：拉回直播边缘 + 续载，不换源不重建（最便宜的一档）
-    console.log('[stall] 原地恢复 #'+S.recovCount+' buf='+(be>0?(be-video.currentTime).toFixed(1):'-'));
-    if(be>0&&(be-video.currentTime)>2&&(be-video.currentTime)<60){try{video.currentTime=be-0.8}catch(e){}}
-    if(S.trMode){restartTr();}else if(hls){try{hls.startLoad(-1)}catch(e){}}
+    // 1~2) 续载：从当前位置继续拉流，不 seek、不换源
+    console.log('[stall] 续载 #'+S.recovCount+' ct='+ct.toFixed(1)+' buf='+(be>0?(be-video.currentTime).toFixed(1):'-'));
+    // 不前跳到缓冲末尾：那等于跳过内容，用户看到的就是“播着播着跳了一段”
+    if(S.trMode){restartTr();}else if(hls){try{hls.startLoad(ct)}catch(e){}}
     try{video.play()}catch(e){}
   }else if(S.recovCount===2){
     // 2) 解码/缓冲状态坏了：让 hls 自愈
     console.log('[stall] recoverMediaError');
-    if(S.trMode){restartTr();}else if(hls){try{hls.recoverMediaError()}catch(e){}try{hls.startLoad(-1)}catch(e){}}
+    if(S.trMode){restartTr();}else if(hls){try{hls.recoverMediaError()}catch(e){}try{hls.startLoad(ct)}catch(e){}}
   }else if(S.recovCount===3){
     // 3) 自愈无效：同一个源重建播放器（比换源代价低，内容不变）
     console.log('[stall] 重建同源播放器');
     if(S.trMode){restartTr();}else{sameSourceReload();}
-  }else if(S.recovCount>=3){
-    // 同一源连续卡顿 3 次（约 45 秒）判定该源喂不动当前清晰度，降级到下一档源
-    console.log('[stall] 同一源连续卡顿 '+S.recovCount+' 次 → 降级换源');
+  }else{
+    // 4+) 同源重建也无效，才换源
+    console.log('[stall] 同源重建无效 → 换源');
     if(tryNextSrc('unstable'))return;
-  }else if(S.recovCount>=5&&!S.trTried&&!S.trMode){
-    S.trTried=true;S.trMode=true;S.stallSince=null;
-    console.log('[stall] 同源与换源都救不回，切本地低码率转码兜底');showSpin();
-    startTranscode(curSrc());return;
   }
 },1000);
 video.addEventListener('error',function(){
@@ -9934,7 +9925,7 @@ function startWatchdog(){clearInterval(S.watchdog);var t0=Date.now();
   var wLimit=S.trMode?75000:32000; if(el>=wLimit&&!S.playStarted){if(tryNextSrc('watchdog'))return;S.playStarted=true;clearInterval(S.watchdog);showErr('无法连接 · 该频道源暂不可用');return}
   var wRetry=S.trMode?10:7; if(S.netRetry>=wRetry){if(tryNextSrc('retry'))return;clearInterval(S.watchdog);S.playStarted=true;showErr('信号不稳定 · 自动重试失败');return}
   S.netRetry++;
-  if(hls){try{hls.startLoad(-1)}catch(e){}}
+  if(hls){try{hls.startLoad(video.currentTime||0)}catch(e){}}
   else{try{video.load();video.play().catch(function(){})}catch(e){}}
  },5000)}
 var playToken=0;
@@ -9960,8 +9951,10 @@ S._fbTimer=setInterval(function(){
   S._fb.bad=(S._fb.bad||0)+1;
   if(S._fb.bad>=3&&!S._fb.tried){
     S._fb.tried=1;S._fb.bad=0;
-    console.log('[fb] 真实 '+r.w+'×'+r.h+' 只有 '+r.fps+'fps → 多连接预取不足，切降码率兜底');
-    S.trMode=true;startTranscode(curSrc(),true);
+    // 1080p 帧率低但仍在播：不做本地转码。转码会先 pause+load（黑屏），
+    // 本地 ffmpeg 又喂不动 1080p，最后变成“该频道转码无输出·源不可用”。
+    // 这里只记录，不切任何东西；帧率恢复后 bad 会自动清零。
+    console.log('[fb] 真实 '+r.w+'×'+r.h+' 实测 '+r.fps+'fps（仍在播，不转码不换源）');
   }
 },5000);
 // 打开频道前并发探测各源（可用性 + 实测速度），选最优源，避免盲用 #1 后等几十秒才换源
@@ -10157,9 +10150,9 @@ function startStillWatch(name,src){
       var diff=0;
       for(var i=0;i<d.length;i+=4)diff+=Math.abs(d[i]-stillLast[i])+Math.abs(d[i+1]-stillLast[i+1])+Math.abs(d[i+2]-stillLast[i+2]);
       diff/=(64*36*3);
-      if(diff<0.8)stillN++;else stillN=0;
+      if(diff<0.45)stillN++;else stillN=0;
       console.log('[still] '+name+' diff='+diff.toFixed(2)+' n='+stillN);
-      if(stillN>=6){stopStillWatch();
+      if(stillN>=10){stopStillWatch();
         console.log('[still] 判定停播');
         if(!switchToMigu())tryNextSrc('still');
         return;}
@@ -10205,6 +10198,8 @@ function playReal(i,keepSrc){var c=CH[i];S.cur=i;stopStillWatch();if(!keepSrc)S.
     // 嵌套 m3u8 也能拿到 info 了
   });
   hls.on(Hls.Events.AUDIO_TRACK_LOADED,function(){});
+  // 成功取到分片即视为链路恢复：否则偶发错误会累计到 netRetry 阈值，最终被强制转码/换源（黑屏/跳台）
+  hls.on(Hls.Events.FRAG_LOADED,function(){S.netRetry=0;});
   hls.on(Hls.Events.ERROR,function(e,d){
     if(!(d&&d.fatal))return;
     S.netRetry++;
@@ -10216,7 +10211,7 @@ function playReal(i,keepSrc){var c=CH[i];S.cur=i;stopStillWatch();if(!keepSrc)S.
       if(S.netRetry>=9){clearErr();showErr('信号中断 · '+c[0]);return}
       var wait=Math.min(12000,800*Math.pow(2,S.netRetry-1));
       sp.style.display='grid';clearErr();
-      setTimeout(function(){if(hls)try{hls.startLoad(-1)}catch(x){}},wait);
+      setTimeout(function(){if(hls)try{hls.startLoad(video.currentTime||0)}catch(x){}},wait);
     }else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){
       // codec 不支持 → 先换源，全部失败再切本地 ffmpeg 转码
       if(S.netRetry<=3){
