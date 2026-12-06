@@ -1,8 +1,8 @@
 # NetworkTV 项目状态交接（Handoff）
 
-更新时间：2026-12-03 16:30
-当前产物：`dist\win-unpacked\NetworkTV.exe`（16:22:34 打包，188MB，ffmpeg 已随包）
-代码状态：已提交 `38f8549`（feat(carouse): 新增轮播频道98台 + 公共选源策略 + 切台名即更新），本地领先 origin/main 2 个 commit，未 push
+更新时间：2026-12-06 10:00
+当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-06 08:41 打包，188MB，已含 `ab3d4cc`）
+代码状态：分支 `feat/cloud-sync`，最新提交 `ab3d4cc`（fix(carousel): 卡顿恢复不再回跳已看片段）；本地另有 `38f8549`/`f13fcbd`/`c7ccf28`，均未 push
 
 ---
 
@@ -584,5 +584,107 @@ node -e "const s=require('fs').readFileSync('dist/win-unpacked/resources/app.asa
 4. **全聚合 1448 个常规频道**：仍有约 400 个未入库（用户未要求，留作长期）。
 5. **山东卫视兜底**：若 112.27 仍卡，考虑把 `faacts/0131` 切成 720p 转码（保持 16:9）。
 6. **未 push**：本地 2 个 commit（`4015c75` 央视官方页、`38f8549` 轮播），需用户确认后 push。
+
+
+---
+
+## 16. 轮播/直播“乱跳、转圈后跳回已看片段”（2026-12-06，进行中）
+
+### 现象
+用户反馈：播一段后屏幕转圈，随后跳到之前播过的片段；**直播频道也有同样现象**。
+用户判断：“判断不出播放顺序，卡顿时就乱序了”，并追问“取的片段有没有序号”。
+
+### 已提交修复 `ab3d4cc`（只覆盖轮播的一部分路径）
+根因：轮播是有限 VOD（cut + ENDLIST），但卡顿恢复逻辑按直播设计：
+1. `[tv_ui.html:9706]` 往回 seek 到缓冲起点 `bs+0.2`；
+2. `[tv_ui.html:9711]` `hls.startLoad(-1)`，VOD 下 `-1` = 列表 0 秒 = 从 cut 起点重播；
+3. `sameSourceReload` 重建时命中 60s `CAR_CACHE`，拿到旧 `offsetTs` 重播。
+
+修复：
+- 新增 `isCarousel()` / `carReload()`；卡顿计时器对轮播走 VOD 安全恢复：不往回 seek，`startLoad(ct)` 续载；
+- `sameSourceReload` / `video error` / `ended` 轮播路由到 `carReload`；
+- `carReload`/`ended` 置 `S._carFresh`，`playReal` 给 `/car` URL 追加 `_fresh=<ts>`；
+- `main.js` `serveCar` 识别 `_fresh` 后删除 `CAR_CACHE`，重建时重新取当前 `offsetTs`。
+
+已验证（CDP 真实播放）：
+| 场景 | 频道 | 结果 |
+|---|---|---|
+| 正常 120s | 花千骨 | ct 734→852，0 回跳，0 卡顿（97s 有 1 次 fragLoadError 后恢复） |
+| 正常 45s + ended | 奔腾年代 | 0 回跳；`[ended] 轮播续播` 后新片段 ct 618→662 |
+| 注入 stall | 奔腾年代 | `[stall-car] 续载` 触发，ct 631→640，0 回跳 |
+
+### 本轮新查到的关键事实（未修）
+1. **分片序号是有的**：抓 4 个直播台的代理输出（`tools/_pl_diag.js`），`#EXT-X-MEDIA-SEQUENCE` 均正常保留、分片 URI 唯一，
+   未发现代理抹掉序号的证据。但 4 秒内窗口未滚动，**“窗口滚动时序号是否同步推进”尚未实测**。
+2. **奔腾年代被 hls.js 判成直播**：实测 `hls.levels[0].details = {live:true, startSN:0}`。
+   说明当时拿到的轮播列表**没有 ENDLIST**（`cut`+VOD 分支未生效），hls.js 按直播周期性刷新列表 → 可解释“转圈后跳回”。
+   在该会话调用 `hls.startLoad(-1)` 未回跳（ct 772→786，符合 live 语义），验证脚本 `tools/_car_startload_test.js`。
+3. 因此“轮播一律按 VOD 处理”这个前提不成立，需要按实际拿到的列表判断。
+
+### 尚未验证的可疑点（按可能性排序）
+- **轮播源有时不带 ENDLIST** → 被当直播刷新（已测到 `live:true`），需查 `_carResolve` 返回的 m3u8 与 `/proxy?cut=` 的实际输出；
+- `[still]` 停播检测：静止画面累计 6×4s=24s 即判停播并换源 → 换源后位置“跳了”（直播/轮播都会中）；
+- `[fb]` 低帧率兜底、`offFail`、`tryNextSrc` 等路径重进轮播时未带 `_fresh` → 命中旧 offset；
+- 直播侧：`PL_LINEAGE` 后端切换插 `#EXT-X-DISCONTINUITY`、`PL_CACHE` 5s 旧列表、多连接分片拼接；
+- `SEG_CACHE` 读取（`segCacheGet`）不检查缓存年龄（写入时 180s 清理），若存在“同名滚动分片”源会喂旧内容。
+
+### 诊断工具（新增，未提交）
+| 工具 | 用途 |
+|---|---|
+| `tools/_pl_diag.js` | 抽样多个直播台，打印代理输出列表的 MEDIA-SEQUENCE / 分片唯一性 / 4s 后是否推进 |
+| `tools/_car_startload_test.js` | 轮播播放中调用 `hls.startLoad(-1)`，验证是否回跳、并打印 `details.live/startSN` |
+| `tools/_live_watch.js` | 直播长跑监控：逐秒采样 ct/缓冲/SN/startSN/live/源号，抓回跳瞬间并输出前后状态与最近日志 |
+
+### 下一步
+1. **待用户确认实际乱跳的是哪个直播台**，用 `_live_watch.js <台名> 200` 抓现场（ct 回跳时的 SN/startSN/live/源切换 + `[disc]/[still]/[stall]` 日志）。
+2. 根据证据修复：
+   - 列表被当直播 → 轮播 `/car` 输出强制补 `#EXT-X-PLAYLIST-TYPE:VOD` + `#EXT-X-ENDLIST`（保留 MEDIA-SEQUENCE）；
+   - `[still]` 误判 → 提高判定时长/差异阈值，或轮播禁用停播换源；
+   - 同名分片/缓存老化 → `segCacheGet` 增加年龄校验，或对无序号列表合成序号。
+3. 修复后仍按 §6 判定：`播放率 >= 60% && 卡顿 <= 1 && hls 错误 == 0`，并覆盖“跳变窗口”长测。
+
+### 2026-12-06 第二轮根因定位与修复（`d1be92f`，已打包）
+
+**用户补充**：央视（官方页与备用 IPTV 源）都正常；其他卫视/地方台只要卡顿就乱跳；
+1080p 源刚播几秒正常，随后黑屏或很久后提示不可用；示例频道「青岛平度新闻」。
+
+**代码路径澄清**：只有央视**官方页**走 `<webview>`（`showOff`，[tv_ui.html:10183](file:///g:/Home%20PC/NetworkTV/tv_ui.html#L10183)）；
+官方页失败回退（`offFail`）后的备用源与地方台**同一条 hls.js / 本地转码路径**。所以问题不在 webview，而在我们的自救逻辑。
+
+**打包版实测复现（修复前）**：`_live_watch.js 青岛平度新闻`
+```
+t=13s ⏩ 前跳 3.92 -> 9.98      （stall 恢复 currentTime=be-0.8）
+t=19s ⚠️ 回跳 14.94 -> 0.30    （同一恢复按 bs+0.2 拉回缓冲头）
+t=37s ⚠️ 回跳 34.86 -> 14.29   （无 [stall] 日志，PL_CACHE 过期导致时间轴重置）
+t=110s ⚠️ 回跳 109.27 -> 88.28
+```
+`[play] finalUrl` 日志确认源是 `alivealone302.litenews.cn/45/.../playlist.m3u8`，
+列表只有 **3 个分片 × 约 1 秒 = 3 秒滑动窗口**。
+
+**三个真因与修复**：
+1. `PL_CACHE` 缓存 5s > 源窗口 3s：播放器每秒刷新却拿到最多过期 5s 的列表（整窗都已播完）→ hls.js 重置时间轴 → ct 跳回窗口头。
+   修复：[main.js:986](file:///g:/Home%20PC/NetworkTV/main.js#L986) TTL 5s → 0.9s（仅保留并发去重）。
+2. 卡顿恢复主动 seek：`currentTime=be-0.8`（前跳）、`bs+0.2`（多区间时 bs≈0 → 回跳开头）、`startLoad(-1)`。
+   修复：[tv_ui.html:9714](file:///g:/Home%20PC/NetworkTV/tv_ui.html#L9714) 改为只续载 `startLoad(ct)`，不 seek、不换源；
+   换源挪到同源重建无效（`recovCount>=4`）之后。
+3. 1080p 低帧率自动转码：fps<18 连续 3 次 → `startTranscode` 先 `pause+load`（黑屏），
+   本地 ffmpeg 喂不动 1080p → `finishTrFail` 提示“转码无输出·源不可用”。
+   修复：[tv_ui.html:9955](file:///g:/Home%20PC/NetworkTV/tv_ui.html#L9955) 取消该自动转码，只记日志。
+   另加 `FRAG_LOADED` 清零 `netRetry`，避免偶发错误累计触发强制转码/换源；
+   `[still]` 判定 diff 0.8→0.45、6→10 次，降低静止画面误判换源。
+
+**验证（dev，修复后）**：
+- 青岛平度新闻 200s：0 回跳（修复前 19/37/110s 各一次），1920×1080@25，缓冲 2.3–4.7s，SN 正常推进；
+- 青岛平度新闻：暂停 7s 模拟卡顿，恢复后 ct 10.8→18→38 单调，无回跳；
+- 山东卫视 130s：走**转码模式**，`restartTr` 重启 ffmpeg 时输出从 0 开始（t=51s ct 11→0，黑屏约 40s），
+  这是转码路径固有问题，**未修**。
+
+**遗留（下一步）**：
+1. 转码模式（`TR_HOSTS`/`TR_URLS`）卡顿重启 `restartTr` 会重置输出到 0：
+   可考虑延长重启宽限期、复用旧 ffmpeg 会话，或对可硬解的源移出转码名单（参考此前 21 个误判源的排除清单）。
+2. 轮播源仍可能被 hls.js 判成 live（`details.live=true`，列表无 ENDLIST），需在 `/car` 输出端核对并强制 VOD 标记。
+3. 打包产物已含本轮修复：`dist\win-unpacked\NetworkTV.exe`（2026-12-06）。
+
+
 
 
