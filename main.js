@@ -1628,6 +1628,8 @@ function _carResolve(id, cb) {
 function serveCar(u, res) {
   const id = (u.searchParams.get('tvId') || '').trim();
   if (!id) { res.writeHead(400, Object.assign({}, CORS)); res.end('car bad tvId'); return; }
+  // 前端卡顿/续播重建时带 _fresh：绕过 60s 缓存取当前 offsetTs，避免回到旧 cut 起点重播已看过的片段
+  if (u.searchParams.get('_fresh')) CAR_CACHE.delete(id);
   _carResolve(id, (e, m3u8, off) => {
     if (e || !m3u8) {
       res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));

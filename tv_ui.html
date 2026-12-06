@@ -9632,6 +9632,11 @@ setInterval(function(){
 },1000);
 var _deepCfg=false;
 function newHls(){var h=new Hls(_deepCfg?HLS_CFG_DEEP:HLS_CFG);return h}
+// 轮播 VOD 专用：不能用 liveDurationInfinity（会把 VOD 当直播刷新、回到列表开头重复播同一段）
+function newHlsVod(){var cfg={};for(var k in HLS_CFG)cfg[k]=HLS_CFG[k];cfg.liveDurationInfinity=false;return new Hls(cfg)}
+function isCarousel(){return S.cur>=0&&/\/car\?/.test(curSrc()||'')}
+// 轮播卡顿/续播重建：必须绕过 60s 缓存拿当前 offsetTs，否则回到旧 cut 起点重播已看过的片段
+function carReload(){if(S.cur<0)return;S.reloadCount=(S.reloadCount||0)+1;console.log('[recover] 轮播重建(绕缓存) #'+S.reloadCount+' '+curSrc().slice(0,60));S.netRetry=0;S.playStarted=false;S._carFresh=Date.now();playReal(S.cur,true);}
 // 是否运行在 Electron（可用主进程做系统级全屏）
 var _electron=null;
 try{_electron=require('electron')}catch(e){_electron=null}
@@ -9691,6 +9696,15 @@ S.stallTimer=setInterval(function(){
   if(stallMs<threshold)return;
   if(Date.now()-S.lastRecov<15000){S.recovCount++;}else{S.recovCount=0;}
   S.lastRecov=Date.now();S.stallSince=null;
+  // 轮播是有限 VOD：卡顿恢复绝不能往回 seek（跳到已看过的片段），也不能 startLoad(-1)
+  // （VOD 下 -1 = 回到列表 0 秒 = 从 cut 起点重播），同源重建还会命中 60s 缓存里的旧 offset。
+  if(isCarousel()){
+    var cbe=-1;try{if(video.buffered&&video.buffered.length)cbe=video.buffered.end(video.buffered.length-1)}catch(e){}
+    console.log('[stall-car] 续载 ct='+ct.toFixed(1)+' buf='+(cbe>0?(cbe-ct).toFixed(1):'-')+' #'+S.recovCount);
+    if(S.recovCount<=2){try{if(hls)hls.startLoad(ct)}catch(e){}try{video.play()}catch(e){}}
+    else{carReload();}
+    return;
+  }
   // 同一源 60 秒内累计卡顿 3 次 → 该源喂不动当前清晰度，降级到下一档源
   // （不限 15 秒内连续卡：间隔十几秒的周期性卡顿正是带宽临界时的表现）
   if(!S.stallWinStart||Date.now()-S.stallWinStart>60000){S.stallWinStart=Date.now();S.stallCount=0;}
@@ -9730,7 +9744,7 @@ video.addEventListener('error',function(){
   if(S.screen!=='player')return;
   console.log('[video error] code='+(video.error&&video.error.code));
   if(!S.playStarted){showErr('');}
-  else if(!S.trMode){sameSourceReload();}
+  else if(!S.trMode){if(isCarousel())carReload();else sameSourceReload();}
 });
 // 新流真正出画面后再回填实际分辨率（切台初期 video 还带着旧频道尺寸，不能拿 realRes 顶名字）
 video.addEventListener('playing',function(){
@@ -9743,6 +9757,7 @@ video.addEventListener('playing',function(){
 // 轮播台一集播完：重新解析 /car 取下一集（直播流不会触发 ended，无副作用）
 video.addEventListener('ended',function(){
   if(S.screen!=='player')return;
+  if(isCarousel()){S._carFresh=Date.now();S.recovCount=0;S.stallSince=null;S.reloadCount=0;}
   console.log('[ended] 轮播续播');
   playReal(S.cur,true);
 });
@@ -9791,7 +9806,7 @@ function tryNextSrc(reason){
 function TR(u,soft){return 'http://127.0.0.1:8321/tr?u='+encodeURIComponent(u)+(soft?'&smooth=1':'')}
 var TR_HOSTS=["ldncctvwbcd","ldocctvwbcd","8.137.121.66:20241","mgtv.com","122.55.252.134","183.11.239.36:808","mobile.ccdntech.com","183.237.95.108","112.46.105.20","221.7.175.154:8445","120.198.95.220:9901","8.137.121.66:20241","video.epaper.pybtv.cn","tvdrs.luzhoubs.com","cnpull.sccnfb.com","tv.drs.ganzitv.com","play.jinnantv.top","www.wxhcgbds.com","222.179.155.21","hwapi.yntv.net","175.178.86.156","live.hnxttv.com","124.165.251.82","live.rong-lixin.com","yypull.cbg.cn","bl.zjtvrm.cn","lmt.scqstv.cn","lbplay.lbxww.gov.cn","125.65.94.91","srs.txdst.cn","tvfile.lasatv.cn","ltech.0471tv.org.cn","rmplive.hljtv.com","27.128.190.231","dassby.qqff.top","167.88.62.43","38.64.72.148","183.239.108.37","live.264788.xyz","123.207.224.130:123","1.94.31.214"];
 var TR_URLS=["http://183.237.95.108:9901/tsfile/live/1104_1.m3u8?key=txiptv&playlive=0&authid=0","http://183.237.95.108:9901/tsfile/live/1074_1.m3u8?key=txiptv&playlive=0&authid=0","http://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/playlist.m3u8","http://183.11.239.36:808/hls/72/index.m3u8","http://183.250.156.180:9999/newlive/live/hls/19/live.m3u8","http://183.11.239.36:808/hls/26/index.m3u8","http://111.59.24.227:8181/tsfile/live/1001_1.m3u8?authid=0&key=txiptv&playlive=1","https://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/chunklist_w1177047531.m3u8","http://122.55.252.134:8443/live/bba5b536faeacb9b56a3239f1ee8e3b3/1.m3u8","http://220.180.124.18:888/live/ch2.m3u8","http://112.46.85.60:8009/hls/18/index.m3u8","http://183.11.239.36:808/hls/141/index.m3u8","http://183.11.239.36:808/hls/80/index.m3u8","http://jwplay.hebyun.com.cn/live/LPTV001/1500k/tzwj_video.m3u8","http://218.13.138.139:59901/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0","http://218.13.138.139:59901/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0","http://120.198.84.146:9901/tsfile/live/1013_1.m3u8","http://183.239.248.218:8181/tsfile/live/1048_1.m3u8?key=txiptv&playlive=1&authid=0","http://120.196.235.42:9901/tsfile/live/1105_1.m3u8?key=txiptv&playlive=1&authid=0","http://applive.iebrmt.cn/live/ls1.m3u8?txSecret=c9d94de7720d19569051c533a7ec43a9&txTime=8375D652","http://112.92.129.96:9898/hls/3/index.m3u8","http://pili-live-hls.189.i2863.com/i2863-189/live_189_170656.m3u8","https://rmplive.hljtv.com/live/huma.m3u8","http://play.kankanlive.com/live/1683944827526991.m3u8"];
-function needTranscode(u){if(u&&(/183\.237\.95\.108:9901\/tsfile\/live\/1031_1/.test(u)||/120\.198\.84\.146:9901\/tsfile\/live\/1013_1/.test(u)))return false;return !!u&&(TR_HOSTS.some(function(h){return u.indexOf(h)>=0})||TR_URLS.indexOf(u)>=0||/\.flv(\?|$)/i.test(u)||/1\.94\.31\.214\/php\/qilu\.php|110\.72\.84\.(44|64):808\/hls\/(3|6|7|8|12|16|17|18|20|24|25|26|29|31|33|34|35|41|42|44|45|46|47|48|49|50|53|54|55|56|57|58|59|97|98|99|100|101|102|105|106|113|114|115|116|117|118)\/|183\.239\.248\.218:8181\/tsfile\/live\/(0003|0005|0006|0008|0011|0013|0014|0131)_1/.test(u))}
+function needTranscode(u){if(u&&(/183\.237\.95\.108:9901\/tsfile\/live\/(1031|1054|1040|1077|1030|1087|1055|1063|1093|1035)_1/.test(u)||/120\.198\.84\.146:9901\/tsfile\/live\/1013_1/.test(u)||/218\.13\.138\.139:59901\/tsfile\/live\/(1000|1003|1001|0113)_1/.test(u)||/110\.72\.84\.(44|64):808\/hls\/54\//.test(u)||/tencentplay\.gztv\.com\/live\/(zonghes|xinwen)\.m3u8/.test(u)||/1\.94\.31\.214\/php\/qilu\.php\?id=(wfxwzh|dyxwzh|dzjjsh|dygg)/.test(u)))return false;return !!u&&(TR_HOSTS.some(function(h){return u.indexOf(h)>=0})||TR_URLS.indexOf(u)>=0||/\.flv(\?|$)/i.test(u)||/1\.94\.31\.214\/php\/qilu\.php|110\.72\.84\.(44|64):808\/hls\/(3|6|7|8|12|16|17|18|20|24|25|26|29|31|33|34|35|41|42|44|45|46|47|48|49|50|53|54|55|56|57|58|59|97|98|99|100|101|102|105|106|113|114|115|116|117|118)\/|183\.239\.248\.218:8181\/tsfile\/live\/(0003|0005|0006|0008|0011|0013|0014|0131)_1/.test(u))}
 function attachTr(url){
   _deepCfg=/183\.239\.248\.218|183\.237\.95\.108|218\.13\.138\.139|112\.27\.5\.218|110\.72\.84\./.test(url);
   trRetry=0;S._trStarted=false;
@@ -9850,6 +9865,7 @@ function restartTr(){
 }
 function sameSourceReload(){
   if(S.cur<0)return;
+  if(isCarousel()){carReload();return;}
   S.reloadCount=(S.reloadCount||0)+1;
   if(S.reloadCount>2){S.reloadCount=0;if(tryNextSrc('rebuild'))return;}
   console.log('[recover] 同源重建 #'+S.reloadCount+' '+curSrc().slice(0,80));
@@ -10172,7 +10188,9 @@ function playReal(i,keepSrc){var c=CH[i];S.cur=i;stopStillWatch();if(!keepSrc)S.
  // 广东新闻类源片头缺 SPS/PPS：代理已用 -c copy 重封装补齐，这里直连播放、走并发预取
  if(needTranscode(src)){console.log('[play] -> transcode');S.trMode=true;startTranscode(src);startWatchdog();clearTimeout(S.hiding);S.hiding=setTimeout(function(){$('player').classList.add('hid')},5000);return;}
  if(window.Hls&&Hls.isSupported()&&!/\.(mp4|flv|mkv|webm|mp3)(\?|$)/i.test(src)){
-  console.log('[play] -> hls.js');hls=newHls();hls.loadSource(P(src));hls.attachMedia(video);
+  console.log('[play] -> hls.js');hls=/\/car\?/.test(src)?newHlsVod():newHls();
+  var _ls=P(src);if(/\/car\?/.test(src)&&S._carFresh){_ls+=(_ls.indexOf('?')>=0?'&':'?')+'_fresh='+S._carFresh;S._carFresh=0;}
+  hls.loadSource(_ls);hls.attachMedia(video);
   hls.on(Hls.Events.MANIFEST_PARSED,function(){ console.log('[play] MANIFEST_PARSED');gatePlay();startStillWatch(c[0],src);
     var _h=hls;
     setTimeout(function(){
