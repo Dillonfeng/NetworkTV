@@ -40,6 +40,7 @@ function stopTrSession(id) {
   if (!s) return;
   s.stopped = true;
   trSessions.delete(id);
+  if (s.pipeWatch) { clearTimeout(s.pipeWatch); s.pipeWatch = null; }
   try { if (s.proc && !s.proc.killed) s.proc.kill('SIGKILL'); } catch (e) {}
   try { if (s.dir) fs.rmSync(s.dir, { recursive: true, force: true }); } catch (e) {}
 }
@@ -49,9 +50,20 @@ function stopTrByUrl(url) {
 }
 
 const HEVC_URLS = new Set(["http://8.137.121.66:20241/623899368","http://8.137.121.66:20241/947472496","http://183.239.248.218:8181/tsfile/live/1048_1.m3u8?key=txiptv&playlive=1&authid=0","http://applive.iebrmt.cn/live/ls1.m3u8?txSecret=c9d94de7720d19569051c533a7ec43a9&txTime=8375D652","http://8.137.121.66:20241/651632657","http://8.137.121.66:20241/624878405","http://8.137.121.66:20241/667987558","http://8.137.121.66:20241/624878440","http://8.137.121.66:20241/608807420","http://8.137.121.66:20241/631780532","http://8.137.121.66:20241/631780421","http://8.137.121.66:20241/641886683","http://8.137.121.66:20241/624878396","http://8.137.121.66:20241/624878356"]);
-function ensureTrSession(url, smooth) {
+function ensureTrSession(url, smooth, force) {
+  // 复用会话必须参数一致：smooth/force 决定 vArgs（是否降码率/强制重编码），
+  // 旧会话按老参数在跑时复用会出现「降码率不生效」或 copy 输出无视频轨（有声音没画面）。
+  // 这两个判定与下面 vArgs 分支用的是同一套规则，sd43 源本来就忽略 force。
+  const effForce = !!force && !/183\.11\.239\.36:808\/hls\/65\//.test(url);
+  const effSmooth = !!smooth || (/183\.239\.248\.218|218\.13\.138\.139/.test(url) && !/tsfile\/live\/(0011|0012|0015)_1/.test(url));
   for (const s of trSessions.values()) {
-    if (s.url === url && !s.dead) { s.lastUsed = Date.now(); return s; }
+    if (s.url !== url || s.dead) continue;
+    if (s.smooth !== effSmooth || s.force !== effForce) {
+      log('[tr] 转码参数变化 → 重建会话 smooth=' + s.smooth + '->' + effSmooth + ' force=' + s.force + '->' + effForce + ' ' + url.slice(0, 70));
+      stopTrSession(s.id);
+      break;
+    }
+    s.lastUsed = Date.now(); return s;
   }
   const id = 'tr' + (++trCounter) + '_' + Date.now().toString(36);
   const hevcHost = /mgtv\.com|122\.55\.252\.134|111\.59\.24\.227|hebyun\.com\.cn|8\.137\.121\.66:20241/.test(url) || HEVC_URLS.has(url);
@@ -60,9 +72,13 @@ function ensureTrSession(url, smooth) {
   // 源侧只需稳定给到 ~2Mbps 即可流畅（原本需要 3.5Mbps+）。
   const LOWBR_HOSTS = /74\.91\.26\.218|192\.187\.123\.50|107\.150\.50\.82|38\.75\.136\.137|63\.141\.230\.178/;
   const offCdn = /ldncctvwbcd|ldocctvwbcd/.test(url);
-  const mpeg2Host = /110\.72\.84\.(44|64):808\/hls\/(3|6|8|12|16|17|18|20|24|25|26|29|31|33|34|35|41|42|44|45|46|47|48|49|50|53|55|56|57|58|59|97|98|99|100|101|102|105|106|113|114|115|116|117|118)\/|183\.239\.248\.218:8181\/tsfile\/live\/(0003|0005|0006|0008|0013|0014)_1/.test(url);
+  const mpeg2Host = /110\.72\.84\.(44|64):808\/hls\/(3|6|8|12|16|17|18|20|24|25|26|29|31|33|34|35|41|42|44|45|46|47|48|49|50|53|55|56|57|58|59|97|98|99|100|101|102|105|106|113|114|115|116|117|118)\/|183\.239\.248\.218:8181\/tsfile\/live\/(0003|0005|0006|0008|0013|0014|0110|0121|0141)_1/.test(url);
   // 120.198.95.220 同时承载 4:3(16:15) 与 16:9(64:45) 的 MPEG-2 台，保留源 SAR，不做强制拉伸
   const mpeg2KeepSar = /120\.198\.95\.220:9901/.test(url); // 央视频官方 CDN：-c:v copy 转封装，不重编码
+  // 新疆卫视 0110：MPEG-2 1080/576 源，经本机 proxy 时带 reconnect_at_eof 会在列表 EOF 处反复重连（一个分片都出不来），去掉该参数立刻正常
+  // 183.239.248.218 tsfile 列表：带 reconnect_at_eof 时实测 30s 一片都出不来（反复重连 EOF），
+  // 去掉后首片 10s 出。这里按 host 统一关掉，不再只对个别频道号生效。
+  const noReopenAtEof = /183\.239\.248\.218:8181\/tsfile\/live\//.test(url) || /183\.11\.239\.36:808\/hls\//.test(url);
   // 5 秒分片的 IPTV 节点：单连接只给到 ~4.5Mbps 而流本身就要 4.5Mbps，
   // 直连必抖。这里原分辨率重编码压到 2.4M（不动画幅），播端才有余量。
   // smooth=true：播放端判定「多连接预取喂不动」后显式要求降码率（同分辨率、不动画幅）
@@ -74,7 +90,31 @@ function ensureTrSession(url, smooth) {
   // zerolatency 强制关闭 B 帧和 lookahead，场景切换处码率分配跟不上 -> 局部块。
   // 改 film 调优 + 3 帧 B + lookahead，GOP 压到 12 帧，切换瞬间不再糊。
   const tr108 = /183\.237\.95\.108|183\.239\.248\.218:8181\/tsfile\/live\/(0011|0131)_1|120\.198\.84\.146/.test(url); // 0011(CCTV-11)/0131(山东卫视) 1080p50 软解只有 8-18fps，改走限帧 25 转码
-  const vArgs = mpeg2KeepSar
+  // 新疆卫视 65：720x576 SAR 16:15 的 4:3 标清，且是场编码（50 场/秒）。Chromium(hls.js/MSE) 不认 H.264 VUI 里的 SAR，
+  // 直接播会把 720x576 当 5:4 -> 画面显得「细高」。这里 tinterlace 合场 + yadif 去隔行 + 把 SAR 烤进像素(768x576, SAR1:1)，
+  // 输出 25p，既不变形也没有横条。
+  const sd43 = /183\.11\.239\.36:808\/hls\/65\//.test(url);
+  // 客户端判定「这路源根本解不出来」（MPEG-2/HEVC 等）时会带 x=1 要求强制重编码：
+  // 通用档，不依赖任何频道名单。顺手把 SAR 烤进像素（Chromium 不认 SAR；源是 1:1 时 scale 等于不动画幅）。
+  const forceRe = !!force && !sd43;
+  const vArgs = sd43
+    ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'film',
+       '-pix_fmt', 'yuv420p',
+       '-vf', 'tinterlace=merge,yadif=0:-1:0,scale=768:576,setsar=1',
+       '-r', '25',
+       '-bf', '2', '-rc-lookahead', '10',
+       '-g', '25', '-keyint_min', '12', '-sc_threshold', '40',
+       '-profile:v', 'main', '-level', '3.1',
+       '-b:v', '2200k', '-maxrate', '2800k', '-bufsize', '3600k']
+    : forceRe
+    ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'film',
+       '-pix_fmt', 'yuv420p',
+       '-vf', 'yadif=0:-1:0,scale=trunc(iw*sar/2)*2:ih,setsar=1',
+       '-bf', '2', '-rc-lookahead', '10',
+       '-g', '50', '-keyint_min', '12', '-sc_threshold', '40',
+       '-profile:v', 'main', '-level', '3.1',
+       '-b:v', '2200k', '-maxrate', '2800k', '-bufsize', '3600k']
+    : mpeg2KeepSar
     ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'film',
        '-pix_fmt', 'yuv420p',
        '-bf', '2', '-rc-lookahead', '10',
@@ -84,7 +124,7 @@ function ensureTrSession(url, smooth) {
     : mpeg2Host
     ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'film',
        '-pix_fmt', 'yuv420p',
-       '-vf', 'setsar=16/15',
+       '-vf', 'scale=trunc(iw*sar/2)*2:ih,setsar=1',
        '-bf', '2', '-rc-lookahead', '10',
        '-g', '12', '-keyint_min', '12', '-sc_threshold', '40',
        '-profile:v', 'main', '-level', '3.1',
@@ -111,8 +151,11 @@ function ensureTrSession(url, smooth) {
     : trSmoothHost
     ? ['-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency',
        '-pix_fmt', 'yuv420p',
-       '-g', '50', '-profile:v', 'high', '-level', '4.2',
-       '-b:v', '2400k', '-maxrate', '2800k', '-bufsize', '4400k']
+       // 降码率档必须连分辨率一起降到 720p：源本身喂不动时（1080p 多连仍只有 10 来帧），
+       // 只压码率不降分辨率，解码端依旧扛不住。setsar=1 把 SAR 烤进像素，避免变形。
+       '-vf', 'scale=-2:720:force_original_aspect_ratio=decrease,setsar=1',
+       '-g', '50', '-profile:v', 'high', '-level', '4.0',
+       '-b:v', '1500k', '-maxrate', '1800k', '-bufsize', '3000k']
     : needLowBr
       ? ['-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency',
          '-pix_fmt', 'yuv420p',
@@ -122,9 +165,12 @@ function ensureTrSession(url, smooth) {
   // 108 节点走本机 proxy 会把 m3u8 弄坏（##EXT-X-VERSION / End of file 循环），ffmpeg 直连反而稳
   // 转码源默认全部走本机代理：分片由代理做 Range 多路并发，ffmpeg 单连被限速的源也能喂满。
   // 例外：0011/0131 走代理会把 m3u8 拖坏（ffmpeg 直连实测 30s 出片）。
+  // 218.13.138.139 对并发 Range 限速（单连 29Mbps、8 路并发只剩 3.7Mbps），经代理反而喂不动，必须直连。
+  // 218.13.138.139 也从「直连」改成走代理：单连喂不满的源必须靠多连（downloadSeg 按 Range 自动多路），
+  // 直连等于永久放弃多连。若代理侧异常，pipeWatch 12s 会自动回退直连。
   const viaProxy = !/tsfile\/live\/(0011|0131)_1/.test(url);
-  const inputUrl = viaProxy ? ('http://127.0.0.1:8321/proxy?u=' + encodeURIComponent(url) + '&lf=1') : url;
-  const s = { id, url, proc: null, dir: null, playlist: null, lastUsed: Date.now(), dead: false, stopped: false, retries: 0 };
+  const proxyUrl = 'http://127.0.0.1:8321/proxy?u=' + encodeURIComponent(url) + '&lf=1';
+  const s = { id, url, proc: null, dir: null, playlist: null, lastUsed: Date.now(), dead: false, stopped: false, retries: 0, smooth: effSmooth, force: effForce };
 
   function spawnProc() {
     if (s.dir) { try { fs.rmSync(s.dir, { recursive: true, force: true }); } catch (e) {} }
@@ -132,19 +178,25 @@ function ensureTrSession(url, smooth) {
     fs.mkdirSync(dir, { recursive: true });
     const seg = path.join(dir, 'seg%03d.ts');
     const playlist = path.join(dir, 'index.m3u8');
+    // 代理只是加速手段：有些源对并发 Range 限速、或经代理后列表是坏的，
+    // 这种源由下面的 20s 看门狗自动改直连，不按频道写死。
+    const useProxy = viaProxy && !s.directFallback;
+    const inputUrl = useProxy ? proxyUrl : url;
     const args = [
       '-hide_banner', '-loglevel', 'error',
       '-user_agent', UA,
       // reconnect_at_eof 会让直播源起播多等十几秒（copy 源实测 13.9s -> 1.1s），这些 host 不带
-      ...(/1\.94\.31\.214/.test(url) ? [] : ((mpeg2KeepSar || /221\.7\.175\.154:8445/.test(url))
+      ...(/1\.94\.31\.214/.test(url) ? [] : ((mpeg2KeepSar || noReopenAtEof || /221\.7\.175\.154:8445/.test(url))
         ? ['-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5']
         : ['-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5', '-reconnect_at_eof', '1'])),
-      '-analyzeduration', (hevcHost || offCdn || mpeg2Host || mpeg2KeepSar || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '500000'),
-      '-probesize', (hevcHost || offCdn || mpeg2Host || mpeg2KeepSar || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '64k'),
+      // MPEG-2 源探测窗口不能开太大：2M 的 analyze/probe 在这种 5s 分片源上实测要 40s 才出第一片，
+      // 播放端等不到画面就判黑屏换源。压到 500k/400k 起播只要几秒，MPEG-2 也够判流。
+      '-analyzeduration', mpeg2Host ? '500k' : ((hevcHost || offCdn || mpeg2KeepSar || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '500000')),
+      '-probesize', mpeg2Host ? '400k' : ((hevcHost || offCdn || mpeg2KeepSar || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '64k')),
       '-rw_timeout', '15000000',
       '-fflags', '+genpts',
       // 经本机代理时列表只保留最新几片；8445 源分片 5s/GOP 长，都从最后一片起播才能快速出片
-      ...((viaProxy || /221\.7\.175\.154:8445/.test(url)) ? ['-live_start_index', '-1'] : []),
+      ...((useProxy || /221\.7\.175\.154:8445/.test(url)) ? ['-live_start_index', '-1'] : []),
       '-i', inputUrl,
       '-map', '0:v?', '-map', '0:a?',
       ...vArgs,
@@ -155,6 +207,19 @@ function ensureTrSession(url, smooth) {
     ];
     const proc = spawn(ffmpegPath(), args, { windowsHide: true });
     s.proc = proc; s.dir = dir; s.playlist = playlist; s.dead = false;
+    // 走代理 12s 还一个分片都没产出 → 判代理喂不动/列表被改坏，杀进程让 scheduleRestart 用直连重来一次
+    if (s.pipeWatch) { clearTimeout(s.pipeWatch); s.pipeWatch = null; }
+    if (useProxy) {
+      s.pipeWatch = setTimeout(() => {
+        s.pipeWatch = null;
+        if (s.stopped || trSessions.get(id) !== s || s.directFallback) return;
+        let n = 0; try { n = fs.readdirSync(dir).filter(f => f.endsWith('.ts')).length; } catch (e) {}
+        if (n > 0) return;
+        s.directFallback = true;
+        log('[tr] 经代理 12s 无分片 → 改直连重试 ' + url.slice(0, 70));
+        try { if (s.proc && !s.proc.killed) s.proc.kill('SIGKILL'); } catch (e) {}
+      }, 12000);
+    }
     let stderr = '';
     proc.stderr.on('data', d => { stderr += d; if (stderr.length > 4000) stderr = stderr.slice(-4000); });
     proc.on('error', (e) => { log('[tr] ffmpeg spawn error: ' + e.message + ' ' + url.slice(0, 60)); scheduleRestart(); });
@@ -203,7 +268,8 @@ function serveTr(req, res) {
     if (!target || !/^https?:\/\//.test(target)) { res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' })); res.end('bad url'); return; }
     let s;
     const smooth = u.searchParams.get('smooth') === '1';
-    try { s = ensureTrSession(target, smooth); } catch (e) { res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' })); res.end('tr init fail'); return; }
+    const force = u.searchParams.get('x') === '1';
+    try { s = ensureTrSession(target, smooth, force); } catch (e) { res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' })); res.end('tr init fail'); return; }
     res.writeHead(302, Object.assign({}, CORS, { location: '/tr/' + s.id + '/index.m3u8' })); res.end(); return;
   }
   const m = u.pathname.match(/^\/tr\/([^/]+)\/([^/]+)$/);
@@ -305,7 +371,10 @@ function trimLatestSegments(text, n) {
   for (const g of keep) for (const l of g) out.push(l);
   return out.join('\n') + '\n';
 }
-function rewritePlaylist(text, baseUrl, lineageKey, cut, lf) {
+function rewritePlaylist(text, baseUrl, lineageKey, cut, lf, hasCut) {
+  // 轮播（带 cut）必须把 cut 传给子列表/子资源：master→variant 层层透传，
+  // 否则只有 master 有 VOD 标记，variant 仍是裸直播列表，播放器照样回跳。
+  const pp = (u2) => { const s = proxyPath(u2, lf); return hasCut ? s + '&cut=' + cut : s; };
   // VOLC_MASTER_ONE 央视官方 CDN 的 master 只保留最高档一路，并补 CODECS（否则 hls.js 探测 SPS 失败）
   if (/volcfcdn\.com/.test(baseUrl) && /#EXT-X-STREAM-INF/.test(text)) {
     var vl = text.split(/\r?\n/), vinf = null, vuri = null;
@@ -317,7 +386,7 @@ function rewritePlaylist(text, baseUrl, lineageKey, cut, lf) {
     if (vinf && vuri) {
       var vabs = new URL(vuri, baseUrl).toString();
       if (!/CODECS=/.test(vinf)) vinf += ',CODECS="avc1.64001f,mp4a.40.2"';
-      return ['#EXTM3U', '#EXT-X-VERSION:3', vinf, proxyPath(vabs)].join('\r\n');
+      return ['#EXTM3U', '#EXT-X-VERSION:3', vinf, pp(vabs)].join('\r\n');
     }
   }
   const lines = text.split(/\r?\n/);
@@ -348,17 +417,19 @@ function rewritePlaylist(text, baseUrl, lineageKey, cut, lf) {
     }
     if (t.startsWith('#')) {
       if (needDisc && !discDone && t.startsWith('#EXTINF')) { out.push('#EXT-X-DISCONTINUITY'); discDone = true; }
-      out.push(line.replace(URI_RE, (m, uri) => 'URI="' + proxyPath(new URL(uri, baseUrl).toString(), lf) + '"'));
+      out.push(line.replace(URI_RE, (m, uri) => 'URI="' + pp(new URL(uri, baseUrl).toString()) + '"'));
       continue;
     }
     let abs = t;
     try { abs = new URL(t, baseUrl).toString(); } catch (e) {}
     if (DISC_BEFORE.has(abs)) out.push('#EXT-X-DISCONTINUITY');
-    out.push(proxyPath(abs, lf));
+    out.push(pp(abs));
   }
-  // 轮播台：列表是整集且无 ENDLIST，播放器会当直播反复刷新、并从头播。
-  // 这里按 offsetTs 丢掉已播过的分片，补 VOD 标记和 ENDLIST，播完触发 ended 进下一集。
-  if (cut > 0) {
+  // 轮播台：列表是整集且无 ENDLIST，播放器会当直播反复刷新、并在缓冲耗尽后
+  // 把播放头拉回“直播边缘-3片”（实测回跳约 75 秒重播已看内容）。
+  // 只要带 cut 参数（即来自 /car）就强制补 VOD 标记和 ENDLIST，按 offsetTs 丢掉已播分片，
+  // 播完触发 ended 进下一集。cut=0（刚换集）也要标记，否则直播语义卷土重来。
+  if (hasCut) {
     const head = [], segs = [];
     let i = 0;
     for (; i < out.length; i++) {
@@ -694,7 +765,7 @@ const NO_PAR_HOSTS = /222\.169\.85\.8/;
 function hostB(host) {
   let b = HOST_B.get(host);
   if (!b) {
-    b = { limit: 60, active: 0, q: [], ok: 0, fail: 0, coolUntil: 0, par: 1, parHoldUntil: 0, multi: undefined };
+    b = { limit: 60, active: 0, q: [], ok: 0, fail: 0, coolUntil: 0, par: 1, parHoldUntil: 0, multi: undefined, multiRetryAt: 0 };
     HOST_B.set(host, b);
   }
   return b;
@@ -814,6 +885,9 @@ async function downloadSeg(u, maxLanes) {
   const host = hostOfU(u);
   const b = hostB(host);
   let lastErr = null;
+  // 关掉过的问题不是永久的：源站限流/抖动是临时的，冷却 120s 后重新尝试多连，
+  // 否则一次失败就把这个 host 本进程内永久降成单连，「源喂不动 → 多连」这一级就再也不会发生。
+  if (b.multi === false && b.multiRetryAt && Date.now() > b.multiRetryAt) { b.multi = undefined; b.multiRetryAt = 0; }
   // 通用多连：路数按分片大小自动算（每路约 180KB），小分片不浪费并发、大分片能喂满高码率
   if (b.multi !== false && !NO_PAR_HOSTS.test(host)) {
     const rels = [];
@@ -830,12 +904,13 @@ async function downloadSeg(u, maxLanes) {
       return buf;
     } catch (e) {
       if (/no-range/.test(e.message)) {
-        if (b.multi === undefined) { b.multi = false; log('[host] ' + host + ' 不支持 Range，退回单连'); }
+        if (b.multi === undefined) { b.multi = false; b.multiRetryAt = Date.now() + 120000; log('[host] ' + host + ' 不支持 Range，退回单连'); }
       } else if (/HTTP 404/.test(e.message)) {
         lastErr = e;
       } else {
-        // 支持 Range 但拒绝并发（或被限流）：该 host 直接关掉多连，避免每个分片都先失败一轮
-        if (b.multi === undefined) { b.multi = false; log('[host] ' + host + ' 多连失败(' + e.message.slice(0, 40) + ')，退回单连'); }
+        // 支持 Range 但拒绝并发（或被限流）：该 host 先关多连，避免每个分片都先失败一轮；
+        // 120s 后再试一次（限流通常不是永久的）
+        if (b.multi === undefined) { b.multi = false; b.multiRetryAt = Date.now() + 120000; log('[host] ' + host + ' 多连失败(' + e.message.slice(0, 40) + ')，退回单连'); }
         hostFail(host); lastErr = e;
       }
     } finally { rels.forEach((r) => r()); }
@@ -1073,7 +1148,32 @@ async function probeOne(src) {
     // 负载均衡型源站首包 0.1–10s 抖动，探测必须给足超时并允许多试，否则"首选 HD 源"会被误判成死源，
     // 一降级就退到 4:3 的 SD 源——这正是之前画幅来回跳的直接原因。
     const { text, finalUrl } = await fetchPlaylistText(src, lb ? 3 : 2, lb ? 12000 : 7000).then((r) => { plCacheSet(src, r.text, r.finalUrl); return r; });
-    const segs = parseSegsWithDur(text, finalUrl);
+    // 嵌套 master（如咪咕 /migu）：第一层是 #EXT-X-STREAM-INF 列表，之前会把 variant 的 m3u8
+    // 当成分片内容去下载，判定成 not-media → 可用源被误判死。这里按「分辨率优先、其次带宽」
+    // 跟进一层 variant，再用它做真实测速与分辨率识别（缓存仍保留原始 master 文本给播放端）。
+    let mtext = text, murl = finalUrl;
+    if (/^#EXT-X-STREAM-INF/m.test(mtext)) {
+      const ls = mtext.split(/\r?\n/);
+      let bestScore = -1, bestUrl = '';
+      for (let i = 0; i < ls.length; i++) {
+        const t0 = ls[i].trim();
+        if (t0.indexOf('#EXT-X-STREAM-INF') !== 0) continue;
+        let v = '';
+        for (let j = i + 1; j < ls.length; j++) { const x = ls[j].trim(); if (x && x.charAt(0) !== '#') { v = x; break; } }
+        if (!v) continue;
+        const bw = parseInt((t0.match(/BANDWIDTH=(\d+)/) || [])[1] || '0', 10);
+        const rh = parseInt((t0.match(/RESOLUTION=\d+x(\d+)/) || [])[1] || '0', 10);
+        const score = rh * 1e9 + bw;
+        if (score > bestScore) { bestScore = score; try { bestUrl = new URL(v, murl).toString(); } catch (e) {} }
+      }
+      if (bestUrl) {
+        try {
+          const r2 = await fetchPlaylistText(bestUrl, 2, 7000);
+          if (r2 && r2.text && !/^#EXT-X-STREAM-INF/m.test(r2.text)) { mtext = r2.text; murl = r2.finalUrl || bestUrl; }
+        } catch (e) {}
+      }
+    }
+    const segs = parseSegsWithDur(mtext, murl);
     if (!segs.length) throw new Error('no-seg');
     // 连测两片：只测一片会把"偶发成功"的源当成好源，选过去就卡
     const picks = [segs[segs.length - 1], segs[Math.max(0, segs.length - 2)]].filter((x, i, a) => a.indexOf(x) === i);
@@ -1638,8 +1738,10 @@ function serveCar(u, res) {
       res.end('car resolve failed: ' + (e && e.message));
       return;
     }
-    // cut=已播秒数：代理会丢掉前面的分片并从该位置开始播，避免每次都放片头
-    const loc = proxyPath(m3u8) + (off > 3 ? '&cut=' + Math.floor(off) : '');
+    // cut=已播秒数：代理会丢掉前面的分片并从该位置开始播，避免每次都放片头。
+    // 必须始终带 cut（哪怕 0）：/proxy 靠这个参数的存在给列表补 VOD+ENDLIST 标记，
+    // 否则刚换集/offset≤3s 时列表原样透传，播放器会当成直播、缓冲耗尽后回跳到已看过的位置。
+    const loc = proxyPath(m3u8) + '&cut=' + Math.floor(Math.max(off, 0));
     res.writeHead(302, Object.assign({}, CORS, { location: loc }));
     res.end();
   });
@@ -1976,6 +2078,7 @@ function serveProxy(req, res) {
   if (u.pathname === '/yt') { serveYt(u, res); return; }
   const target = u.searchParams.get('u');
   const cut = parseFloat(u.searchParams.get('cut') || '0') || 0; // 轮播台从当前直播位置开始
+  const hasCut = u.searchParams.has('cut'); // 带 cut 即轮播：列表强制按 VOD（VOD 标记+ENDLIST）输出
   if (!target || !(target.startsWith('http://') || target.startsWith('https://'))) {
     res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
     res.end('bad url');
@@ -2018,14 +2121,19 @@ function serveProxy(req, res) {
     plP.then(({ text, finalUrl }) => {
       console.log('[play] finalUrl=' + finalUrl + ' target=' + target + (isLavf ? ' (lf)' : ''));
       if (!isLavf) prefetchSegments(text, finalUrl, cut);
-      const body = rewritePlaylist(isLavf ? trimLatestSegments(text, 2) : text, finalUrl, target, cut, isLavf);
+      const body = rewritePlaylist(isLavf ? trimLatestSegments(text, 2) : text, finalUrl, target, cut, isLavf, hasCut);
       res.writeHead(200, Object.assign({}, CORS, {
         'content-type': 'application/vnd.apple.mpegurl',
         'content-length': Buffer.byteLength(body),
       }));
       res.end(body);
     }).catch((e) => {
-      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      // 上游明确 4xx（403 auth_key 过期 / 404 已下线 / 410 已删除）原样透传：
+      // 播放端据此立即判这路源失效并换源。一律回 502 会被当成「临时故障」，
+      // 白等一整圈 hls 退避 + 本地转码，用户看到的就是一直转圈。
+      const mm = /HTTP (\d{3})/.exec(String((e && e.message) || ''));
+      const code = mm && +mm[1] >= 400 && +mm[1] < 500 ? +mm[1] : 502;
+      res.writeHead(code, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
       res.end('playlist unavailable: ' + (e && e.message));
     });
     return;
@@ -2057,7 +2165,7 @@ function serveProxy(req, res) {
     const finishPlaylist = (full) => {
       const text = full.toString('utf-8');
       prefetchSegments(text, finalUrl, cut);
-      const body = rewritePlaylist(text, finalUrl, target, cut);
+      const body = rewritePlaylist(text, finalUrl, target, cut, false, hasCut);
       res.writeHead(200, Object.assign({}, CORS, {
         'content-type': 'application/vnd.apple.mpegurl',
         'content-length': Buffer.byteLength(body),

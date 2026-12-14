@@ -210,6 +210,40 @@ function parseMaster(text, baseUrl) {
   return out;
 }
 
+// 单流 media playlist 没有 BANDWIDTH 声明，按「中间分片字节数 / EXTINF 时长」实测码率，
+// 否则轮播/VOD 这类单流源一律 bitrate=0 会被当成低质全部剔除
+const SEG_MAX_BYTES = 8 * 1024 * 1024;
+async function segBitrate(text, baseUrl) {
+  try {
+    // 单文件 + BYTERANGE 的清单下不准（整片会拉到几个 G），直接放弃
+    if (String(text).indexOf('#EXT-X-BYTERANGE') >= 0) return 0;
+    const lines = String(text).split(/\r?\n/);
+    const segs = [];
+    let dur = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const t = lines[i].trim();
+      if (!t) continue;
+      if (t.indexOf('#EXTINF:') === 0) { dur = parseFloat(t.slice(8)) || 0; continue; }
+      if (t[0] === '#') continue;
+      if (dur > 0) {
+        segs.push({ uri: /^https?:\/\//.test(t) ? t : new URL(t, baseUrl).href, dur: dur });
+        dur = 0;
+      }
+    }
+    if (!segs.length) return 0;
+    // 取中间分片：首片常被截断、末片可能还没写完
+    const pick = segs[Math.floor(segs.length / 2)];
+    const r = await fetch(pick.uri, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(12000) });
+    const len = Number(r.headers.get('content-length') || 0);
+    if (len > SEG_MAX_BYTES) return 0;
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (!buf.length) return 0;
+    return Math.round((buf.length * 8) / Math.max(0.5, pick.dur));
+  } catch (e) {
+    return 0;
+  }
+}
+
 // 质量探测：先拿 master 选最高码率流，再探测它的真实分辨率，返回 {height, bitrate}
 // 不能只看标签或声明分辨率——源会谎报、会随时间降质（上次 720p 这次可能变 480p），
 // 必须结合「最高码率流的真实分辨率」+「实际码率」两道门槛判断
@@ -224,9 +258,10 @@ async function probeQuality(m3u8) {
       const h = await probeHeight(best.url);
       return { height: h, bitrate: best.bw };
     }
-    // 非 master（直接是 media playlist 或单流）：探测整体真实分辨率
+    // 非 master（直接是 media playlist 或单流）：探测真实分辨率 + 实测分片码率
     const h = await probeHeight(m3u8);
-    return { height: h, bitrate: 0 };
+    const bw = await segBitrate(text, r.url);
+    return { height: h, bitrate: bw };
   } catch (e) {
     return { height: 0, bitrate: 0 };
   }
@@ -375,28 +410,43 @@ async function runSync(opt) {
   }
   if (droppedPrev) log('[sync] 已有新增降质剔除=' + droppedPrev + '，保留=' + keptPrev.length);
 
-  // ---- 现有抽样：只复核历史失败过的（含已隐藏的，便于自动恢复） ----
-  const sampleIds = Object.keys(state).filter((id) => (state[id].fails || 0) > 0);
+  // ---- 现有条目复核：失败过的必查（便于自动恢复），其余按月轮转抽样 ----
+  // 原先只查 state 里 fails>0 的 id，而 state 初始是空的、别处也不写失败计数，
+  // 于是「连续两次失败才隐藏」永远触发不了。改成每月轮转实测一批，几个月覆盖全表。
+  const SAMPLE_PER_RUN = 40;
+  const failIds = Object.keys(state).filter((id) => id !== '__cursor' && state[id] && (state[id].fails || 0) > 0 && byId.has(id));
+  const restIds = blocks.map((b) => String(b.id)).filter((id) => failIds.indexOf(id) < 0);
+  const cursor = Number(state.__cursor) || 0;
+  const sampleIds = failIds.slice();
+  if (restIds.length) {
+    const n = Math.min(SAMPLE_PER_RUN, restIds.length);
+    for (let i = 0; i < n; i++) sampleIds.push(restIds[(cursor + i) % restIds.length]);
+    state.__cursor = (cursor + n) % restIds.length;
+  }
   const relabel = [];
   for (const id of sampleIds) {
     if (!(await waitIdle())) return { aborted: true, reason: 'busy' };
     const b = byId.get(id);
     if (!b) continue;
+    if (!state[id] || typeof state[id] !== 'object') state[id] = { fails: 0 };
     const v = await verify(id, b.kind);
-    let h = 0;
-    if (v.ok) { h = await probeHeight(b.src); if (!h) { v.ok = false; v.why = '探测分辨率失败'; } }
     if (v.ok) {
       state[id].fails = 0;
-      const q = qualityOf(h);
+      state[id].checkedAt = new Date().toISOString().slice(0, 10);
+      // 分辨率只用来校正画质标签：探测失败不算作频道失效（多源频道首源探测不到是常态）
+      let h = 0;
+      try { h = await probeHeight(String(b.src).split('|')[0]); } catch (e) {}
+      const q = h ? qualityOf(h) : '';
       if (q && q !== b.quality) relabel.push({ id: id, name: b.name, quality: q });
-      log('[sync] 复核 ' + id + ' ' + b.name + ' 恢复 ' + h + 'p');
+      log('[sync] 复核 ' + id + ' ' + b.name + ' 解析OK ' + (h ? h + 'p' : '（分辨率未取到）'));
     } else {
       state[id].fails = (state[id].fails || 0) + 1;
+      state[id].checkedAt = new Date().toISOString().slice(0, 10);
       log('[sync] 复核 ' + id + ' ' + b.name + ' 失败(' + state[id].fails + ') ' + (v.why || ''));
     }
     await sleep(400);
   }
-  const removed = Object.keys(state).filter((id) => (state[id].fails || 0) >= 2);
+  const removed = Object.keys(state).filter((id) => id !== '__cursor' && state[id] && (state[id].fails || 0) >= 2);
 
   // ---- 写补丁：旧新增按 id 合并，已被判定移除的剔除 ----
   const removedSet = new Set(removed);

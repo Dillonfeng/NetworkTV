@@ -56,11 +56,18 @@ async function findPage() {
     }
   });
   await send('Runtime.enable', {});
+  // 让页面处于前台：窗口被遮挡时 Chromium 会停出帧，会让「黑屏」误判
+  try { await send('Page.bringToFront', {}); } catch (e) {}
 
   const names = await evalJs('CH.map(function(c){return c[0]})');
   let targets;
   if (ARG === 'ALL') {
     targets = names.map((n, i) => ({ n, i })).filter((x) => /^CCTV-/.test(x.n));
+  } else if (ARG === 'MIX') {
+    // 混合抽样：轮播(VOD) + 卫视，覆盖「播一会儿就黑」的不同源类型。
+    // 央视走官方 webview（不走 video 元素），这类指标测不到，故不纳入。
+    const want = ['六姊妹', '庆余年2', '花千骨', '湖南卫视', '浙江卫视', '东方卫视', '江苏卫视', '北京卫视'];
+    targets = want.map((n) => ({ n, i: names.indexOf(n) })).filter((x) => x.i >= 0);
   } else {
     const i = names.indexOf(ARG);
     if (i < 0) { console.log('找不到频道 ' + ARG); process.exit(2); }
@@ -75,13 +82,19 @@ async function findPage() {
     let prevCt = null, playedSec = 0, lastAdvanceAt = Date.now();
     let startedAt = 0, stalls = 0, stallList = [];
     let maxBuf = 0, finalSrc = 0, trSeen = false;
+    let blackSec = 0, lastFr = -1, frAt = Date.now();
     try {
       await evalJs('play(' + tg.i + ')');
       for (let t = 0; Date.now() - t0 < DUR * 1000; t += 1000) {
         await sleep(1000);
-        const st = await evalJs('(function(){var v=document.querySelector("video");var b=0;try{if(v.buffered.length)b=v.buffered.end(v.buffered.length-1)-v.currentTime}catch(e){}return {ct:+v.currentTime.toFixed(2),p:v.paused,buf:+b.toFixed(2),src:S.srcIdx||0,net:S.netRetry||0,tr:!!S.trMode,rs:v.readyState,err:v.error?v.error.code:0,ns:v.networkState}})()');
+        const st = await evalJs('(function(){var v=document.querySelector("video");var b=0;try{if(v.buffered.length)b=v.buffered.end(v.buffered.length-1)-v.currentTime}catch(e){}var f=0;try{if(v.getVideoPlaybackQuality)f=v.getVideoPlaybackQuality().totalVideoFrames}catch(e){}return {ct:+v.currentTime.toFixed(2),p:v.paused,buf:+b.toFixed(2),src:S.srcIdx||0,net:S.netRetry||0,tr:!!S.trMode,rs:v.readyState,err:v.error?v.error.code:0,ns:v.networkState,fr:f}})()');
         if (!st) break;
         const el = Math.round((Date.now() - t0) / 1000);
+        // 黑屏判据：时间在走但解码帧数不涨
+        if (!st.p && st.fr > 0) {
+          if (st.fr > lastFr) { lastFr = st.fr; frAt = Date.now(); }
+          else if (Date.now() - frAt > 6000) { blackSec++; frAt = Date.now(); stallList.push(el + 's(黑屏)'); }
+        }
         if (prevCt !== null && !st.p) {
           const d = st.ct - prevCt;
           if (d > 0.05 && d < 5) { playedSec += d; lastAdvanceAt = Date.now(); if (!startedAt) startedAt = el; }
@@ -95,11 +108,11 @@ async function findPage() {
       }
     } catch (e) { console.log(tg.n + ' 采样中断: ' + e.message); }
     const observed = Math.round((Date.now() - t0) / 1000);
-    const ok = playedSec >= Math.max(3, observed * 0.6) && stalls <= 1 && hlsErrors.length === 0;
+    const ok = playedSec >= Math.max(3, observed * 0.6) && stalls <= 1 && hlsErrors.length === 0 && blackSec === 0;
     const probe = (events.find((x) => x.indexOf('[probe]') >= 0) || '').replace('[probe] ', '').slice(0, 78);
-    rows.push({ n: tg.n, ok, startedAt, playedSec, observed, stalls, maxBuf, finalSrc, trSeen, hlsErrors: hlsErrors.length, probe, stallList, events });
+    rows.push({ n: tg.n, ok, startedAt, playedSec, observed, stalls, maxBuf, finalSrc, trSeen, hlsErrors: hlsErrors.length, probe, stallList, events, blackSec });
     console.log((ok ? '✅ ' : '❌ ') + tg.n + '  起播' + (startedAt ? startedAt + 's' : '失败') +
-      '  播放' + playedSec.toFixed(0) + '/' + observed + 's  卡顿' + stalls + '  缓冲' + maxBuf.toFixed(0) + 's  源#' + (finalSrc + 1) +
+      '  播放' + playedSec.toFixed(0) + '/' + observed + 's  卡顿' + stalls + '  黑屏' + blackSec + '  缓冲' + maxBuf.toFixed(0) + 's  源#' + (finalSrc + 1) +
       (trSeen ? ' 转码' : '') + '  错误' + hlsErrors.length);
     if (!ok) {
       if (probe) console.log('   probe: ' + probe);
@@ -112,10 +125,11 @@ async function findPage() {
 
   const pass = rows.filter((r) => r.ok).length;
   console.log('\n==== 汇总: 通过 ' + pass + '/' + rows.length + ' ====');
-  console.log('频道        起播  播放/观察  卡顿  错误  源');
+  console.log('频道        起播  播放/观察  卡顿  黑屏  错误  源');
   rows.forEach((r) => console.log((r.ok ? '✅ ' : '❌ ') + r.n.padEnd(9) + ' ' +
     (r.startedAt ? String(r.startedAt).padStart(3) + 's' : ' ---') + '  ' +
     (r.playedSec.toFixed(0) + '/' + r.observed + 's').padEnd(10) + '  ' + String(r.stalls).padStart(3) + '  ' +
+    String(r.blackSec).padStart(4) + '  ' +
     String(r.hlsErrors).padStart(4) + '  #' + (r.finalSrc + 1) + (r.trSeen ? ' 转码' : '')));
   ws.close();
   process.exit(0);
