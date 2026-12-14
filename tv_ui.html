@@ -9639,7 +9639,7 @@ function stallScore(ms){
     else{S._trStallN=0;restartTr();}
     return true;
   }
-  if(!S._softOn&&curSrc()!==S._fb.giveSrc){
+  if(!isLocalSrc(curSrc())&&!S._softOn&&curSrc()!==S._fb.giveSrc){
     // 原则：先尝试高质量源 → 卡顿先降码率（同源转码）→ 仍不行才换源（含咪咕）
     console.log('[stall] 卡顿分达标 → 先转码降码率兜底');
     S.trMode=true;S.stallSince=null;
@@ -9749,7 +9749,8 @@ video.addEventListener('error',function(){
   if(S.screen!=='player')return;
   console.log('[video error] code='+(video.error&&video.error.code));
   if(!S.playStarted){showErr('');}
-  else if(!S.trMode&&!S._allDead){sameSourceReload();}
+  // 转码模式下 video 报错原来什么都不做（会一直转圈）：转码栈同样要重建一次
+  else if(!S._allDead){if(S.trMode)restartTr();else sameSourceReload();}
 });
 // 新流真正出画面后再回填实际分辨率（切台初期 video 还带着旧频道尺寸，不能拿 realRes 顶名字）
 video.addEventListener('playing',function(){
@@ -9790,6 +9791,20 @@ function P(u){if(!u)return u;if(u.indexOf('127.0.0.1:8321/')>=0)return u;return 
 // ---- 多源自动切换：CH[i][5] 用 | 分隔多个源，失败自动切下一个 ----
 function srcList(u){return (u||'').split('|').filter(function(x){return x&&x.indexOf('http')===0})}
 function curSrc(){var c=CH[S.cur];if(!c)return '';var l=srcList(c[5]);if(!l.length)return (c[5]||'').replace(/^dead:/,'');return l[Math.min(S.srcIdx||0,l.length-1)]}
+// 本机代理端点（/migu、/car、/cntv、/yt…）：代理侧已做多路预取/重封装，再套一层本地转码
+// 只会白等几十秒黑屏（copy 档还会丢掉视频轨）。这类源一律跳过「同源降码率」这一级。
+function isLocalSrc(u){return /^http:\/\/127\.0\.0\.1:8321\//.test(String(u||''))}
+// 找一路「当前就能直连播」的备源（不需要转码、不在坏源/冷却表），用于转码起播超时后先跳过去
+function hasDirectAlt(){
+  var l=srcList((CH[S.cur]||[])[5]);
+  for(var i=0;i<l.length;i++){
+    if(i===(S.srcIdx||0))continue;
+    if(isBadSrc(l[i])||srcCooling(l[i]))continue;
+    if(needTranscode(l[i]))continue;
+    return i;
+  }
+  return -1;
+}
 // 源健康度：区分「死源」与「暂时喂不动的优质源」
 // - dead：同源连续失败多次/彻底无输出，冷却 30 分钟，期间不再回切、也不浪费复检
 // - slow：偶发慢/卡顿，90s 起指数退避；冷却到期后自动复检，恢复了就切回高清源
@@ -9965,6 +9980,20 @@ function startTranscode(url,soft,force){
   // 转码是「从 0 重新出流」的新管道，起播那几秒黑屏不是卡顿：重置宽限期和计分窗口，
   // 否则刚切转码就被判成 10s 长冻结，会连着一个源一个源往下滚，最后滚到最差的那路。
   S.t0=Date.now();S.stallEvt=[];S._stallOpen=0;S.stallSince=null;S._trStallN=0;
+  // 转码起播慢 ≠ 起播失败：但如果有「不用转码」的备源，干等 30~60s 就是用户看到的一直转圈。
+  // 22s 还没有任何画面（也没出过首片）就先去试免转码备源；没有备源则保持原来的看门狗不动。
+  S._trSlowAt=Date.now();
+  (function(_ts){
+    setTimeout(function(){
+      if(S._trSlowAt!==_ts)return;
+      if(S.screen!=='player'||S.cur<0||!S.trMode)return;
+      if(video.videoWidth>0||S._trStarted)return;
+      var alt=hasDirectAlt();
+      if(alt<0)return;
+      console.log('[tr] 转码起播 22s 无画面，且有免转码备源 #'+(alt+1)+' → 先换过去');
+      tryNextSrc('trslow');
+    },22000);
+  })(S._trSlowAt);
   h265Wrap.classList.remove('active');video.style.display='flex';
   try{video.pause();video.removeAttribute('src');video.load()}catch(e){}
   fetch(TR(url,soft,_force),{redirect:'follow'}).then(function(r){return r.text().then(function(txt){return {ok:r.ok,url:r.url,txt:txt}})})
@@ -10007,7 +10036,7 @@ function slowLadder(reason){
   // 不要再自动启动转码或换源，否则又是一圈转圈把提示盖掉。
   if(S._allDead)return false;
   // 本会话已判「降码率也救不了」的这路源（_fb.give）不再重复转码，直接进下一级
-  if(!S.trMode&&!S._picTrTried&&curSrc()!==(S._fb&&S._fb.giveSrc)){
+  if(!isLocalSrc(curSrc())&&!S.trMode&&!S._picTrTried&&curSrc()!==(S._fb&&S._fb.giveSrc)){
     S._picTrTried=true;
     console.log('[ladder] '+reason+' → 同源降码率（先不换源）');
     S.trMode=true;S.stallSince=null;startTranscode(curSrc(),true,true);startWatchdog();return true;
@@ -10063,9 +10092,12 @@ S._fbTimer=setInterval(function(){
   S._fb.bad=(S._fb.bad||0)+1;
   if(S._fb.bad>=3&&!S._fb.tried&&curSrc()!==S._fb.giveSrc){
     S._fb.tried=1;S._fb.bad=0;
+    if(isLocalSrc(curSrc())){console.log('[fb] 本机代理源 '+r.w+'×'+r.h+' 实测 '+r.fps+'fps → 不转码（代理侧已多路预取），保持原流');}
+    else{
     console.log('[fb] 真实 '+r.w+'×'+r.h+' 只有 '+r.fps+'fps → 喂不动，切本地转码兜底');
     trLearnAdd(curSrc());   // 侦测结果入学习表：下次进该源直接转码，不再等 40s 侦测
     S.trMode=true;startTranscode(curSrc(),true);
+    }
   }
 },5000);
 // 不做「自动回切到更高画质源」：当前源播得稳就绝不中途换源。
