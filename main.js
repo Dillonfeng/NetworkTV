@@ -78,7 +78,6 @@ function ensureTrSession(url, smooth, force) {
   // 新疆卫视 0110：MPEG-2 1080/576 源，经本机 proxy 时带 reconnect_at_eof 会在列表 EOF 处反复重连（一个分片都出不来），去掉该参数立刻正常
   // 183.239.248.218 tsfile 列表：带 reconnect_at_eof 时实测 30s 一片都出不来（反复重连 EOF），
   // 去掉后首片 10s 出。这里按 host 统一关掉，不再只对个别频道号生效。
-  const noReopenAtEof = /183\.239\.248\.218:8181\/tsfile\/live\//.test(url) || /183\.11\.239\.36:808\/hls\//.test(url);
   // 5 秒分片的 IPTV 节点：单连接只给到 ~4.5Mbps 而流本身就要 4.5Mbps，
   // 直连必抖。这里原分辨率重编码压到 2.4M（不动画幅），播端才有余量。
   // smooth=true：播放端判定「多连接预取喂不动」后显式要求降码率（同分辨率、不动画幅）
@@ -185,14 +184,17 @@ function ensureTrSession(url, smooth, force) {
     const args = [
       '-hide_banner', '-loglevel', 'error',
       '-user_agent', UA,
-      // reconnect_at_eof 会让直播源起播多等十几秒（copy 源实测 13.9s -> 1.1s），这些 host 不带
-      ...(/1\.94\.31\.214/.test(url) ? [] : ((mpeg2KeepSar || noReopenAtEof || /221\.7\.175\.154:8445/.test(url))
-        ? ['-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5']
-        : ['-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5', '-reconnect_at_eof', '1'])),
+      // 只保留断连重连，绝不用 -reconnect_at_eof：/tr 的输入永远是 m3u8，带上它 ffmpeg 会把
+      // 列表当成"可续读的字节流"，读到列表末尾就按偏移重连（日志 Will reconnect at 359 →
+      // End of file 循环），一个分片都打不开。列表刷新本来就由 HLS 解复用器重新拉取。
+      '-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5',
       // MPEG-2 源探测窗口不能开太大：2M 的 analyze/probe 在这种 5s 分片源上实测要 40s 才出第一片，
       // 播放端等不到画面就判黑屏换源。压到 500k/400k 起播只要几秒，MPEG-2 也够判流。
-      '-analyzeduration', mpeg2Host ? '500k' : ((hevcHost || offCdn || mpeg2KeepSar || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '500000')),
-      '-probesize', mpeg2Host ? '400k' : ((hevcHost || offCdn || mpeg2KeepSar || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '64k')),
+      // 裸切 tsfile 源的分片可能从 GOP 中间起片（片头没有 SPS/PPS），探测窗口太小会让
+      // ffmpeg 认不出 H.264（probed stream 0 failed → 一片都出不来）。正常源首个 SPS 就在
+      // 包头上，探测很早就结束，放大上限只影响这类缺陷源。
+      '-analyzeduration', mpeg2Host ? '500k' : ((hevcHost || offCdn || mpeg2KeepSar || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '2M')),
+      '-probesize', mpeg2Host ? '400k' : ((hevcHost || offCdn || mpeg2KeepSar || trSmoothHost || tr108 || /1\.94\.31\.214/.test(url)) ? '2M' : (needLowBr ? '700k' : '2M')),
       '-rw_timeout', '15000000',
       '-fflags', '+genpts',
       // 经本机代理时列表只保留最新几片；8445 源分片 5s/GOP 长，都从最后一片起播才能快速出片
@@ -307,9 +309,16 @@ function getWithRedirects(urlStr, timeoutMs, maxRedirects = 5, extraHeaders = nu
     const u = new URL(urlStr);
     const mod = u.protocol === 'https:' ? https : http;
     const agent = u.protocol === 'https:' ? httpsAgent : httpAgent;
-    const baseHeaders = Object.assign({ 'user-agent': UA, 'accept': '*/*' }, /qtv\.com\.cn/i.test(u.hostname) ? { referer: 'https://www.qtv.com.cn/' } : {});
+    const baseHeaders = Object.assign({ 'user-agent': UA, 'accept': '*/*' },
+      /qtv\.com\.cn/i.test(u.hostname) ? { referer: 'https://www.qtv.com.cn/' } :
+      // 益阳广电的官方直播 m3u8 校验 Referer，裸请求 403
+      (/sms\.yyrtv\.com/i.test(u.hostname) ? { referer: 'https://www.yyrtv.com/' } : {}));
     const headers = extraHeaders ? Object.assign(baseHeaders, extraHeaders) : baseHeaders;
-    const req = mod.get(u, { timeout: timeoutMs, agent: agent, headers: headers, insecureHTTPParser: true }, (res) => {
+    const req = mod.get(u, Object.assign({
+      timeout: timeoutMs, agent: agent, headers: headers, insecureHTTPParser: true,
+      // 泰安广电 tazszb.1545ts.net:19443 是自签证书，Chromium 会直接拒绝；
+      // 对这类 host 跳过证书校验，由本地代理统一转成 http 交给播放器。
+    }, /tazszb\.1545ts\.net/i.test(u.hostname) ? { rejectUnauthorized: false } : {}), (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && maxRedirects > 0) {
         res.resume();
         getWithRedirects(new URL(res.headers.location, u).toString(), timeoutMs, maxRedirects - 1, extraHeaders, hardMs).then(resolve, reject);
@@ -366,8 +375,21 @@ function trimLatestSegments(text, n) {
   const offset = groups.length - keep.length;
   const out = ['#EXTM3U'];
   for (const h of head) if (!/^#EXTM3U$/.test(h) && !/^##?EXT-X-VERSION/.test(h) && !/^#EXT-X-MEDIA-SEQUENCE/.test(h)) out.push(h);
-  out.push('##EXT-X-VERSION:3');
-  out.push('#EXT-X-MEDIA-SEQUENCE:' + (mediaSeq + offset));
+  out.push('#EXT-X-VERSION:3');
+  // MEDIA-SEQUENCE 必须等于「第一个分片的序号」。不少 tsfile 源把它写成最后一片的序号
+  // （比首片大 2），hls.js 按 URL 走不敏感，但 ffmpeg 用序号判过期，会把整窗分片都当过期，
+  // 结果 /tr 一个分片都出不来（日志表现为 Will reconnect ... End of file 循环）。
+  let firstSeq = null;
+  for (const g of keep) {
+    for (const l of g) {
+      if (l.charAt(0) === '#') continue;
+      const m = l.match(/(\d+)\.ts(\?|$)/);
+      if (m) firstSeq = parseInt(m[1], 10);
+      break;
+    }
+    if (firstSeq != null) break;
+  }
+  out.push('#EXT-X-MEDIA-SEQUENCE:' + (firstSeq != null ? firstSeq : (mediaSeq + offset)));
   for (const g of keep) for (const l of g) out.push(l);
   return out.join('\n') + '\n';
 }
@@ -1870,6 +1892,10 @@ function _kdsCfg(cb) {
   }).on('error', cb);
 }
 function _kdsBuild(cfg, origin, forceH) {
+  // 云图的源地址尾巴会挂 @@Referer=...@User-Agent=...@@（这是给播放器的请求头，不是 URL 的一部分）。
+  // 留着它会把下面取 id 和算签名一起带歪，专线直接回 sign error / playUrl error。
+  const at = origin.indexOf('@@');
+  if (at >= 0) origin = origin.slice(0, at);
   const H = String(cfg.host || '').replace(/^https?:\/+/, '').replace(/^\/+/, ''); // 裸主机：origin 自带 http:// 前缀
   const h1 = H + '/' + cfg.key1 + cfg.num1;
   const h2 = H + '/' + cfg.key2 + cfg.num2;
@@ -1895,14 +1921,48 @@ function _ytProbe(u, tries, cb) {
   }).on('timeout', () => { if (tries > 1) setTimeout(() => _ytProbe(u, tries - 1, cb), 300); else cb(new Error('probe timeout')); })
     .on('error', () => { if (tries > 1) setTimeout(() => _ytProbe(u, tries - 1, cb), 300); else cb(new Error('probe error')); });
 }
+// 频道名 → tvId：云图 PC/App 的频道搜索接口（和山东地市台 /xha?n=<频道名> 一个套路，
+// 这样 CH 里可以写台名而不是记一串会变动的数字 id）
+const YT_ID_API = 'http://nowtv-new.xiaoyouzb.net/channel/get_channel_id_by_name?name=';
+const YT_NAME_CACHE = new Map();
+function _ytIdByName(name, cb) {
+  const hit = YT_NAME_CACHE.get(name);
+  if (hit && hit.exp > Date.now()) { cb(null, hit.id); return; }
+  const t = Math.floor(Date.now() / 1000);
+  const sign = crypto.createHash('md5').update('fungolive' + t).digest('hex');
+  http.get(YT_ID_API + encodeURIComponent(name) + '&uid=&s_ver=1.1.5&nwtime=' + t + '&sign=' + sign,
+    { headers: { 'User-Agent': UA }, timeout: 8000 }, r => {
+      let d = ''; r.on('data', c => d += c);
+      r.on('end', () => {
+        let id = null;
+        try { id = JSON.parse(d).data; } catch (e) {}
+        if (!id) { cb(new Error('name ' + name + ' not found')); return; }
+        YT_NAME_CACHE.set(name, { id: String(id), exp: Date.now() + 600000 });
+        cb(null, String(id));
+      });
+    }).on('error', cb);
+}
 function serveYt(u, res) {
   const id = (u.searchParams.get('id') || '').trim();
-  const forceH = u.searchParams.get('h') === '2' ? 2 : 1;
-  if (!id) {
+  const name = (u.searchParams.get('n') || '').trim();
+  if (id) { serveYtId(id, u, res); return; }
+  if (!name) {
     res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
     res.end('yt bad id');
     return;
   }
+  _ytIdByName(name, (e, vid) => {
+    if (e || !vid) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('yt name failed: ' + (e && e.message));
+      return;
+    }
+    serveYtId(vid, u, res);
+  });
+}
+function serveYtId(id, u, res) {
+  const forceH = u.searchParams.get('h') === '2' ? 2 : 1;
+
   _ytSources(id, (e, list) => {
     if (e || !list) {
       res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
@@ -1942,6 +2002,39 @@ function serveYt(u, res) {
         });
       };
       next();
+    });
+  });
+}
+// ===== 91kds 专线频道（/kds?f=<文件名>&id=<频道id>）=====
+// 云图给部分频道的源是 http://v.91kds.com/b7/xxx.m3u8?id=xxx&pwd=jsdecode：真实主机与签名由
+// 配置接口下发（见 _kdsCfg）。这里按「文件名 + 频道 id」现签一条会话流，用于云图里没有 tvId、
+// 但专线上确实有信号的频道（例如湖南教育台 jsbv1/hnjy）。
+function serveKds(u, res) {
+  let f = (u.searchParams.get('f') || '').trim().replace(/^\/+/, '');
+  const id = (u.searchParams.get('id') || '').trim();
+  const forceH = u.searchParams.get('h') === '2' ? 2 : 1;
+  if (!f || !id) {
+    res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+    res.end('kds bad args');
+    return;
+  }
+  if (!/\.m3u8$/i.test(f)) f += '.m3u8';
+  _kdsCfg((e, cfg) => {
+    if (e || !cfg || !cfg.host) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('kds cfg failed');
+      return;
+    }
+    const play = _kdsBuild(cfg, 'http://v.91kds.com/b7/' + f + '?id=' + encodeURIComponent(id) + '&pwd=jsdecode', forceH);
+    _ytProbe(play, 3, (err) => {
+      if (err) {
+        res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+        res.end('kds probe failed ' + id);
+        return;
+      }
+      console.log('[kds] ' + id + ' -> ' + play.slice(0, 90));
+      res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(play) }));
+      res.end();
     });
   });
 }
@@ -1997,7 +2090,10 @@ function miguDdCalcu(puData, pid) {
   }
   return out.join('');
 }
-function resolveMiguUrl(pid) {
+// 咪咕 playurl 的终端标识：实测同一 pid 下 android 组合被服务端 401（提示「请更新至最新版本」），
+// web/tv/iphone 组合可正常下发地址（家里网络复测同样如此，与出口 IP 无关）。
+// 因此按 web 优先、android 回落处理，避免整批 pid 被误判为过期。
+function miguResolveBy(pid, term) {
   return new Promise((resolve, reject) => {
     const ts = String(Date.now());
     const appVersionID = MIGU_APPV + '-99000-201600010010028';
@@ -2009,11 +2105,11 @@ function resolveMiguUrl(pid) {
     const api = 'https://play.miguvideo.com/playurl/v1/play/playurl?sign=' + sign + '&rateType=3&contId=' + pid + '&timestamp=' + ts + '&salt=' + salt + '&flvEnable=false&super4k=false';
     const headers = {
       'AppVersion': MIGU_APPV,
-      'TerminalId': 'android',
+      'TerminalId': term,
       'X-UP-CLIENT-CHANNEL-ID': appVersionID,
       'ClientId': clientId,
-      'appCode': 'miguvideo_default_android',
-      'User-Agent': 'okhttp/3.12.0',
+      'appCode': 'miguvideo_default_' + term,
+      'User-Agent': term === 'android' ? 'okhttp/3.12.0' : UA,
       'accept': '*/*',
     };
     const rq = https.get(api, { headers, timeout: 12000, agent: httpsAgent }, (up) => {
@@ -2023,7 +2119,7 @@ function resolveMiguUrl(pid) {
         try {
           const j = JSON.parse(d);
           const url = j.body && j.body.urlInfo && j.body.urlInfo.url;
-          if (!url) return reject(new Error('migu no url code=' + (j.code || '') + ' ' + (j.message || '')));
+          if (!url) return reject(new Error('migu no url term=' + term + ' code=' + (j.code || '') + ' ' + (j.message || '')));
           const puData = (url.split('&puData=')[1] || '').split('&')[0];
           resolve(url + '&ddCalcu=' + miguDdCalcu(puData, pid) + '&sv=10004&ct=android');
         } catch (e) { reject(e); }
@@ -2032,6 +2128,11 @@ function resolveMiguUrl(pid) {
     rq.on('timeout', () => { rq.destroy(); reject(new Error('migu api timeout')); });
     rq.on('error', reject);
   });
+}
+function resolveMiguUrl(pid) {
+  return miguResolveBy(pid, 'web').catch((e1) =>
+    miguResolveBy(pid, 'android').catch((e2) => { throw new Error(e1.message + ' | ' + e2.message); })
+  );
 }
 // 咪咕 CDN 响应不符合 Node HTTP 解析器，用系统 curl 取播放列表
 function curlPlaylist(url) {
@@ -2062,6 +2163,13 @@ function serveMigu(u, res) {
   });
 }
 
+// 央视频（yangshipin）卫视：不要试图抓它的 m3u8 交给本地 hls.js。
+// 实测结论（2026-12-19）：接口 encrypt=2，分片的 TS 包/PES/音频都正常，但视频 H.264 的 slice 载荷是加扰的
+// （ffmpeg 解同一片每帧报 concealing DC/AC/MV，出来的 I 帧是灰色空图）；解扰只在它自家播放器里做，
+// 而且播放器依赖可写的存储目录（quota DB）才能拿到解扰所需数据。存储不可写时它照样把未解扰的帧塞进 MSE，
+// 表现就是彩色噪点/纯绿花屏。
+// 所以央视频没有「代理层解密」可用（和青岛的 ARCVIDEO-PROTECTED 不同），只能内嵌它的官方页面播放。
+
 function serveProxy(req, res) {
   if (req.method === 'OPTIONS') { res.writeHead(204, CORS); res.end(); return; }
   const u = new URL(req.url, 'http://127.0.0.1');
@@ -2076,6 +2184,7 @@ function serveProxy(req, res) {
   if (u.pathname === '/cntv') { serveCntv(u, res); return; }
   if (u.pathname === '/cntv-hls') { serveCntvHls(u, res); return; }
   if (u.pathname === '/yt') { serveYt(u, res); return; }
+  if (u.pathname === '/kds') { serveKds(u, res); return; }
   const target = u.searchParams.get('u');
   const cut = parseFloat(u.searchParams.get('cut') || '0') || 0; // 轮播台从当前直播位置开始
   const hasCut = u.searchParams.has('cut'); // 带 cut 即轮播：列表强制按 VOD（VOD 标记+ENDLIST）输出
@@ -2279,8 +2388,20 @@ channelSync.init({ dataDir: path.dirname(LOG), ffmpeg: ffmpegPath(), log: log })
 
 const isElectron = typeof process.versions !== 'undefined' && !!process.versions.electron;
 
+// ---- 单实例锁：必须在启动代理之前拿到 ----
+// 否则双击两次会起两套 6 个进程，第二个还要先抢 8321 再退出，期间窗口可能已经画出来。
+let singleInstance = true;
+if (isElectron) {
+  const appEarly = require('electron').app;
+  singleInstance = appEarly.requestSingleInstanceLock();
+  if (!singleInstance) {
+    log('[app] 已有实例在运行 → 本次启动退出（不启动代理/窗口）');
+    appEarly.quit();
+  }
+}
+
 // 代理在顶层立即启动（不依赖 GUI 就绪），端口占用时不阻塞应用
-startProxy().then(() => {
+if (singleInstance) startProxy().then(() => {
   log('[proxy] listening on http://127.0.0.1:' + PORT);
 }).catch((e) => {
   log('[proxy] 启动失败: ' + e.message);
@@ -2294,7 +2415,7 @@ startProxy().then(() => {
   }
 });
 
-if (isElectron) {
+if (isElectron && singleInstance) {
   // Electron 主进程：启动窗口
   const { app, BrowserWindow, ipcMain } = require('electron');
   // 仅把独立子域指向本地 CNTV 播放页；tv.cctv.com 仍用于现有央视直播页。
@@ -2323,6 +2444,11 @@ if (isElectron) {
   app.commandLine.appendSwitch('enable-gpu-rasterization');
   app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
   let win = null;
+  // 单实例锁的配套：重复启动时把已有窗口叫到前台，而不是静默失败
+  app.on('second-instance', () => {
+    if (!win) return;
+    try { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } catch (e) {}
+  });
   // 系统级全屏（真正占满显示器，而非只撑满 Electron 窗口）
   ipcMain.on('fs-toggle', () => { if (win) { win.setFullScreen(!win.isFullScreen()); win.webContents.send('fs-state', !!win.isFullScreen()); } });
   ipcMain.on('fs-exit', () => { if (win && win.isFullScreen()) { win.setFullScreen(false); win.webContents.send('fs-state', false); } });
