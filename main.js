@@ -312,7 +312,9 @@ function getWithRedirects(urlStr, timeoutMs, maxRedirects = 5, extraHeaders = nu
     const baseHeaders = Object.assign({ 'user-agent': UA, 'accept': '*/*' },
       /qtv\.com\.cn/i.test(u.hostname) ? { referer: 'https://www.qtv.com.cn/' } :
       // 益阳广电的官方直播 m3u8 校验 Referer，裸请求 403
-      (/sms\.yyrtv\.com/i.test(u.hostname) ? { referer: 'https://www.yyrtv.com/' } : {}));
+      (/sms\.yyrtv\.com/i.test(u.hostname) ? { referer: 'https://www.yyrtv.com/' } :
+      // 河南台 hndt/tvcdn/hntv 系列 CDN 校验来源站点
+      (/(^|\.)(hndt\.com|hntv\.tv)$/i.test(u.hostname) ? { referer: 'https://static.hntv.tv/' } : {})));
     const headers = extraHeaders ? Object.assign(baseHeaders, extraHeaders) : baseHeaders;
     const req = mod.get(u, Object.assign({
       timeout: timeoutMs, agent: agent, headers: headers, insecureHTTPParser: true,
@@ -2005,6 +2007,71 @@ function serveYtId(id, u, res) {
     });
   });
 }
+// ===== 大象网（河南广播电视台）「看电视」H5 直播接口（/hntv?n=<频道名>）=====
+// 页面：https://static.hntv.tv/kds/ ，接口：https://pubmod.hntv.tv/program/getAuth/live/class/program/11/
+// 必须带 sign / timestamp 两个请求头：sign = sha256('6ca114a836ac7d73' + unix秒)，否则 {"code":-2,"msg":"sign签名校验失败"}。
+// 返回 13 路省级频道；streams[0] 是 hndt 自家 CDN 的 tokenhash 地址（实测一律 403），
+// video_streams[0] 是腾讯云转码流（wsSecret/wsTime，约 4 小时过期，1080p H.264 + AAC，实测可播）。
+const HNTV_API = 'https://pubmod.hntv.tv/program/getAuth/live/class/program/11/';
+const HNTV_SIGN_KEY = '6ca114a836ac7d73';
+let HNTV_LIST = null;
+let HNTV_AT = 0;
+let HNTV_WAIT = null;
+function _hntvFetch(cb) {
+  const ts = Math.floor(Date.now() / 1000);
+  const sign = crypto.createHash('sha256').update(HNTV_SIGN_KEY + ts).digest('hex');
+  const req = https.get(HNTV_API, {
+    headers: { 'user-agent': UA, sign, timestamp: String(ts), referer: 'https://static.hntv.tv/kds/' },
+    timeout: 9000, agent: httpsAgent,
+  }, (r) => {
+    let d = ''; r.on('data', (c) => d += c);
+    r.on('end', () => {
+      let list = null;
+      try { list = JSON.parse(d); } catch (e) {}
+      if (!Array.isArray(list) || !list.length) { cb(new Error('hntv api ' + r.statusCode + ' ' + d.slice(0, 80))); return; }
+      HNTV_LIST = list; HNTV_AT = Date.now();
+      cb(null, list);
+    });
+  });
+  req.on('timeout', () => req.destroy(new Error('hntv api timeout')));
+  req.on('error', cb);
+}
+function _hntvList(cb) {
+  if (HNTV_LIST && Date.now() - HNTV_AT < 1200000) { cb(null, HNTV_LIST); return; }
+  if (HNTV_WAIT) { HNTV_WAIT.push(cb); return; }
+  HNTV_WAIT = [cb];
+  _hntvFetch((e, list) => {
+    const q = HNTV_WAIT || []; HNTV_WAIT = null;
+    q.forEach((f) => f(e, list));
+  });
+}
+function serveHntv(u, res) {
+  const name = (u.searchParams.get('n') || '').trim();
+  const cid = (u.searchParams.get('c') || '').trim();
+  _hntvList((e, list) => {
+    if (e || !list) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('hntv list failed: ' + (e && e.message));
+      return;
+    }
+    let c = cid ? list.find((x) => String(x.cid) === cid) : null;
+    if (!c && name) c = list.find((x) => x.name === name) || list.find((x) => x.name.indexOf(name) !== -1);
+    if (!c) {
+      res.writeHead(404, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('hntv not found: ' + (name || cid));
+      return;
+    }
+    const play = (c.video_streams || [])[0] || (c.streams || [])[0];
+    if (!play) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('hntv no stream: ' + c.name);
+      return;
+    }
+    console.log('[hntv] ' + c.name + ' -> ' + play.slice(0, 100));
+    res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(play) }));
+    res.end();
+  });
+}
 // ===== 91kds 专线频道（/kds?f=<文件名>&id=<频道id>）=====
 // 云图给部分频道的源是 http://v.91kds.com/b7/xxx.m3u8?id=xxx&pwd=jsdecode：真实主机与签名由
 // 配置接口下发（见 _kdsCfg）。这里按「文件名 + 频道 id」现签一条会话流，用于云图里没有 tvId、
@@ -2185,6 +2252,7 @@ function serveProxy(req, res) {
   if (u.pathname === '/cntv-hls') { serveCntvHls(u, res); return; }
   if (u.pathname === '/yt') { serveYt(u, res); return; }
   if (u.pathname === '/kds') { serveKds(u, res); return; }
+  if (u.pathname === '/hntv') { serveHntv(u, res); return; }
   const target = u.searchParams.get('u');
   const cut = parseFloat(u.searchParams.get('cut') || '0') || 0; // 轮播台从当前直播位置开始
   const hasCut = u.searchParams.has('cut'); // 带 cut 即轮播：列表强制按 VOD（VOD 标记+ENDLIST）输出

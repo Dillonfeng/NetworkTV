@@ -1,7 +1,43 @@
 # NetworkTV 项目状态交接（Handoff）
 
-更新时间：2026-12-22 16:20
-当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-22 16:05 重打包：单实例锁 + 时间轴重置 + 陕州综合，CH 1175 条）
+更新时间：2026-12-22 17:35
+当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-22 17:28 重打包：河南省级 13 路，CH 1187 条）
+
+## 0.10 2026-12-22 河南省级台补齐（方案 2，已落地 13 路 1080p）
+
+**结论：河南省级台不用内嵌网页播放器，拿到了原生 1080p 流。** 用户给的「网页版可以内嵌」授权这次没用上。
+
+**接口（逆向 `static.hntv.tv/kds` 的 `kds.05f27053.js`）**
+- `https://pubmod.hntv.tv/program/getAuth/live/class/program/11/`，请求头 `sign` + `timestamp`。
+- 签名试错过程：md5(n+t)、md5(t+n)、大写 MD5、sha1 全回 `{"code":-2,"msg":"sign签名校验失败"}`；
+  **`sha256("6ca114a836ac7d73" + unix秒)` 通过**（hex 小写）。
+
+**两套流的实测差异（关键）**
+- `streams[0]`：`tv4b.hndt.com/tv/<id>_transios/playlist.m3u8?tokenhash=…` —— **一律 403**
+  （带不带 token、http/https、Chrome/iOS UA、加 `Referer: static.hntv.tv` 都 403；边缘节点 `x-via: PS-CAN`，空 body）。
+- `video_streams[0]`：腾讯云 `tvcdn.stream3.hndt.com` 或 `dxtx.hntv.tv`，`wsSecret/wsTime`（与 token 同为 4 小时窗口）——
+  **13 路全部可播**，master 列表 200 后给带 `wsBindIP=2` 的二级地址，本机 IP 直取正常。
+
+**实现**
+- `main.js` 新增 `/hntv?c=<cid>`（也支持 `?n=<台名>`）：按名字/cid 选台 → 302 到 `/proxy?u=<video_streams[0]>`；
+  列表缓存 20 分钟（`_hntvList`，并发合并到一次请求）。
+- `getWithRedirects` 增加 Referer 规则：`*.hndt.com` / `*.hntv.tv` → `https://static.hntv.tv/`。
+- CH 新增 12 条（河南都市/民生/法治/公共/乡村/电视剧/新闻/梨园/文物宝库/武术世界/国学/欢腾购物），
+  河南卫视把原生 1080p 源插到首位（原 4 条兜底保留）。**CH 1175 → 1187 条。**
+
+**踩到的两个坑**
+1. CH 里最早用的是 `/hntv?n=<中文>`，`河南卫视`/`河南乡村` 起播失败（`rs=0`、无 src）；
+   改 `?c=<cid>` 后正常。CH 里带中文参数的本地端点一律用数字 id，别赌编码链路。
+2. `河南卫视` 起播直接跳到 `[play] -> yangshipin webview 600002525`，根本没走我们加的源——
+   因为 `OFF_YSP` 里挂着它的央视频 pid，而该 pid 现在放不出来。**已从 `OFF_YSP` 删除河南卫视**，改走原生流。
+
+**实测（打包后 CDP 逐个抽验，窗口前台）**
+- 13 路里 12 路 2~3s 起播、0 卡顿 0 黑屏；`河南乡村` 偶发 12s 才起播（低码率 ~350kbps），连测两次都是 2s，属偶发抖动。
+- 河南省级台此前只有 1 条「河南卫视」（576p、IPTV 中转），现在 13 路 1080p。
+
+**区县结论不变**：河南县级融媒体只做 App 内活动直播，公网没有 24h 频道流（见 §0.9）。
+
+---
 
 ## 0.9 2026-12-22 河南区县挖掘（结论：公网几乎无源，仅新增陕州综合）
 
