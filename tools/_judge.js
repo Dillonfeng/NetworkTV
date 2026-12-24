@@ -1,7 +1,24 @@
 // tools/_judge.js  统一判定：入口 -> 跟随重定向 -> m3u8 正文 -> 首个分片
 // 判定标准（唯一）：分片最终 200 才算可播。302 只是内部跳转，不是结论。
+// 加 --video 参数时，额外用 ffmpeg 探测媒体轨：只有音频轨（纯广播/推流缺视频）判为 AUDIO-ONLY，不算可播。
 const http=require('http'), https=require('https'), {URL}=require('url');
+const {spawnSync}=require('child_process');
+const path=require('path');
 const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+const VERIFY_VIDEO = process.argv.includes('--video');
+const FFMPEG = path.join(__dirname, '..', 'bin', 'ffmpeg.exe');
+function probeTracks(url){
+  try{
+    const r = spawnSync(FFMPEG, ['-hide_banner','-i',url,'-t','2','-f','null','-'], {encoding:'utf8', timeout:20000, windowsHide:true});
+    const s = String(r.stderr||'');
+    const hasV = /Stream #\d+:\d+.*?: Video:/.test(s);
+    const hasA = /Stream #\d+:\d+.*?: Audio:/.test(s);
+    const codec = (s.match(/Stream #\d+:\d+.*?: Video: ([a-z0-9]+)/i)||[])[1]||'';
+    const wh = (s.match(/Video:.*?(\d{2,4})x(\d{2,4})/)||[]).slice(1).join('x');
+    return {v:hasV, a:hasA, codec, wh};
+  }catch(e){ return {v:null, a:null, err:e.message}; }
+}
+
 function get(url, depth, maxBytes){
   return new Promise(res=>{
     let u; try{ u=new URL(url); }catch(e){ return res({err:'badurl'}); }
@@ -57,7 +74,12 @@ async function judge(name, entry){
   let verdict='DEAD';
   if(segCode===200) verdict='OK';
   else if(segCode===null && code===200 && !/^#EXTM3U/i.test(body.trim())) verdict='MAYBE('+(body.trim().slice(0,20).replace(/\s/g,' ')||'empty')+')';
-  return {name, hops, code, segCode, verdict, final, seg: seg||''};
+  let tracks=null;
+  if(VERIFY_VIDEO && verdict==='OK'){
+    tracks = probeTracks(seg||final);
+    if(tracks.v === false) verdict='AUDIO-ONLY';   // 只有声音没有画面：不可入库
+  }
+  return {name, hops, code, segCode, verdict, final, seg: seg||'', tracks};
 }
 (async()=>{
   let raw=process.argv[2]||'';
@@ -68,7 +90,8 @@ async function judge(name, entry){
     const r=await judge(it.name, it.url);
     out.push(r);
     const segShort = r.seg ? String(r.seg).replace(/^https?:\/\//,'').slice(0,58) : '';
-    console.log([ (r.verdict+'      ').slice(0,8), (r.name+'                    ').slice(0,20), 'hops='+ (r.hops??0), 'final='+ (r.code??r.note), 'seg='+ (r.segCode??''), segShort ].join(' | '));
+    const tr = r.tracks ? ('['+ (r.tracks.v?'V':'') + (r.tracks.a?'A':'') + (r.tracks.codec?(' '+r.tracks.codec):'') + (r.tracks.wh?(' '+r.tracks.wh):'') +']') : '';
+    console.log([ (r.verdict+'            ').slice(0,12), (r.name+'                    ').slice(0,20), 'hops='+ (r.hops??0), 'final='+ (r.code??r.note), 'seg='+ (r.segCode??''), tr, segShort ].join(' | '));
   }
   require('fs').writeFileSync(require('path').join(__dirname,'_judge_out.json'), JSON.stringify(out,null,1));
 })();

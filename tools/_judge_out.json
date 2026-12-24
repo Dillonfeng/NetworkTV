@@ -1,26 +1,38 @@
 [
  {
-  "name": "津南一套(在库)",
+  "name": "津南一套",
   "hops": 0,
   "code": 200,
   "segCode": 200,
   "verdict": "OK",
-  "final": "http://120.233.3.156/play.jinnantv.top/live/JNTV1.m3u8?ztianjd&wsSession=f51034ed889e078f5fdab530-179811895260910&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168216637087652470",
-  "seg": "http://120.233.3.156/play.jinnantv.top/live/JNTV1/1798118952.ts?ztianjd&wsSession=f51034ed889e078f5fdab530-179811895260910&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168216637087652470&wsApp=HLS"
+  "final": "http://183.232.4.12/play.jinnantv.top/live/JNTV1.m3u8?ztianjd&wsSession=91a3b22ebf309b61d5dcf8ab-179812428294831&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279700001765022",
+  "seg": "http://183.232.4.12/play.jinnantv.top/live/JNTV1/1798124282.ts?ztianjd&wsSession=91a3b22ebf309b61d5dcf8ab-179812428294831&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279700001765022&wsApp=HLS",
+  "tracks": {
+   "v": true,
+   "a": true,
+   "codec": "h264",
+   "wh": "720x576"
+  }
  },
  {
-  "name": "津南二套(在库)",
+  "name": "津南二套(已下线)",
   "hops": 0,
   "code": 200,
   "segCode": 200,
-  "verdict": "OK",
-  "final": "http://120.233.3.156/play.jinnantv.top/live/JNTV2.m3u8?ztianjd&wsSession=cdc5ccedcf5bd8c1cb07974b-179811895867549&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168216637103381675",
-  "seg": "http://120.233.3.156/play.jinnantv.top/live/JNTV2/1798118958.ts?ztianjd&wsSession=cdc5ccedcf5bd8c1cb07974b-179811895867549&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168216637103381675&wsApp=HLS"
+  "verdict": "AUDIO-ONLY",
+  "final": "http://183.232.4.12/play.jinnantv.top/live/JNTV2.m3u8?ztianjd&wsSession=4864671aebc6ea52ef820cda-179812429258742&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279699959821787",
+  "seg": "http://183.232.4.12/play.jinnantv.top/live/JNTV2/1798124292.ts?ztianjd&wsSession=4864671aebc6ea52ef820cda-179812429258742&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279699959821787&wsApp=HLS",
+  "tracks": {
+   "v": false,
+   "a": true,
+   "codec": "",
+   "wh": ""
+  }
  },
  {
-  "name": "天津卫视-移动CDN",
-  "entry": "http://39.134.115.163:8080/PLTV/88888910/224/3221225698/index.m3u8",
+  "name": "天津卫视(咪咕代理)",
+  "entry": "http://127.0.0.1:8321/migu?pid=608831231",
   "verdict": "ERR",
-  "note": "timeout"
+  "note": "connect ECONNREFUSED 127.0.0.1:8321"
  }
 ]

@@ -268,6 +268,36 @@ assets/pages/login01/plugins/tm-plugin-login/www/TMLogin.js → cordova 插件 "
 
 ---
 
+## 0.18 2026-12-24 津南二套「有声音黑屏」根因：源侧无视频轨（已移除）
+
+**现象**：津南二套播放只有声音、画面全黑。
+
+**根因（ffmpeg 实测，非播放器/编码问题）**：
+
+| 频道 | 轨道 | 结论 |
+|---|---|---|
+| 津南一套 `JNTV1` | `Audio: aac 48kHz` + `Video: h264 (Main) 720x576 25fps` | 正常 |
+| 津南二套 `JNTV2` | **只有 `Audio: aac 44.1kHz`，无 Video 轨** | 源侧只推了音频 |
+
+`JNTV2.m3u8` 是单码率 master，`BANDWIDTH=176000`（176kbps）——就是纯音频码率，证明上游推流端没编码视频，
+不是我们解析错、也不是 HEVC 不兼容（若真是 HEVC，ffmpeg 仍会显示 Video 轨）。
+
+**处理**：CH 移除「津南二套」（条目原本还错标成 `1080p / HD`），CH 1199 → **1198**，天津只剩「津南一套」。
+
+**判定口径补丁（重要，防止再犯）**：`tools/_judge.js` 之前只看「首个分片 200」就判 OK，
+分片 200 只证明能下载，**不证明有画面**。现增加 `--video` 开关：命中 OK 后再用 ffmpeg 探测 2 秒，
+只看轨道构成，只有音频轨的直接判 **AUDIO-ONLY**，不算可播：
+
+```bash
+node tools/_judge.js <list.json> --video
+# OK         | 津南一套 | [VA h264 720x576] | ...
+# AUDIO-ONLY | 津南二套 | [A]               | ...
+```
+
+**以后新频道入 CH 必须带 `--video` 跑一遍**，判据是 `[VA ...]` 而不是单纯 `seg=200`。
+
+---
+
 更新时间：2026-12-24 19:20
 当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-24 19:15:43 重打包：窗口可见性修复 + 北京区县结论，CH 1199 条）
 
