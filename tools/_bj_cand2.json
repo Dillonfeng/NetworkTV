@@ -1,0 +1,6 @@
+[
+  {"name":"中国气象-http", "url":"http://hls.weathertv.cn/tslslive/qCFIfHB/hls/live_sd.m3u8"},
+  {"name":"中国气象-https", "url":"https://hls.weathertv.cn/tslslive/qCFIfHB/hls/live_sd.m3u8"},
+  {"name":"京视剧场-移动1", "url":"http://39.134.24.166/dbiptv.sn.chinamobile.com/PLTV/88888888/224/3221226243/1.m3u8"},
+  {"name":"延庆-在库", "url":"https://videoplaynew.yanqingrmzx.com/yq/ds.m3u8"}
+]

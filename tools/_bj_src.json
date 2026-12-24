@@ -1,0 +1,217 @@
+[
+ {
+  "name": "北京文艺",
+  "tvId": "90308",
+  "srcs": [
+   "http://v.91kds.com/b7/btv1.m3u8?id=btv2&pwd=jsdecode"
+  ]
+ },
+ {
+  "name": "北京科教",
+  "tvId": "90309",
+  "srcs": [
+   "http://v.91kds.com/b7/btv1.m3u8?id=btv3&pwd=jsdecode"
+  ]
+ },
+ {
+  "name": "北京影视",
+  "tvId": "95015",
+  "srcs": [
+   "http://v.91kds.com/b7/btv1.m3u8?id=btv4&pwd=jsdecode"
+  ]
+ },
+ {
+  "name": "北京财经",
+  "tvId": "90311",
+  "srcs": [
+   "http://v.91kds.com/b7/btv1.m3u8?id=btv5&pwd=jsdecode"
+  ]
+ },
+ {
+  "name": "北京生活",
+  "tvId": "95016",
+  "srcs": [
+   "http://v.91kds.com/b7/btv1.m3u8?id=btv7&pwd=jsdecode"
+  ]
+ },
+ {
+  "name": "北京新闻",
+  "tvId": "90315",
+  "srcs": [
+   "http://v.91kds.com/b7/btv1.m3u8?id=btv9&pwd=jsdecode"
+  ]
+ },
+ {
+  "name": "爱家购物",
+  "tvId": "192641",
+  "srcs": [
+   "http://tvlive.siqiangame.com/ugotvlive/aijiatv.m3u8?auth_key=1860547259-0-0-77940e9d27746d1ae88f7d31e81191d0"
+  ]
+ },
+ {
+  "name": "卡酷少儿",
+  "tvId": "90251",
+  "srcs": [
+   "http://v.91kds.com/c7/btv.m3u8?id=btvkk&pwd=jsdecode",
+   "http://v.91kds.com/b7/btv1.m3u8?id=btvkk&pwd=jsdecode"
+  ]
+ },
+ {
+  "name": "中国气象",
+  "tvId": "110131",
+  "srcs": [
+   "http://hls.weathertv.cn/tslslive/qCFIfHB/hls/live_sd.m3u8"
+  ]
+ },
+ {
+  "name": "京视剧场",
+  "tvId": "90321",
+  "srcs": [
+   "http://39.134.24.166/dbiptv.sn.chinamobile.com/PLTV/88888888/224/3221226243/1.m3u8",
+   "http://39.134.24.161/dbiptv.sn.chinamobile.com/PLTV/88888890/224/3221226243/index.m3u8"
+  ]
+ },
+ {
+  "name": "清华大学电视台",
+  "tvId": "109294",
+  "srcs": [
+   "http://live.cic.tsinghua.edu.cn/hls/tsinghuatv.m3u8?zbeid",
+   "http://live.cic.tsinghua.edu.cn/hls/tsinghuatv.m3u8",
+   "http://live.cic.tsinghua.edu.cn/hls/tsinghuatv.m3u8"
+  ]
+ },
+ {
+  "name": "中国国际教育1",
+  "tvId": "192642",
+  "srcs": [
+   "http://play.cec-tv.com.cn/channel/cec-tv1.m3u8",
+   "rtmp://play.cec-tv.com.cn/channel/cec-tv1",
+   "http://udnhls.skilldns.com/cectv1.m3u8"
+  ]
+ },
+ {
+  "name": "中国国际教育2",
+  "tvId": "192643",
+  "srcs": [
+   "rtmp://play.cec-tv.com.cn/channel/cec-tv2",
+   "http://play.cec-tv.com.cn/channel/cec-tv2.m3u8"
+  ]
+ },
+ {
+  "name": "中国国际教育3",
+  "tvId": "192644",
+  "srcs": [
+   "rtmp://play.cec-tv.com.cn/channel/cec-tv3",
+   "http://play.cec-tv.com.cn/channel/cec-tv3.m3u8"
+  ]
+ },
+ {
+  "name": "中国国际教育4",
+  "tvId": "192645",
+  "srcs": [
+   "rtmp://play.cec-tv.com.cn/channel/cec-tv4",
+   "http://play.cec-tv.com.cn/channel/cec-tv4.m3u8"
+  ]
+ },
+ {
+  "name": "环球旅行",
+  "tvId": "120004",
+  "srcs": [
+   "http://v.voosite.com/AppName/StreamName.m3u8"
+  ]
+ },
+ {
+  "name": "早期教育",
+  "tvId": "110473",
+  "srcs": [
+   "http://60.255.49.202/live/zqjy_4000.m3u8"
+  ]
+ },
+ {
+  "name": "文山综合",
+  "tvId": "189017",
+  "srcs": [
+   "http://tvdrs.wsrtv.com.cn:8100/channellive/ch1.flv",
+   "http://m3u8.channel.wsrtv.com.cn/cms/videos/nmip-media/channellive/channel7/playlist.m3u8"
+  ]
+ },
+ {
+  "name": "大兴新闻综合",
+  "tvId": "90254",
+  "srcs": [
+   "http://v.91kds.com/b7/polyv.m3u8?id=bjdxtv1&pwd=jsdecode"
+  ]
+ },
+ {
+  "name": "平谷电视台",
+  "tvId": "189788",
+  "srcs": [
+   "http://v.91kds.com/b7/bjpgtv.m3u8?id=bjpgtv1&pwd=jsdecode"
+  ]
+ },
+ {
+  "name": "置业频道",
+  "tvId": "90322",
+  "srcs": [
+   "http://111.20.35.103:6610/yinhe/2/ch00000090990000001318/index.m3u8?virtualDomain=yinhe.live_hls.zte.com&IASHttpSessionId="
+  ]
+ },
+ {
+  "name": "车迷频道",
+  "tvId": "100030",
+  "srcs": []
+ },
+ {
+  "name": "书画频道",
+  "tvId": "101120",
+  "srcs": [
+   "http://125.210.152.18:9090/live/SH.m3u8"
+  ]
+ },
+ {
+  "name": "房山电视台",
+  "tvId": "189001",
+  "srcs": [
+   "https://live.funhillrm.com/2/sd/live.m3u8",
+   "http://live.funhillrm.com/2/sd/live.m3u8",
+   "https://live.funhillrm.com/2/playlist.m3u8"
+  ]
+ },
+ {
+  "name": "石景山",
+  "tvId": "109293",
+  "srcs": [
+   "http://live.sjsrm.com/bjsjs/sd/live.m3u8?zbeid",
+   "http://live.sjsrm.com/bjsjs/sd/live.m3u8"
+  ]
+ },
+ {
+  "name": "弈坛春秋",
+  "tvId": "110031",
+  "srcs": [
+   "http://39.134.24.162/dbiptv.sn.chinamobile.com/PLTV/88888888/224/3221226245/1.m3u8"
+  ]
+ },
+ {
+  "name": "通州电视台",
+  "tvId": "110037",
+  "srcs": [
+   "http://pull.dayuntongzhou.com/live/tztv.m3u8",
+   "rtmp://pull.dayuntongzhou.com/live/tztv"
+  ]
+ },
+ {
+  "name": "顺义电视台",
+  "tvId": "110038",
+  "srcs": [
+   "https://livepgc.chinamcache.com/pgc/f37b95ea2af059da38e70df4f20bd1d6.flv?auth_key=1697077107-0-0-dff3093c02963f5b450b3098a2636bb4"
+  ]
+ },
+ {
+  "name": "门头沟电视台",
+  "tvId": "110039",
+  "srcs": [
+   "http://v.91kds.com/b7/bjmtg.m3u8?id=bjmtg1&pwd=jsdecode"
+  ]
+ }
+]

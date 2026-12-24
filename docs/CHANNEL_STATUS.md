@@ -153,3 +153,23 @@ CH 现有：中山综合、汕尾综合、广东系列（新闻/珠江/民生/�
 | 德州新闻综合 | — | qilu 的 dzxwzh 实为山东卫视；www.dztv.tv 不解析；www.dezhoutv.com 域名已被商业站占用 | ❌ 待找 |
 
 合计：山东已收录 13 个台（青岛 6 + 烟台 2 + 潍坊 1 + 青州 1 + 东营 2 + 德州 1 + 菏泽 2 + 日照 1，另山东卫视 1 个省级）。烟台经济科技/影视频道两条虽能拉到 720p，但播放器帧率只有 18.75/13.1fps 且缓冲见底，按不卡优先不收录。
+
+## 北京区县（2026-12-24 全量实测，结论：公网无源）
+
+云图收录 9 个区县台，逐条按 `tools/_judge.js` 判定（分片最终 200 才算可播），**全部不可播，未入库**：
+
+| 台 | 判定 |
+|---|---|
+| 延庆电视台（已在库） | ✅ `videoplaynew.yanqingrmzx.com/yq/ds.m3u8` 分片 200 |
+| 大兴新闻综合 90254 | ❌ KDS 专线 `playUrl error!`（同专线北京新闻 90315 正常 302，属台侧未接） |
+| 平谷电视台 189788 | ❌ 同上 `playUrl error!` |
+| 门头沟电视台 110039 | ❌ 同上 `playUrl error!` |
+| 怀柔电视台 189675 | ❌ KDS error；`pili-live-hdl.huairtv.com` TLS internal error / http 502 |
+| 昌平电视台 189002 | ❌ 云图 `data` 为空（平台侧无源） |
+| 房山电视台 189001 | ❌ `live.funhillrm.com` 无 DNS；新站 funhillrm.cn 只有活动直播（live_list.php 10 条 has_live_video=0） |
+| 石景山 109293 | ❌ `live.sjsrm.com` http 超时、https 证书过期 |
+| 通州电视台 110037 | ❌ `pull.dayuntongzhou.com` 403（华为云 CDN 拒绝）/ 根 500；大运通州网域名已废 |
+| 顺义电视台 110038 | ❌ `chinamcache` flv auth_key 为 2023-10（已过期），域名根 403 |
+
+其余排查：16 区政府门户无电视直播入口；融媒域名枚举仅 `yanqingrmzx.com` 解析；`btime.com/live` 只有活动直播。
+东城/西城/朝阳/海淀/丰台/密云 在云图与公网均查不到 24h 频道入口。

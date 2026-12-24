@@ -1,0 +1,383 @@
+[
+ {
+  "name": "北京文艺",
+  "tvId": "90308",
+  "idx": 0,
+  "url": "http://v.91kds.com/b7/btv1.m3u8?id=btv2&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ },
+ {
+  "name": "北京科教",
+  "tvId": "90309",
+  "idx": 0,
+  "url": "http://v.91kds.com/b7/btv1.m3u8?id=btv3&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ },
+ {
+  "name": "北京影视",
+  "tvId": "95015",
+  "idx": 0,
+  "url": "http://v.91kds.com/b7/btv1.m3u8?id=btv4&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ },
+ {
+  "name": "北京财经",
+  "tvId": "90311",
+  "idx": 0,
+  "url": "http://v.91kds.com/b7/btv1.m3u8?id=btv5&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ },
+ {
+  "name": "北京生活",
+  "tvId": "95016",
+  "idx": 0,
+  "url": "http://v.91kds.com/b7/btv1.m3u8?id=btv7&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ },
+ {
+  "name": "北京新闻",
+  "tvId": "90315",
+  "idx": 0,
+  "url": "http://v.91kds.com/b7/btv1.m3u8?id=btv9&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ },
+ {
+  "name": "爱家购物",
+  "tvId": "192641",
+  "idx": 0,
+  "url": "http://tvlive.siqiangame.com/ugotvlive/aijiatv.m3u8?auth_key=1860547259-0-0-77940e9d27746d1ae88f7d31e81191d0",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "卡酷少儿",
+  "tvId": "90251",
+  "idx": 0,
+  "url": "http://v.91kds.com/c7/btv.m3u8?id=btvkk&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ },
+ {
+  "name": "卡酷少儿",
+  "tvId": "90251",
+  "idx": 1,
+  "url": "http://v.91kds.com/b7/btv1.m3u8?id=btvkk&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ },
+ {
+  "name": "中国气象",
+  "tvId": "110131",
+  "idx": 0,
+  "url": "http://hls.weathertv.cn/tslslive/qCFIfHB/hls/live_sd.m3u8",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "京视剧场",
+  "tvId": "90321",
+  "idx": 0,
+  "url": "http://39.134.24.166/dbiptv.sn.chinamobile.com/PLTV/88888888/224/3221226243/1.m3u8",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "京视剧场",
+  "tvId": "90321",
+  "idx": 1,
+  "url": "http://39.134.24.161/dbiptv.sn.chinamobile.com/PLTV/88888890/224/3221226243/index.m3u8",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "清华大学电视台",
+  "tvId": "109294",
+  "idx": 0,
+  "url": "http://live.cic.tsinghua.edu.cn/hls/tsinghuatv.m3u8?zbeid",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 404,
+  "segCode": null,
+  "final": "http://live.cic.tsinghua.edu.cn/hls/tsinghuatv.m3u8?zbeid",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "清华大学电视台",
+  "tvId": "109294",
+  "idx": 1,
+  "url": "http://live.cic.tsinghua.edu.cn/hls/tsinghuatv.m3u8",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 404,
+  "segCode": null,
+  "final": "http://live.cic.tsinghua.edu.cn/hls/tsinghuatv.m3u8",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "清华大学电视台",
+  "tvId": "109294",
+  "idx": 2,
+  "url": "http://live.cic.tsinghua.edu.cn/hls/tsinghuatv.m3u8",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 404,
+  "segCode": null,
+  "final": "http://live.cic.tsinghua.edu.cn/hls/tsinghuatv.m3u8",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "中国国际教育1",
+  "tvId": "192642",
+  "idx": 0,
+  "url": "http://play.cec-tv.com.cn/channel/cec-tv1.m3u8",
+  "verdict": "OK",
+  "hops": 0,
+  "code": 200,
+  "segCode": 200,
+  "final": "http://play.cec-tv.com.cn/channel/cec-tv1.m3u8",
+  "seg": "http://play.cec-tv.com.cn/channel/play.cec-tv.com.cn_cec-tv1-1798110280596.ts",
+  "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-MEDIA-SEQUENCE:55563\n#EXT-X-TARGETDURATION:6\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv1-1798110280596.ts\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv1-1798110286592.ts\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv1-1798110292614.ts\n#EXTINF:5.920,\nplay.cec-tv.com.cn_cec-tv1-1798110298592.ts\n#EXTINF:5.760,\nplay.cec-tv.com.cn_cec-tv1-1798110304530.ts\n#EXTINF:5.720,\nplay.cec-tv.c"
+ },
+ {
+  "name": "中国国际教育1",
+  "tvId": "192642",
+  "idx": 1,
+  "url": "rtmp://play.cec-tv.com.cn/channel/cec-tv1",
+  "verdict": "ERR",
+  "note": "Protocol \"rtmp:\" not supported. Expected \"http:\""
+ },
+ {
+  "name": "中国国际教育1",
+  "tvId": "192642",
+  "idx": 2,
+  "url": "http://udnhls.skilldns.com/cectv1.m3u8",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 403,
+  "segCode": null,
+  "final": "http://udnhls.skilldns.com/cectv1.m3u8",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "中国国际教育2",
+  "tvId": "192643",
+  "idx": 0,
+  "url": "rtmp://play.cec-tv.com.cn/channel/cec-tv2",
+  "verdict": "ERR",
+  "note": "Protocol \"rtmp:\" not supported. Expected \"http:\""
+ },
+ {
+  "name": "中国国际教育2",
+  "tvId": "192643",
+  "idx": 1,
+  "url": "http://play.cec-tv.com.cn/channel/cec-tv2.m3u8",
+  "verdict": "OK",
+  "hops": 0,
+  "code": 200,
+  "segCode": 200,
+  "final": "http://play.cec-tv.com.cn/channel/cec-tv2.m3u8",
+  "seg": "http://play.cec-tv.com.cn/channel/play.cec-tv.com.cn_cec-tv2-1798110280224.ts",
+  "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-MEDIA-SEQUENCE:55562\n#EXT-X-TARGETDURATION:7\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv2-1798110280224.ts\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv2-1798110286236.ts\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv2-1798110292232.ts\n#EXTINF:5.360,\nplay.cec-tv.com.cn_cec-tv2-1798110298231.ts\n#EXTINF:6.520,\nplay.cec-tv.com.cn_cec-tv2-1798110303584.ts\n#EXTINF:5.840,\nplay.cec-tv.c"
+ },
+ {
+  "name": "中国国际教育3",
+  "tvId": "192644",
+  "idx": 0,
+  "url": "rtmp://play.cec-tv.com.cn/channel/cec-tv3",
+  "verdict": "ERR",
+  "note": "Protocol \"rtmp:\" not supported. Expected \"http:\""
+ },
+ {
+  "name": "中国国际教育3",
+  "tvId": "192644",
+  "idx": 1,
+  "url": "http://play.cec-tv.com.cn/channel/cec-tv3.m3u8",
+  "verdict": "OK",
+  "hops": 0,
+  "code": 200,
+  "segCode": 200,
+  "final": "http://play.cec-tv.com.cn/channel/cec-tv3.m3u8",
+  "seg": "http://play.cec-tv.com.cn/channel/play.cec-tv.com.cn_cec-tv3-1798110283783.ts",
+  "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-MEDIA-SEQUENCE:55499\n#EXT-X-TARGETDURATION:7\n#EXTINF:6.280,\nplay.cec-tv.com.cn_cec-tv3-1798110283783.ts\n#EXTINF:5.880,\nplay.cec-tv.com.cn_cec-tv3-1798110290053.ts\n#EXTINF:6.720,\nplay.cec-tv.com.cn_cec-tv3-1798110295933.ts\n#EXTINF:5.960,\nplay.cec-tv.com.cn_cec-tv3-1798110302659.ts\n#EXTINF:5.040,\nplay.cec-tv.com.cn_cec-tv3-1798110308615.ts\n#EXTINF:5.000,\nplay.cec-tv.c"
+ },
+ {
+  "name": "中国国际教育4",
+  "tvId": "192645",
+  "idx": 0,
+  "url": "rtmp://play.cec-tv.com.cn/channel/cec-tv4",
+  "verdict": "ERR",
+  "note": "Protocol \"rtmp:\" not supported. Expected \"http:\""
+ },
+ {
+  "name": "中国国际教育4",
+  "tvId": "192645",
+  "idx": 1,
+  "url": "http://play.cec-tv.com.cn/channel/cec-tv4.m3u8",
+  "verdict": "OK",
+  "hops": 0,
+  "code": 200,
+  "segCode": 200,
+  "final": "http://play.cec-tv.com.cn/channel/cec-tv4.m3u8",
+  "seg": "http://play.cec-tv.com.cn/channel/play.cec-tv.com.cn_cec-tv4-1798110281049.ts",
+  "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-MEDIA-SEQUENCE:55426\n#EXT-X-TARGETDURATION:6\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv4-1798110281049.ts\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv4-1798110287060.ts\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv4-1798110293047.ts\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv4-1798110299014.ts\n#EXTINF:6.000,\nplay.cec-tv.com.cn_cec-tv4-1798110305029.ts\n#EXTINF:6.000,\nplay.cec-tv.c"
+ },
+ {
+  "name": "环球旅行",
+  "tvId": "120004",
+  "idx": 0,
+  "url": "http://v.voosite.com/AppName/StreamName.m3u8",
+  "verdict": "ERR",
+  "note": "getaddrinfo ENOTFOUND v.voosite.com"
+ },
+ {
+  "name": "早期教育",
+  "tvId": "110473",
+  "idx": 0,
+  "url": "http://60.255.49.202/live/zqjy_4000.m3u8",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "文山综合",
+  "tvId": "189017",
+  "idx": 0,
+  "url": "http://tvdrs.wsrtv.com.cn:8100/channellive/ch1.flv",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "文山综合",
+  "tvId": "189017",
+  "idx": 1,
+  "url": "http://m3u8.channel.wsrtv.com.cn/cms/videos/nmip-media/channellive/channel7/playlist.m3u8",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "大兴新闻综合",
+  "tvId": "90254",
+  "idx": 0,
+  "url": "http://v.91kds.com/b7/polyv.m3u8?id=bjdxtv1&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ },
+ {
+  "name": "平谷电视台",
+  "tvId": "189788",
+  "idx": 0,
+  "url": "http://v.91kds.com/b7/bjpgtv.m3u8?id=bjpgtv1&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ },
+ {
+  "name": "置业频道",
+  "tvId": "90322",
+  "idx": 0,
+  "url": "http://111.20.35.103:6610/yinhe/2/ch00000090990000001318/index.m3u8?virtualDomain=yinhe.live_hls.zte.com&IASHttpSessionId=",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "书画频道",
+  "tvId": "101120",
+  "idx": 0,
+  "url": "http://125.210.152.18:9090/live/SH.m3u8",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "房山电视台",
+  "tvId": "189001",
+  "idx": 0,
+  "url": "https://live.funhillrm.com/2/sd/live.m3u8",
+  "verdict": "ERR",
+  "note": "getaddrinfo ENOTFOUND live.funhillrm.com"
+ },
+ {
+  "name": "房山电视台",
+  "tvId": "189001",
+  "idx": 1,
+  "url": "http://live.funhillrm.com/2/sd/live.m3u8",
+  "verdict": "ERR",
+  "note": "getaddrinfo ENOTFOUND live.funhillrm.com"
+ },
+ {
+  "name": "房山电视台",
+  "tvId": "189001",
+  "idx": 2,
+  "url": "https://live.funhillrm.com/2/playlist.m3u8",
+  "verdict": "ERR",
+  "note": "getaddrinfo ENOTFOUND live.funhillrm.com"
+ },
+ {
+  "name": "石景山",
+  "tvId": "109293",
+  "idx": 0,
+  "url": "http://live.sjsrm.com/bjsjs/sd/live.m3u8?zbeid",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "石景山",
+  "tvId": "109293",
+  "idx": 1,
+  "url": "http://live.sjsrm.com/bjsjs/sd/live.m3u8",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "弈坛春秋",
+  "tvId": "110031",
+  "idx": 0,
+  "url": "http://39.134.24.162/dbiptv.sn.chinamobile.com/PLTV/88888888/224/3221226245/1.m3u8",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "通州电视台",
+  "tvId": "110037",
+  "idx": 0,
+  "url": "http://pull.dayuntongzhou.com/live/tztv.m3u8",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 403,
+  "segCode": null,
+  "final": "http://pull.dayuntongzhou.com/live/tztv.m3u8",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "通州电视台",
+  "tvId": "110037",
+  "idx": 1,
+  "url": "rtmp://pull.dayuntongzhou.com/live/tztv",
+  "verdict": "ERR",
+  "note": "Protocol \"rtmp:\" not supported. Expected \"http:\""
+ },
+ {
+  "name": "顺义电视台",
+  "tvId": "110038",
+  "idx": 0,
+  "url": "https://livepgc.chinamcache.com/pgc/f37b95ea2af059da38e70df4f20bd1d6.flv?auth_key=1697077107-0-0-dff3093c02963f5b450b3098a2636bb4",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "门头沟电视台",
+  "tvId": "110039",
+  "idx": 0,
+  "url": "http://v.91kds.com/b7/bjmtg.m3u8?id=bjmtg1&pwd=jsdecode",
+  "verdict": "ERR",
+  "note": "socket hang up"
+ }
+]

@@ -25,10 +25,54 @@
 **同批收尾**：根目录 119 个历史 `.bak/.ok_*/.clean/...` 快照归档到 `_archive/20261224/`（已加 `.gitignore`），
 一次性抓取产物（`_cn.m3u`/`_sdtv.html`/`_yt_9059x.txt` 等）清除。
 
+**打包版回归（2026-12-24 19:15 产物）**
+- 最小化 20s 再恢复：日志只有 `hidden`/`visible`，`[black]` 0 条、`[stall]` 0 条，画面继续推进（`ct` 未回退、未重建）。
+- 前台干净回归：河南延津综合 30s，起播 2s、播放 29/30s、卡顿 0、黑屏 0、缓冲 35s、错误 0。
+- 注：`tools/_cdp_play.js` 自己的「黑屏」计数按 `totalVideoFrames` 不涨判，最小化期间 Chromium 停帧仍会被它记 1 次；
+  这是取证脚本的口径，不是应用行为（应用日志无 `[black]`）。要当验收结论时别在采样窗口里最小化。
+
 ---
 
-更新时间：2026-12-22 17:35
-当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-22 17:28 重打包：河南省级 13 路，CH 1187 条）
+## 0.12 2026-12-24 北京区县融媒体挖掘（结论：公网无可播 24h 频道，未新增）
+
+**云图口径**：`get_df_channel_by_province?province=北京` 给 29 条，其中区县台 7 个；
+`get_channel_id_by_name` 精确名补到 9 个（多出 **昌平电视台 189002**、**怀柔电视台 189675**；延庆不在云图，CH 里那条来自直链）。
+全省遍历脚本 `tools/_bj_scan.js`（province / ids / judge 三种模式），按名脚本 `tools/_bj_ids.js`。
+
+**9 个区县台逐条实测（`_judge.js` 口径，分片最终 200 才算可播）**
+
+| 台 | tvId | 源 | 实测 |
+|---|---|---|---|
+| 大兴新闻综合 | 90254 | `v.91kds.com/b7/polyv.m3u8?id=bjdxtv1` | KDS 专线回 `playUrl error!`（后端未配） |
+| 平谷电视台 | 189788 | `v.91kds.com/b7/bjpgtv.m3u8?id=bjpgtv1` | 同上 `playUrl error!` |
+| 门头沟电视台 | 110039 | `v.91kds.com/b7/bjmtg.m3u8?id=bjmtg1` | 同上 `playUrl error!` |
+| 怀柔电视台 | 189675 | KDS `tianma.m3u8?id=9` / `pili-live-hdl.huairtv.com/bjhr/hrxw.m3u8` | KDS error；pili TLS `internal error`、http 502 |
+| 昌平电视台 | 189002 | 云图 `data` 为空（`hasEncryption:true`） | 平台侧无源配置 |
+| 房山电视台 | 189001 | `live.funhillrm.com/2/sd/live.m3u8`（3 条） | 域名无 DNS（公网 DNS 同样无记录） |
+| 石景山 | 109293 | `live.sjsrm.com/bjsjs/sd/live.m3u8`（2 条） | http 超时；https 证书已过期 |
+| 通州电视台 | 110037 | `pull.dayuntongzhou.com/live/tztv.m3u8` / rtmp | 403（华为云 CDN，`Server: Server`）；根路径 500 |
+| 顺义电视台 | 110038 | `livepgc.chinamcache.com/pgc/…flv?auth_key=` | auth_key 是 2023-10 的（早过期），域名根 403 |
+
+**同族对照（证明不是本网络的问题）**：`v.91kds.com` 的 KDS 改写对**北京新闻 90315 返回 302 可播**（`brtv-play.v.btime.com`），
+所以区县那 4 个 `playUrl error!` 是后端没接，不是签名/网络；延庆在库源 `videoplaynew.yanqingrmzx.com/yq/ds.m3u8` 实测 200（分片 200）。
+
+**还查过的方向（都无 24h 电视流）**
+- 16 个区政府门户（`tools/_bj_gov.js`）：只有「视频新闻/政务视频」点播，无电视直播入口。
+- 融媒域名枚举（`_bj_rm_domains.js`，`<拼音>rmzx.com / rm.com / rtv.com / tv.com.cn` ×16）：只有 `yanqingrmzx.com` 解析。
+- 房山融媒网 `www.funhillrm.cn` 活着：`/api/open/fs/live_list.php` 10 条**全是活动直播**（`live_type=local`、`has_live_video=0`），
+  `tv_list.php / channel_list.php / live_tv.php` 全 404；`live.funhillrm.com`（.com）才是当年挂 24h 流的老域名，已无解析。
+- 北京时间 `www.btime.com/live`：SSR 页面里 0 个 m3u8、0 个 `btv-play`，只有活动直播与直播预告，无区县常设频道。
+- 大运通州网 `dayuntongzhou.com`、石景山融媒 `www.sjsrm.com`、`chinamcache.com`：域名无解析或站点无响应。
+
+**结论**：北京区县台（东城/西城/朝阳/海淀/丰台/石景山/通州/昌平/大兴/顺义/房山/门头沟/平谷/怀柔/密云）公网没有可播的 24h 频道，
+云图收录的 9 个全部死源，**未向 CH 添加任何条目**（按"不写播不出的台"规则）。延庆电视台（已在库）是唯一可播的北京区县台。
+顺带：北京其余非区县台里 `中国气象 hls.weathertv.cn`、`京视剧场 39.134.24.x`、`置业频道 111.20.35.103`、`书画频道 125.210.152.18`、
+`早期教育 60.255.49.202` 本网络全部 TLS/连接超时（形态与 `stream3.hndt.com` 的链路拦截一致），**需异网复核后才可判死**，本次不动。
+
+---
+
+更新时间：2026-12-24 19:20
+当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-24 19:15:43 重打包：窗口可见性修复 + 北京区县结论，CH 1199 条）
 
 ## 0.10 2026-12-22 河南省级台补齐（方案 2，已落地 13 路 1080p）
 
