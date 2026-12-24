@@ -87,17 +87,22 @@ async function mapLimit(arr, n, fn) {
 }
 (async () => {
   const mode = process.argv[2] || 'province';
-  const outFile = path.join(__dirname, '_bj_scan.json');
+  // 第二个参数为省份名（默认北京），第三为该省输出前缀
+  const PROV = process.argv[3] || '北京';
+  const TAG = process.argv[4] || 'bj';
+  const outFile = path.join(__dirname, '_' + TAG + '_list.json');
+  const srcFile = path.join(__dirname, '_' + TAG + '_src.json');
+  const judgeFile = path.join(__dirname, '_' + TAG + '_judge.json');
   if (mode === 'province') {
     const pv = await ytGet('/channel/get_all_province');
     let list = [];
     try { list = JSON.parse(dec(pv.data)); } catch (e) { console.log('province decode fail', JSON.stringify(pv).slice(0, 200)); }
     const names = (list || []).map((x) => x.province || x.name || x.tvName || JSON.stringify(x));
-    console.log('省份数', names.length, '含北京?', names.some((n) => /北京/.test(String(n))), names.slice(0, 8).join('/'));
-    const df = await ytGet('/channel/get_df_channel_by_province?province=' + encodeURIComponent('北京'));
+    console.log('省份数', names.length, '含' + PROV + '?', names.some((n) => String(n).includes(PROV)), names.slice(0, 8).join('/'));
+    const df = await ytGet('/channel/get_df_channel_by_province?province=' + encodeURIComponent(PROV));
     let chs = [];
     try { chs = JSON.parse(dec(df.data)); } catch (e) { console.log('df decode fail', JSON.stringify(df).slice(0, 200)); }
-    console.log('北京台数', chs.length, '字段', chs[0] ? Object.keys(chs[0]).join(',') : '-');
+    console.log(PROV + '台数', chs.length, '字段', chs[0] ? Object.keys(chs[0]).join(',') : '-');
     fs.writeFileSync(outFile, JSON.stringify(chs, null, 1), 'utf8');
     for (const c of chs) console.log('  ', c.tvName || c.name, c.contentId || c.tvId);
   } else if (mode === 'ids') {
@@ -109,14 +114,14 @@ async function mapLimit(arr, n, fn) {
       try { srcs = (JSON.parse(dec(r.data)).sourceLabels || []).map((x) => x.source).filter(Boolean); } catch (e) {}
       return { name: c.tvName || c.name, tvId, srcs };
     });
-    fs.writeFileSync(path.join(__dirname, '_bj_src.json'), JSON.stringify(res, null, 1), 'utf8');
+    fs.writeFileSync(srcFile, JSON.stringify(res, null, 1), 'utf8');
     res.forEach((r) => console.log((r.name + '                ').slice(0, 18), r.tvId, '源' + r.srcs.length, r.srcs[0] ? r.srcs[0].slice(0, 90) : '-'));
   } else if (mode === 'judge') {
-    const res = JSON.parse(fs.readFileSync(path.join(__dirname, '_bj_src.json'), 'utf8'));
+    const res = JSON.parse(fs.readFileSync(srcFile, 'utf8'));
     const flat = [];
     res.forEach((r) => r.srcs.forEach((s, i) => flat.push({ name: r.name, tvId: r.tvId, idx: i, url: s.split('@@')[0] })));
     const out = await mapLimit(flat, 5, async (f) => Object.assign(f, await judge(f.url)));
-    fs.writeFileSync(path.join(__dirname, '_bj_judge.json'), JSON.stringify(out, null, 1), 'utf8');
+    fs.writeFileSync(judgeFile, JSON.stringify(out, null, 1), 'utf8');
     out.forEach((o) => console.log((o.verdict + '        ').slice(0, 9), (o.name + '                    ').slice(0, 20), '#' + o.idx, 'hops=' + (o.hops || 0), 'final=' + (o.code || o.note), 'seg=' + (o.segCode == null ? '' : o.segCode), (o.seg || o.url || '').replace(/^https?:\/\//, '').slice(0, 62)));
   }
 })();

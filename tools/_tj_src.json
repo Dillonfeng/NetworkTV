@@ -1,0 +1,74 @@
+[
+ {
+  "name": "天津卫视",
+  "tvId": "57",
+  "srcs": [
+   "fymb://8//天津卫视//0",
+   "ytulivea://YT0031"
+  ]
+ },
+ {
+  "name": "天津新闻",
+  "tvId": "110482",
+  "srcs": [
+   "http://live-bd.wisetv.com.cn/TJIPTV/TJXW.m3u8?secret=&timestamp="
+  ]
+ },
+ {
+  "name": "天津文艺",
+  "tvId": "112083",
+  "srcs": [
+   "http://live-bd.wisetv.com.cn/TJIPTV/TJWY.m3u8?secret=&timestamp="
+  ]
+ },
+ {
+  "name": "天津影视",
+  "tvId": "112011",
+  "srcs": [
+   "http://live-bd.wisetv.com.cn/TJIPTV/TJYS.m3u8?secret=&timestamp="
+  ]
+ },
+ {
+  "name": "天津体育",
+  "tvId": "112013",
+  "srcs": [
+   "http://live-bd.wisetv.com.cn/TJIPTV/TJTY.m3u8?secret=&timestamp="
+  ]
+ },
+ {
+  "name": "天津科教",
+  "tvId": "112014",
+  "srcs": [
+   "http://live-bd.wisetv.com.cn/TJIPTV/TJKJ.m3u8?secret=&timestamp="
+  ]
+ },
+ {
+  "name": "天津都市",
+  "tvId": "112012",
+  "srcs": [
+   "http://live-bd.wisetv.com.cn/TJIPTV/TJDS.m3u8?secret=&timestamp="
+  ]
+ },
+ {
+  "name": "天津少儿",
+  "tvId": "112015",
+  "srcs": []
+ },
+ {
+  "name": "天津国际",
+  "tvId": "110307",
+  "srcs": []
+ },
+ {
+  "name": "天津公共",
+  "tvId": "189018",
+  "srcs": []
+ },
+ {
+  "name": "天津购物",
+  "tvId": "110481",
+  "srcs": [
+   "http://live-bd.wisetv.com.cn/TJIPTV/TJSJ.m3u8?secret=&timestamp="
+  ]
+ }
+]

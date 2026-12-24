@@ -173,3 +173,18 @@ CH 现有：中山综合、汕尾综合、广东系列（新闻/珠江/民生/�
 
 其余排查：16 区政府门户无电视直播入口；融媒域名枚举仅 `yanqingrmzx.com` 解析；`btime.com/live` 只有活动直播。
 东城/西城/朝阳/海淀/丰台/密云 在云图与公网均查不到 24h 频道入口。
+
+## 天津（2026-12-24 全量实测，结论：市级台 IPTV 地域锁，新增 0）
+
+| 台 | 判定 |
+|---|---|
+| 天津卫视（已在库） | ✅ 咪咕 `pid=608831231`（云图另有 `fymb://`、`ytulivea://` 非 http 协议，不可用） |
+| 津南一套 / 津南二套（已在库） | ✅ `play.jinnantv.top/live/JNTV1|2.m3u8?ztianjd`，区自建 |
+| 天津新闻/文艺/影视/体育/科教/都市/购物 | ❌ `live-bd.wisetv.com.cn/TJIPTV/*.m3u8?secret=&timestamp=` 全部 403（CDN 地域 ACL） |
+| 天津少儿/国际/公共 | ❌ 云图无源 |
+| 其余 18 个区县 | ❌ 云图按名全 null；域名枚举均为噪声 |
+
+- **云图没有天津**：30 省列表无天津，按省接口返回空；但 `get_channel_id_by_name` 能查到 11 个台（省列表缺失≠按名缺失）。
+- 天津台由**万视达**（wisetv.com.cn）分发，用「天津 IP + `CN=tjmntv` mTLS 客户端证书」双锁；
+  用津云 App 里的 mntv AppKey/AppSecret 试了 11 种签名组合全 403 且响应体一致 → 拦在签名校验之前。
+- 已留存：`tools/_tj_iptv.json`（EPG）、`tools/_tj_channels.json`（8 电视 + 12 广播频道 ID）。

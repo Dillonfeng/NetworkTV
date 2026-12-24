@@ -172,6 +172,61 @@ assets/pages/login01/plugins/tm-plugin-login/www/TMLogin.js → cordova 插件 "
 
 ---
 
+## 0.16 2026-12-24 天津频道挖掘（云图无天津；市级台 IPTV 地域锁；新增 0 条）
+
+### 云图完全没有天津（重要，以后别再白试）
+`/channel/get_all_province` 返回 30 个省，**列表里没有天津**；
+`/channel/get_df_channel_by_province?province=天津` 返回空（`code:0, data:"", success:true`）。
+但 **`get_channel_id_by_name` 按名能查到 11 个天津市台**（省列表没有≠按名没有，这条经验对缺省省份通用）：
+
+| 台 | tvId | 源 | 判定 |
+|---|---|---|---|
+| 天津卫视 | 57 | `fymb://8//天津卫视//0`、`ytulivea://YT0031` | 非 http 协议，不可直用（CH 里已有，走咪咕 `pid=608831231`） |
+| 天津新闻 | 110482 | `live-bd.wisetv.com.cn/TJIPTV/TJXW.m3u8?secret=&timestamp=` | 403 |
+| 天津文艺 | 112083 | `…/TJWY.m3u8` | 403 |
+| 天津影视 | 112011 | `…/TJYS.m3u8` | 403 |
+| 天津体育 | 112013 | `…/TJTY.m3u8` | 403 |
+| 天津科教 | 112014 | `…/TJKJ.m3u8` | 403 |
+| 天津都市 | 112012 | `…/TJDS.m3u8` | 403 |
+| 天津购物 | 110481 | `…/TJSJ.m3u8` | 403 |
+| 天津少儿 / 天津国际 / 天津公共 | 112015 / 110307 / 189018 | 云图无源 | — |
+
+### 天津台的分发链路（逆津云 App 查出）
+`wisetv.com.cn` = **万视达**（天津广电），市级台全部由它分发。逆「津云」（`cn.com.enorth.jinyun` 5.0.8，103MB，**网易易盾加固** `libnesec.so`，dex 仅 61KB 是壳）
+后，从 `assets/data_chan.json` 明文配置里拿到：
+
+```
+"iptvTvRadioJson": "https://www.app2020.tjyun.com/jyappv300/public/iptv_today.json"   ← EPG，可用
+"mntvLivePlayPage": "http://live-py.tvl.tjyun.com/p/livePlayer.html"                   ← 域名已死(ENOTFOUND)
+"mntvLiveAppKey":   "7bec4d174989cbd2bc3c0f06a184393a1bb83a93aada20d4750c7e79f5a92bde"
+"mntvLiveAppSecret":"31259b4218bbd083a56ef5c5527b102b"
+```
+
+- `iptv_today.json` 实测 200，**给出天津 8 套电视 + 12 套广播的频道 ID**（已存 `tools/_tj_iptv.json`、`tools/_tj_channels.json`）：
+  卫视 698 / 新闻 699 / 文艺 700 / 影视 701 / 都市 702 / 体育 692 / 教育 693 / 三佳购物 697
+  （前缀均为 `3000111000000000000000000000`，即 `…000698`），广播 682~691、1083、2746。
+- `assets/*.skin` 内嵌客户端证书 **`CN=tianjin / OU=tjmntv`**（有效期 2017–2042）→ 万视达用的是 **mTLS 双向认证**。
+
+### 403 定性：CDN ACL（地域），不是签名问题
+用 mntv 的 AppKey/AppSecret 试了 11 种常见签名组合（md5/sha256、key+ts+secret 各顺序、path 参与、secret 原文、md5(secret)），
+**全部 403 且响应体字节数完全一致** → 在签名校验之前就被拦。
+`live2.wisetv.com.cn` 的自定义 403 页更直接写明 `PS-HUZ-01` 节点 `The access control configuration prevents…`。
+→ 天津市级台 = **天津本地 IP + mTLS 客户端证书**双锁，公网（含本机）取不到。与山东/河南的运营商 IPTV 跨网不可达同源。
+
+### 区县台
+云图按名查 18 个区（和平/河东/河西/南开/红桥/滨海/塘沽/汉沽/大港/东丽/西青/津南/北辰/武清/宝坻/静海/宁河/蓟州）**全部 null**；
+域名枚举（`<拼音>tv.top/com/cn`、`<拼音>rm/rmtz.top`）全是噪声：`binhaitv.cn` 是盗版影视站、`jizhoutv.com` 是光伏公司、
+`beichentv.com` 是腾讯云未备案拦截页、`hexitv.com` 503。
+**CH 里天津仅两条可播**：津南一套/二套（`play.jinnantv.top/live/JNTV1|2.m3u8?ztianjd`，区里自建，实测在库可用）。
+
+### 结论
+本次**新增 0 条**。天津与北京不同：北京是「区县台锁在 App 里」，天津是「**市级台也锁在 IPTV 地域内**」。
+公网唯一可播的天津市台是咪咕分发的天津卫视；区级只有津南自建。
+若后续要突破，只剩两条：① 有天津本地出口（家宽/云主机在天津）时重测 `live-bd.wisetv.com.cn`；
+② 逆向万视达客户端证书 + 签名算法（易盾加固，成本高）。
+
+---
+
 更新时间：2026-12-24 19:20
 当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-24 19:15:43 重打包：窗口可见性修复 + 北京区县结论，CH 1199 条）
 
