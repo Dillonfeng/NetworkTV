@@ -1,0 +1,470 @@
+<!DOCTYPE html><html><head><meta name="referrer" content="no-referrer">
+<meta charset=utf-8><title>加载中...</title><meta name=viewport id=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name=renderer content=webkit><meta name=apple-mobile-web-app-capable content=yes><meta name=full-screen content=yes><meta name=x5-fullscreen content=true><meta name=format-detection content="telephone=yes"><link rel=stylesheet type=text/css href="iconfont/fonts.css?t=1712460101492" id=fonts><style>* {
+                outline: none;
+            }
+            body,
+            html {
+                padding: 0;
+                margin: 0;
+                -webkit-text-size-adjust: 100% !important;
+                text-size-adjust: 100% !important;
+                -moz-text-size-adjust: 100% !important;
+            }
+
+            .component.mce-editor img {
+
+                max-width: 100%;
+
+            }
+
+            html body > .app-wrapper,
+            html body > .desktop-bg {
+                display: none;
+            }
+
+            html.is-desktop *:not(body, .show-scrollbar)::-webkit-scrollbar {
+                width: 0;
+                height: 0;
+            }
+            html.is-desktop *:not(body, .show-scrollbar) {
+                scrollbar-width: none;
+            }
+            html.is-desktop *:not(body) {
+                -ms-overflow-style: none;
+                overflow: -moz-scrollbars-none;
+            }
+
+            html.for-mobile body {
+                background-color: #f5f5f5;
+            }
+
+            html.for-mobile body .app {
+                overflow-x: hidden;
+            }
+
+            html.is-desktop body > .app-wrapper {
+                position: relative;
+                background-repeat: no-repeat;
+                background-size: 100% 100%;
+                display: block;
+                width: auto;
+                height: auto;
+                min-height: 100%;
+                margin: 0 auto;
+            }
+
+            html.is-desktop.for-mobile body > .app-wrapper {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: 407px;
+                height: 695px;
+                min-height: unset;
+                margin-left: -203px;
+                margin-top: -347px;
+                background-image: url("phone.png");
+            }
+
+            html.is-desktop.for-mobile .app-wrapper > .app-fixed {
+                width: 320px;
+                height: 567px;
+                position: absolute;
+                left: 43px;
+                top: 60px;
+                background-color: #f5f5f5;
+                overflow: hidden;
+                -webkit-transform: translate3d(0, 0, 0);
+                transform: translate3d(0, 0, 0);
+                -webkit-transform-origin: 0 0;
+                -ms-transform-origin: 0 0;
+                transform-origin: 0 0;
+            }
+
+            html.is-desktop.for-mobile .app-fixed > .app {
+                width: 100%;
+                height: 100%;
+                position: absolute;
+                left: 0;
+                top: 0;
+                background-color: #f5f5f5;
+            }
+
+            html.is-desktop.for-mobile body > .desktop-bg {
+                position: absolute;
+                left: 0;
+                right: 0;
+                top: 0;
+                bottom: 0;
+                pointer-events: none;
+                background-image: url("desktop.jpg");
+                background-repeat: no-repeat;
+                background-size: cover;
+                display: block;
+            }
+
+            .mce-editor p {
+                padding: 0;
+                margin: 0 !important;
+            }
+
+            .dot-box {
+                position: fixed;
+                margin: auto;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                width: 4em;
+                height: 4em;
+                animation: rotate 2.4s linear infinite;
+            }
+
+            .white {
+                top: 0;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: white;
+                animation: flash 2.4s linear infinite;
+                opacity: 0;
+            }
+
+            .dot {
+                position: absolute;
+                margin: auto;
+                width: 1.5em;
+                height: 1.5em;
+                border-radius: 100%;
+                transition: all 1s ease;
+            }
+
+            .dot:nth-child(2) {
+                top: 0;
+                bottom: 0;
+                left: 0;
+                background: #5a42ec;
+                animation: dotsY 2.4s linear infinite;
+            }
+
+            .dot:nth-child(3) {
+                left: 0;
+                right: 0;
+                top: 0;
+                background: #2889f6;
+                animation: dotsX 2.4s linear infinite;
+            }
+
+            .dot:nth-child(4) {
+                top: 0;
+                bottom: 0;
+                right: 0;
+                background: #485bef;
+                animation: dotsY 2.4s linear infinite;
+            }
+
+            .dot:nth-child(5) {
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: #2d83f6;
+                animation: dotsX 2.4s linear infinite;
+            }
+
+            @keyframes rotate {
+                0% {
+                    transform: rotate(0);
+                }
+
+                10% {
+                    width: 4em;
+                    height: 4em;
+                }
+
+                66% {
+                    width: 1.5em;
+                    height: 1.5em;
+                }
+
+                100% {
+                    transform: rotate(360deg);
+                    width: 4em;
+                    height: 4em;
+                }
+            }
+
+            @keyframes dotsY {
+                66% {
+                    opacity: 0.1;
+                    width: 1.5em;
+                }
+
+                77% {
+                    opacity: 1;
+                    width: 0;
+                }
+            }
+
+            @keyframes dotsX {
+                66% {
+                    opacity: 0.1;
+                    height: 1.5em;
+                }
+
+                77% {
+                    opacity: 1;
+                    height: 0;
+                }
+            }
+
+            @keyframes flash {
+                33% {
+                    opacity: 0;
+                    border-radius: 0;
+                }
+
+                55% {
+                    opacity: 0.6;
+                    border-radius: 100%;
+                }
+
+                66% {
+                    opacity: 0;
+                }
+            }
+
+            .ad-box {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, 50px);
+                width: 200px;
+                display: none;
+            }
+
+            .el-tabs--left,
+            .el-tabs--right {
+                height: 100%;
+            }
+
+            .el-pagination {
+                z-index: 1;
+                position: relative;
+            }
+
+            .el-carousel__mask {
+                display: none;
+            }</style><script>(function () {
+                if (typeof WeixinJSBridge == "object" && typeof WeixinJSBridge.invoke == "function") {
+                    handleFontSize();
+                } else {
+                    if (document.addEventListener) {
+                        document.addEventListener("WeixinJSBridgeReady", handleFontSize, false);
+                    } else if (document.attachEvent) {
+                        document.attachEvent("WeixinJSBridgeReady", handleFontSize);
+                        document.attachEvent("onWeixinJSBridgeReady", handleFontSize);
+                    }
+                }
+
+                function handleFontSize() {
+                    // 设置网页字体为默认大小
+                    WeixinJSBridge.invoke('setFontSizeCallback', {'fontSize': 0});
+                    // 重写设置网页字体大小的事件
+                    WeixinJSBridge.on('menu:setfont', function () {
+                        WeixinJSBridge.invoke('setFontSizeCallback', {'fontSize': 0});
+                    });
+                    var videos = document.getElementsByTagName('video');
+                    for (let i = 0; i < videos.length; i++) {
+                        if (videos[i].autoplay) {
+                            videos[i].play();
+                        }
+                    }
+                }
+            })();</script><script src="IndependentlyDeploy.js?t=1712460101492"></script><script src="datahub/website_data/websiteJsonKeyList.js?t=1712460101492"></script><script>window._AMapSecurityConfig = {
+                securityJsCode: '882b20da0377cfe728ef904a12611f51'
+            }</script><link href=static/css/chunk-vendors.f86a4c05.css rel=stylesheet><link href=static/css/index.f84e1534.css rel=stylesheet><link rel=manifest href=manifest.json><meta name=theme-color content=#4DBA87><meta name=apple-mobile-web-app-capable content=no><meta name=apple-mobile-web-app-status-bar-style content=default><meta name=apple-mobile-web-app-title content=sobey-dvw><meta name=msapplication-TileColor content=#000000></head><body><div id=desktop-bg class=desktop-bg></div><div id=app-wrapper class=app-wrapper><div id=app-fixed class=app-fixed id=app-fixed><div id=app class=app></div></div></div><script>if ((!navigator.userAgent.match(/mobile|iphone|ipad|android/i) || window.innerWidth >= 768)&&!location.search.includes('isMobile')) {
+                document
+                    .documentElement
+                    .classList
+                    .add('is-desktop')
+                window.isDesktop = !0
+            } else {
+                const desktopBg = document.querySelector('#desktop-bg')
+                if (desktopBg) {
+                    desktopBg.remove()
+                    document
+                        .body
+                        .appendChild(document.querySelector('#app'))
+                    document
+                        .querySelector('#app-wrapper')
+                        .remove()
+                }
+            }
+            window.loadingStartTime = new Date() - 0;
+            window.AreaData = [];
+            window.html2canvas = {};
+            window.Truck = {};</script><script src=babel-polyfill.v6_20_0.min.js></script><script src=html2canvas.min.js></script><script src="//api.map.baidu.com/api?v=3.0&ak=a3IGCZr7UrlD78y2RpiHambGqetXLB8x"></script><script src=vue.runtime.v2_6_11.min.js></script><script src=vuex.v2_0_0.min.js></script><script src=vue-router.v2_4_0.min.js></script><script>(function () {
+                    if ('serviceWorker' in navigator && !window.IndependentlyDeploy) {
+                        navigator
+                            .serviceWorker
+                            .register('service-worker.js')
+                            .then(function () {
+                                console.log('serviceWorker success')
+                            })
+                            .catch(function (err) {
+                                console.log('serviceWorker failure', err)
+                            })
+                        }
+                })();</script><script src=static/js/chunk-vendors.f10802e7.js></script><script src=static/js/index.02f94780.js></script><script> 
+                var multipleClicks = false;
+                function handleRouteChange() {
+                    if(multipleClicks) {
+                        return false
+                    }
+                    multipleClicks = true
+                    var herf = window.location.href
+                    if (herf.includes('/853d849274')) {
+                      window.open('https://bjhrapp.huairtv.com/application/tenma01ds_tvradio/view/web/#/?type=1')
+                      window.location.replace('https://www.huairtv.com');
+                    } else if (herf.includes('/94642eace3')) {
+            
+                      window.open('https://bjhrapp.huairtv.com/application/tenma01ds_tvradio/view/web/#/?type=2')
+                      window.location.replace('https://www.huairtv.com')
+                    }
+                    setTimeout(function(){
+                        multipleClicks = false;
+                    },500)
+                    // 在这里可以根据需要执行更多操作，比如更新页面内容等
+                }
+    handleRouteChange()
+// 然后添加事件监听器
+  window.addEventListener('popstate', handleRouteChange);</script>
+    <script>
+    (function() {
+    function insertConacBadge() {
+            const el = document.getElementById("2711/emptyContaineruz");
+            if (!el || el.querySelector("._conacWrapper")) return; 
+            el.style.position = "relative";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "_conacWrapper"; 
+            wrapper.style.position = "absolute";
+            wrapper.style.top = "35px";        
+            wrapper.style.left = "-100px";
+            wrapper.style.zIndex = "9999";   
+            wrapper.style.pointerEvents = "auto"; 
+
+            const span = document.createElement("span");
+            span.id = "_ideConac";
+            wrapper.appendChild(span);
+
+            const script = document.createElement("script");
+            script.type = "text/javascript";
+            script.src =
+            "https://dcs.conac.cn/js/nis/11/02/27/144bc86868e03b57208dcec1413fef35/12110227400992803H-20012834.js";
+            wrapper.appendChild(script);
+
+            el.appendChild(wrapper);
+        }
+        
+       function insertFiling() {
+            const el = document.getElementById("2711/emptyContaineruz");
+            if (!el || el.querySelector("._filingWrapper")) return;
+            el.style.position = "relative";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "_filingWrapper";
+            wrapper.style.position = "absolute";
+            wrapper.style.right = "0px";
+            wrapper.style.bottom = "-20px";
+            wrapper.style.zIndex = "9999";
+            wrapper.style.color = "rgb(126, 126, 126)";
+            wrapper.style.fontSize = "14px";
+            wrapper.style.pointerEvents = "auto";
+
+            const span = document.createElement("span");
+            span.id = "_filConac";
+            span.textContent = "互联网新闻信息服务许可证11120200008";
+            wrapper.appendChild(span);
+
+            el.appendChild(wrapper);
+        }
+
+        function removeEmptyContainerEi() {
+            const badEl = document.getElementById("2711/emptyContainerei");
+            if (badEl) {
+             badEl.remove(); 
+            }
+        }
+
+        function removeEmptyContainer0f() {
+            const el = document.getElementById("2711/emptyContainer0f");
+            if (el) {
+             el.remove();
+            }
+        }
+
+        function removeEmptyContainerzad58v() {
+            const badEl = document.getElementById("2711/emptyContainerzad58v");
+            if (badEl) {
+                badEl.style.height = '0px';
+                badEl.remove(); 
+            }
+        }
+        
+        function modifyCopyrightContent() {
+            const el = document.getElementById("2711/atextxzjd");
+            if (!el) return;
+
+            const componentEl = el.querySelector(".component");
+            const text = "Copyright © 2008-2026 www.huairtv.cn 版权所有 怀柔区融媒体中心";
+            if (componentEl && componentEl.textContent !== text) {
+                componentEl.textContent = text;
+            }
+        }
+        
+        function modifyAtextContent() {
+            const el = document.getElementById("2711/atextxzjdxwkmi2");
+            if (!el) return;
+            
+            const componentEl = el.querySelector(".component");
+            if (componentEl && componentEl.textContent !== "技术支持：怀柔区融媒体中心 E-MAIL: hrxinmeiti2025@126.com") {
+                componentEl.textContent = "技术支持：怀柔区融媒体中心 E-MAIL: hrxinmeiti2025@126.com";
+            }
+        }
+
+
+        insertConacBadge();
+        insertFiling();
+        removeEmptyContainerEi();
+        removeEmptyContainer0f();
+        removeEmptyContainerzad58v();
+        modifyAtextContent();
+        modifyCopyrightContent();
+
+        const observer = new MutationObserver(() => {
+            insertConacBadge();
+            insertFiling();
+            removeEmptyContainerEi();
+            removeEmptyContainer0f();
+            removeEmptyContainerzad58v();
+            modifyAtextContent();
+            modifyCopyrightContent();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    })();
+            // 1. 构造目标时间：2026年03月04日 00:00:00
+        // 注意：JavaScript的Date对象中，月份是从0开始计数的（0=1月，1=2月，2=3月...）
+        // const targetTime = new Date(2026, 2, 13, 0, 0, 0);
+        
+        // // 2. 获取当前系统时间
+        // const currentTime = new Date();
+        
+        // // 3. 比较时间：通过getTime()获取时间戳（毫秒数）进行比较
+        // // 时间戳越大，代表时间越晚
+        // const isAfterTarget = currentTime.getTime() < targetTime.getTime() && currentTime.getTime() > 1773158400000;
+        // console.log(currentTime.getTime())
+        // if(isAfterTarget) {
+        //     window.location.replace('./support.html')
+        // }
+    </script>
+  </body></html>

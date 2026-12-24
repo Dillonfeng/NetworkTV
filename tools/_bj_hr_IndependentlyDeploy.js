@@ -1,0 +1,1 @@
+window.IndependentlyDeploy = true;window.IsIntranet=true;window.IsStaticize=false;
