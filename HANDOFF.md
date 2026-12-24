@@ -51,7 +51,7 @@
 | 房山电视台 | 189001 | `live.funhillrm.com/2/sd/live.m3u8`（3 条） | 域名无 DNS（公网 DNS 同样无记录） |
 | 石景山 | 109293 | `live.sjsrm.com/bjsjs/sd/live.m3u8`（2 条） | http 超时；https 证书已过期 |
 | 通州电视台 | 110037 | `pull.dayuntongzhou.com/live/tztv.m3u8` / rtmp | 403（华为云 CDN，`Server: Server`）；根路径 500 |
-| 顺义电视台 | 110038 | `livepgc.chinamcache.com/pgc/…flv?auth_key=` | auth_key 是 2023-10 的（早过期），域名根 403 |
+| 顺义电视台 | 110038 | `livepgc.chinamcache.com/pgc/…flv?auth_key=` | ~~auth_key 过期~~ **更正（12-24 复测）：签名仍有效（200 + `video/x-flv`），是房间没在推流，详见 §0.13** |
 
 **同族对照（证明不是本网络的问题）**：`v.91kds.com` 的 KDS 改写对**北京新闻 90315 返回 302 可播**（`brtv-play.v.btime.com`），
 所以区县那 4 个 `playUrl error!` 是后端没接，不是签名/网络；延庆在库源 `videoplaynew.yanqingrmzx.com/yq/ds.m3u8` 实测 200（分片 200）。
@@ -68,6 +68,28 @@
 云图收录的 9 个全部死源，**未向 CH 添加任何条目**（按"不写播不出的台"规则）。延庆电视台（已在库）是唯一可播的北京区县台。
 顺带：北京其余非区县台里 `中国气象 hls.weathertv.cn`、`京视剧场 39.134.24.x`、`置业频道 111.20.35.103`、`书画频道 125.210.152.18`、
 `早期教育 60.255.49.202` 本网络全部 TLS/连接超时（形态与 `stream3.hndt.com` 的链路拦截一致），**需异网复核后才可判死**，本次不动。
+
+---
+
+## 0.13 2026-12-24 顺义 auth_key 复查：签名没过期，是房间停推
+
+**起因**：§0.12 把顺义记成「auth_key 过期」，复查后该判断不成立。
+
+**实测（`tools/_bj_sy_auth.js` / `_bj_sy_bytes.js` / ffmpeg）**
+- 无签名直连（flv / m3u8、http / https、带 Referer、移动 UA）→ 一律 403，鉴权是强制的，绕不过。
+- **带旧签名 `auth_key=1697077107-0-0-dff3093c…` 的 FLV → 200**，响应头 `content-type: video/x-flv`、
+  `x-tengine-type: live`、`access-control-allow-origin: *`。即**2023-10 的签名今天照样被接受，没做时间戳过期校验**。
+- 但 30s 收到 **0 字节**；ffmpeg 复现：`Stream ends prematurely at 0` / `Error in the pull function` / `End of file`。
+  → 服务器认签名、开了连接，**推流端没有数据**。
+- 同签名换 `.m3u8` → 403：签名绑定 URI，flv 的签名不能给 m3u8 用（所以没法用 m3u8 交叉验证，但 flv 证据已足够）。
+
+**结论**：顺义播不了**不是签名问题**，auth_key 无需也无法"恢复"（私钥在平台方，自己造不出来；但旧的还能用）。
+真正原因是这个 PGC 房间已停止推流。旁证：顺义新闻网 `www.bjsytv.cn`（区融媒体中心官网）的
+「顺义电视台」`/station/index` 页只挂最新一期《顺义新闻》的**点播**（`playerJson/newvod`），全站没有 24h 直播页；
+`playerJson/live|newlive|tv|vod/<PGC房间hash>.js` 全 404，PGC hash 与该平台的媒体 id 不是一套。
+
+**若日后要恢复**：① 顺义重新推流 → 旧 FLV 地址直接可用（签名长期有效）；② 换了房间/平台 → 只能从顺义融媒 App 拿新地址。
+当前不入库。
 
 ---
 

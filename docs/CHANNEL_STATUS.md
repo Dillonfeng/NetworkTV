@@ -169,7 +169,7 @@ CH 现有：中山综合、汕尾综合、广东系列（新闻/珠江/民生/�
 | 房山电视台 189001 | ❌ `live.funhillrm.com` 无 DNS；新站 funhillrm.cn 只有活动直播（live_list.php 10 条 has_live_video=0） |
 | 石景山 109293 | ❌ `live.sjsrm.com` http 超时、https 证书过期 |
 | 通州电视台 110037 | ❌ `pull.dayuntongzhou.com` 403（华为云 CDN 拒绝）/ 根 500；大运通州网域名已废 |
-| 顺义电视台 110038 | ❌ `chinamcache` flv auth_key 为 2023-10（已过期），域名根 403 |
+| 顺义电视台 110038 | ❌ 签名仍有效（200 + video/x-flv），但房间停推（30s 0 字节 / ffmpeg `Stream ends prematurely at 0`）；官网 bjsytv.cn 只有点播 |
 
 其余排查：16 区政府门户无电视直播入口；融媒域名枚举仅 `yanqingrmzx.com` 解析；`btime.com/live` 只有活动直播。
 东城/西城/朝阳/海淀/丰台/密云 在云图与公网均查不到 24h 频道入口。
