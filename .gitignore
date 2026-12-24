@@ -32,3 +32,10 @@ h265player/
 _cand.txt
 _new_ok.json
 seg_test.js
+
+# 归档目录（历史 .bak 快照，仅供本地回滚，不入库）
+_archive/
+
+# APK 逆向源包（体积大，不入库）
+*.apk
+*.apk.*

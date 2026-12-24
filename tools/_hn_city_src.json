@@ -1,0 +1,205 @@
+[
+ {
+  "name": "洛阳新闻综合",
+  "id": "91956",
+  "src": "http://wshls.live.migucloud.com/live/3GWXF43U_C0/playlist.m3u8",
+  "code": "T",
+  "verdict": "T"
+ },
+ {
+  "name": "安阳公共",
+  "id": "110451",
+  "src": "https://zhpull.dxhmt.cn/anyang/42502443415267658050424260452814/playlist.m3u8",
+  "code": 404,
+  "verdict": "404"
+ },
+ {
+  "name": "开封新闻综合",
+  "id": "189053",
+  "src": "http://tvpull.dxhmt.cn:9081/tv/10200-2.m3u8",
+  "code": 404,
+  "verdict": "404"
+ },
+ {
+  "name": "许昌公共",
+  "id": "189450",
+  "src": "http://wse.s23.net:1939/live/smil:xcgg.smil/playlist.m3u8",
+  "code": "E",
+  "verdict": "E"
+ },
+ {
+  "name": "许昌公共",
+  "id": "189450",
+  "src": "http://wms.rongmeiti.cc:1934/live/gg/playlist.m3u8",
+  "code": "E",
+  "verdict": "E"
+ },
+ {
+  "name": "许昌公共",
+  "id": "189450",
+  "src": "http://222.89.181.40:1935/live3/ch3-500k.stream/playlist.m3u8",
+  "code": "T",
+  "verdict": "T"
+ },
+ {
+  "name": "周口新闻综合",
+  "id": "189487",
+  "src": "http://125.44.139.18:8081/live/2216261506805201716.m3u8",
+  "code": "T",
+  "verdict": "T"
+ },
+ {
+  "name": "周口新闻综合",
+  "id": "189487",
+  "src": "http://117.159.72.12:8081/live/2216261506805201716.m3u8",
+  "code": "T",
+  "verdict": "T"
+ },
+ {
+  "name": "漯河公共",
+  "id": "191158",
+  "src": "http://pili-live-rtmp.195.i2863.com/i2863-195/live_195_925431.flv",
+  "code": 404,
+  "verdict": "404"
+ },
+ {
+  "name": "漯河公共",
+  "id": "191158",
+  "src": "http://pili-live-rtmp.195.i2863.com/i2863-195/live_195_925431.m3u8",
+  "code": 200,
+  "verdict": "HLS"
+ },
+ {
+  "name": "许昌综合",
+  "id": "189448",
+  "src": "http://wse.s23.net:1939/live/smil:xczh.smil/playlist.m3u8",
+  "code": "E",
+  "verdict": "E"
+ },
+ {
+  "name": "许昌综合",
+  "id": "189448",
+  "src": "http://wms.rongmeiti.cc:1934/live/zh/playlist.m3u8",
+  "code": "E",
+  "verdict": "E"
+ },
+ {
+  "name": "许昌综合",
+  "id": "189448",
+  "src": "http://222.89.181.40:1935/live2/ch2-500k.stream/playlist.m3u8",
+  "code": "T",
+  "verdict": "T"
+ },
+ {
+  "name": "平顶山公共",
+  "id": "110251",
+  "src": "http://live.muzhifm.com/shuazhibo/room2983_pc.m3u8?auth_key=1785035772-0-0-e8ae97c4402a8d3cf8ba7d8c7441f515",
+  "code": 403,
+  "verdict": "403"
+ },
+ {
+  "name": "驻马店新闻综合",
+  "id": "110237",
+  "src": "http://tvlive.zmdtvw.cn/live/106770611978226682/index.m3u8",
+  "code": "T",
+  "verdict": "T"
+ },
+ {
+  "name": "驻马店新闻综合",
+  "id": "110237",
+  "src": "rtmp://tvlive.zmdtvw.cn/live/106770611978226682",
+  "code": "err",
+  "verdict": "err"
+ },
+ {
+  "name": "信阳综合",
+  "id": "189584",
+  "src": "http://v.91kds.com/b7/tianma.m3u8?ip=haxytv&id=11&pwd=jsdecode",
+  "code": "E",
+  "verdict": "E"
+ },
+ {
+  "name": "平顶山新闻综合",
+  "id": "191435",
+  "src": "http://live.muzhifm.com/shuazhibo/room2980_pc.m3u8?auth_key=1785035772-0-0-320b3c9961718d03cbecc9021bd27580",
+  "code": 403,
+  "verdict": "403"
+ },
+ {
+  "name": "新乡新闻综合",
+  "id": "110026",
+  "src": "http://player2.juyun.tv/live/08813174.m3u8",
+  "code": 404,
+  "verdict": "404"
+ },
+ {
+  "name": "新乡新闻综合",
+  "id": "110026",
+  "src": "http://player2.juyun.tv/camera/08813174.m3u8",
+  "code": 404,
+  "verdict": "404"
+ },
+ {
+  "name": "郑州都市",
+  "id": "191436",
+  "src": "https://php.52sf.ga/jmstvhg.php?id=hazzds",
+  "code": "E",
+  "verdict": "E"
+ },
+ {
+  "name": "郑州都市",
+  "id": "191436",
+  "src": "http://218.29.90.216:280/live/s2/index.m3u8",
+  "code": "T",
+  "verdict": "T"
+ },
+ {
+  "name": "商丘新闻综合",
+  "id": "189521",
+  "src": "http://p6.vzan.com/slowlive/899859453853342538/live.m3u8",
+  "code": "E",
+  "verdict": "E"
+ },
+ {
+  "name": "商丘新闻综合",
+  "id": "189521",
+  "src": "http://v.91kds.com/b7/vzan.m3u8?id=hasqtv1&pwd=jsdecode",
+  "code": "E",
+  "verdict": "E"
+ },
+ {
+  "name": "周口经济生活",
+  "id": "189488",
+  "src": "http://tv.zkxww.com:1935/live2/mp4:ch2-500k/playlist.m3u8",
+  "code": "T",
+  "verdict": "T"
+ },
+ {
+  "name": "信阳公共",
+  "id": "189585",
+  "src": "http://v.91kds.com/b7/tianma.m3u8?ip=haxytv&id=12&pwd=jsdecode",
+  "code": "E",
+  "verdict": "E"
+ },
+ {
+  "name": "濮阳新闻综合",
+  "id": "91961",
+  "src": "http://zhpull.dxhmt.cn/puyangxian/0779dbf4086a455fa1f36e3d56740a41/playlist.m3u8",
+  "code": 404,
+  "verdict": "404"
+ },
+ {
+  "name": "郑州新闻综合",
+  "id": "191240",
+  "src": "http://v.91kds.com/b7/hoge.m3u8?ip=hazztv&id=10&pwd=jsdecode",
+  "code": "E",
+  "verdict": "E"
+ },
+ {
+  "name": "安阳新闻综合",
+  "id": "90946",
+  "src": "https://zhpull.dxhmt.cn/anyang/64657120764822045407151844700521/playlist.m3u8",
+  "code": 404,
+  "verdict": "404"
+ }
+]

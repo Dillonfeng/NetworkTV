@@ -1,0 +1,532 @@
+[
+ {
+  "org": 200,
+  "err": "empty"
+ },
+ {
+  "org": 201,
+  "name": "兰山电视",
+  "st": 200,
+  "size": 388,
+  "url": "https://alivealone302.litenews.cn/201/161a22e99718418da23caa7fa3edb4dd/playlist.m3u8?k=81adba0fe6653"
+ },
+ {
+  "org": 202,
+  "err": "empty"
+ },
+ {
+  "org": 203,
+  "name": "沂源综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/203/5a80a9bca88d4ee5bc1bb6bfa57cbbc6/playlist.m3u8?k=5eac8305e915b"
+ },
+ {
+  "org": 204,
+  "err": "empty"
+ },
+ {
+  "org": 205,
+  "name": "临朐新闻",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/205/c1d58ffb763e4ac8968f9f4841891a11/playlist.m3u8?k=bea5dea2251d7"
+ },
+ {
+  "org": 206,
+  "err": "empty"
+ },
+ {
+  "org": 207,
+  "name": "综合频道",
+  "st": 200,
+  "size": 388,
+  "url": "https://alivealone302.litenews.cn/207/cd45fc09701644f783cbaf7e587d0fdc/playlist.m3u8?k=b8f0ec1f05268"
+ },
+ {
+  "org": 208,
+  "err": "empty"
+ },
+ {
+  "org": 209,
+  "name": "峄城综合",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/209/da1cbd21728444569fd638642e034edf/playlist.m3u8?k=4ac9388a107e6"
+ },
+ {
+  "org": 210,
+  "err": "empty"
+ },
+ {
+  "org": 211,
+  "name": "惠民综合频道",
+  "st": 200,
+  "size": 388,
+  "url": "https://alivealone302.litenews.cn/211/22b6a70cae46443b857d5ff1a12f9dce/playlist.m3u8?k=abf8df87ff979"
+ },
+ {
+  "org": 212,
+  "err": "empty"
+ },
+ {
+  "org": 213,
+  "name": "环翠综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/213/e20439efbe4e4291a3a4fa2a1c9caecc/playlist.m3u8?k=9fc9445ce0068"
+ },
+ {
+  "org": 214,
+  "err": "empty"
+ },
+ {
+  "org": 215,
+  "name": "综合频道",
+  "st": 200,
+  "size": 388,
+  "url": "https://alivealone302.litenews.cn/215/88777643f93a427aaf6521d27de78123/playlist.m3u8?k=4c16a6c853d9c"
+ },
+ {
+  "org": 216,
+  "err": "empty"
+ },
+ {
+  "org": 217,
+  "name": "阳信新闻",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/217/0fd0b63328dd44bfaeb8cbeda0f4f9ed/playlist.m3u8?k=e1647392d62d3"
+ },
+ {
+  "org": 218,
+  "err": "empty"
+ },
+ {
+  "org": 219,
+  "name": "牡丹电视台—新闻综合",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/219/896cf05fadb5486e94f5f323cf03abd2/playlist.m3u8?k=76b40bb441f24"
+ },
+ {
+  "org": 220,
+  "err": "empty"
+ },
+ {
+  "org": 221,
+  "name": "即墨融媒【综合频道】",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/221/34e5175319f14defa189f4c61a163025/playlist.m3u8?k=d0a90b8e03e66"
+ },
+ {
+  "org": 222,
+  "err": "empty"
+ },
+ {
+  "org": 223,
+  "name": "夏津电视台综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/223/3063a8992d0845ffa3f793d334a388a5/playlist.m3u8?k=c4b8c8315d6de"
+ },
+ {
+  "org": 224,
+  "err": "empty"
+ },
+ {
+  "org": 225,
+  "name": "山东卫视",
+  "st": 0,
+  "size": 0,
+  "url": "https://jsylivealone302.iqilu.com/live/xiajin_tv02/index.m3u8?t=1798027240&k=15688a107a6edecb9d95481"
+ },
+ {
+  "org": 226,
+  "err": "empty"
+ },
+ {
+  "org": 227,
+  "name": "综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/227/679fcc2c9e6040e9bf2e9b8f0b5d6e91/playlist.m3u8?k=e2f044600b56d"
+ },
+ {
+  "org": 228,
+  "err": "empty"
+ },
+ {
+  "org": 229,
+  "err": "empty"
+ },
+ {
+  "org": 230,
+  "err": "empty"
+ },
+ {
+  "org": 231,
+  "name": "兖州综合频道",
+  "st": 200,
+  "size": 388,
+  "url": "https://alivealone302.litenews.cn/231/daf70581bbf64c25905608d722adfa05/playlist.m3u8?k=789ebed07b64f"
+ },
+ {
+  "org": 232,
+  "err": "empty"
+ },
+ {
+  "org": 233,
+  "name": "市中电视台",
+  "st": 200,
+  "size": 388,
+  "url": "https://alivealone302.litenews.cn/233/5652101985474d85ac7300b0dcf783e1/playlist.m3u8?k=f8c24a37e8bdf"
+ },
+ {
+  "org": 234,
+  "err": "empty"
+ },
+ {
+  "org": 235,
+  "name": "禹城综合频道",
+  "st": 200,
+  "size": 388,
+  "url": "https://alivealone302.litenews.cn/235/80e197e53ad04d7cb3dea327d78a5487/playlist.m3u8?k=260406bc21ddd"
+ },
+ {
+  "org": 236,
+  "err": "empty"
+ },
+ {
+  "org": 237,
+  "name": "新闻综合",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/237/a3eb3268ebaf4240ba40118803e66e81/playlist.m3u8?k=9d0956584d88e"
+ },
+ {
+  "org": 238,
+  "err": "empty"
+ },
+ {
+  "org": 239,
+  "name": "莱州综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/239/73fb801e56694ed0a85d8d74009fba8e/playlist.m3u8?k=c2afcb790cfb6"
+ },
+ {
+  "org": 240,
+  "err": "empty"
+ },
+ {
+  "org": 241,
+  "name": "新闻综合",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/241/697e17a5340449aca500749100d3f458/playlist.m3u8?k=78e5144913987"
+ },
+ {
+  "org": 242,
+  "err": "empty"
+ },
+ {
+  "org": 243,
+  "name": "综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/243/fd03a438eb34412eb4c7c9318dfa4106/playlist.m3u8?k=9df3924481eda"
+ },
+ {
+  "org": 244,
+  "err": "empty"
+ },
+ {
+  "org": 245,
+  "name": "莱山综合",
+  "st": 0,
+  "size": 0,
+  "url": "https://blivealone302.litenews.cn/b245/7629b128b344426e85395bf9fb8aeaa6/index.m3u8?t=1798027241&k=73"
+ },
+ {
+  "org": 246,
+  "err": "empty"
+ },
+ {
+  "org": 247,
+  "err": "empty"
+ },
+ {
+  "org": 248,
+  "err": "empty"
+ },
+ {
+  "org": 249,
+  "name": "滨城TV",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/249/301df5063a8f46dc8c7bea7984bebfd6/playlist.m3u8?k=a1222de749d46"
+ },
+ {
+  "org": 250,
+  "err": "empty"
+ },
+ {
+  "org": 251,
+  "name": "齐河综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/251/f150ae40de6c47fe9ec259da1baad181/playlist.m3u8?k=375df8d97c4f6"
+ },
+ {
+  "org": 252,
+  "err": "empty"
+ },
+ {
+  "org": 253,
+  "name": "莱西综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/253/2829e3f24b8a4705aaf48c9826e300b1/playlist.m3u8?k=abe0e26884260"
+ },
+ {
+  "org": 254,
+  "err": "empty"
+ },
+ {
+  "org": 255,
+  "name": "海阳综合",
+  "st": 200,
+  "size": 375,
+  "url": "https://blivealone302.litenews.cn/b255/c67ee0d48a584f9f8dab1f5ee174591b/index.m3u8?t=1798027242&k=d9"
+ },
+ {
+  "org": 256,
+  "err": "empty"
+ },
+ {
+  "org": 257,
+  "name": "平阴综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/257/999f830f5be84ce6991ab634bf130021/playlist.m3u8?k=2d761ad7094ff"
+ },
+ {
+  "org": 258,
+  "err": "empty"
+ },
+ {
+  "org": 259,
+  "name": "周村新闻",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/259/53fb3d1729754d53a0f424990ca282d8/playlist.m3u8?k=78f1be93d43d2"
+ },
+ {
+  "org": 260,
+  "err": "empty"
+ },
+ {
+  "org": 261,
+  "name": "历城新闻综合",
+  "st": 404,
+  "size": 0,
+  "url": "https://alivealone302.litenews.cn/97/59b826d3afef4500aa58511b9e82736c/playlist.m3u8?k=50073981f3c69a"
+ },
+ {
+  "org": 262,
+  "err": "empty"
+ },
+ {
+  "org": 263,
+  "name": "泰山频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/263/c22bd61a847a4723bfd30ddbbd12a2ae/playlist.m3u8?k=dc76f1bbdc0cb"
+ },
+ {
+  "org": 264,
+  "err": "empty"
+ },
+ {
+  "org": 265,
+  "name": "东昌综合",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/265/19da11ac39484e54b18a2712f4a3b0f3/playlist.m3u8?k=dd27838433d39"
+ },
+ {
+  "org": 266,
+  "err": "empty"
+ },
+ {
+  "org": 267,
+  "name": "新闻综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/267/d7d6e3a17d33406396e13b610c3fb0ce/playlist.m3u8?k=e616555519e26"
+ },
+ {
+  "org": 268,
+  "err": "empty"
+ },
+ {
+  "org": 269,
+  "name": "新闻综合",
+  "st": 404,
+  "size": 0,
+  "url": "https://alivealone302.litenews.cn/269/22b23cbf7fa6474188bba3bd92bb3cab/playlist.m3u8?k=8d2b394fabbd3"
+ },
+ {
+  "org": 270,
+  "err": "empty"
+ },
+ {
+  "org": 271,
+  "err": "empty"
+ },
+ {
+  "org": 272,
+  "err": "empty"
+ },
+ {
+  "org": 273,
+  "name": "嘉祥新闻综合频道",
+  "st": 404,
+  "size": 0,
+  "url": "https://alivealone302.litenews.cn/273/4c52b53f0717420d9c73a418a0c96d4e/playlist.m3u8?k=baac7fc375328"
+ },
+ {
+  "org": 274,
+  "err": "empty"
+ },
+ {
+  "org": 275,
+  "err": "empty"
+ },
+ {
+  "org": 276,
+  "err": "empty"
+ },
+ {
+  "org": 277,
+  "name": "沾化综合",
+  "st": 404,
+  "size": 0,
+  "url": "https://alivealone302.litenews.cn/277/c4f20a1409b742e68ebbc4baa4f23866/playlist.m3u8?k=a59e3782ae284"
+ },
+ {
+  "org": 278,
+  "err": "empty"
+ },
+ {
+  "org": 279,
+  "name": "寿光综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/279/f62496a91e0f464facd66df3ac7a713a/playlist.m3u8?k=2b1e954e12206"
+ },
+ {
+  "org": 280,
+  "err": "empty"
+ },
+ {
+  "org": 281,
+  "name": "综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/281/e03b233ea16a459cb2c8fc77e522ddb0/playlist.m3u8?k=b98ef4017d480"
+ },
+ {
+  "org": 282,
+  "err": "empty"
+ },
+ {
+  "org": 283,
+  "err": "empty"
+ },
+ {
+  "org": 284,
+  "err": "empty"
+ },
+ {
+  "org": 285,
+  "name": "坊子新闻综合",
+  "st": 404,
+  "size": 0,
+  "url": "https://alivealone302.litenews.cn/285/202304_1651887528174882816/playlist.m3u8?k=b5e386ae8497a141a88"
+ },
+ {
+  "org": 286,
+  "err": "empty"
+ },
+ {
+  "org": 287,
+  "err": "empty"
+ },
+ {
+  "org": 288,
+  "err": "empty"
+ },
+ {
+  "org": 289,
+  "name": "岚山电视频道",
+  "st": 404,
+  "size": 0,
+  "url": "https://alivealone302.litenews.cn/289/547a6d25776f4f76b27d64f945075683/playlist.m3u8?k=ab22b3e978bac"
+ },
+ {
+  "org": 290,
+  "err": "empty"
+ },
+ {
+  "org": 291,
+  "err": "empty"
+ },
+ {
+  "org": 292,
+  "err": "empty"
+ },
+ {
+  "org": 293,
+  "name": "岱岳TV",
+  "st": 200,
+  "size": 388,
+  "url": "https://alivealone302.litenews.cn/293/03338daee33e47f4810595f18507c52a/playlist.m3u8?k=81d168a927af9"
+ },
+ {
+  "org": 294,
+  "err": "empty"
+ },
+ {
+  "org": 295,
+  "name": "崂山频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/295/a54b85aff0ef4d45bf606ef3c7884d3d/playlist.m3u8?k=4cdc06ded084a"
+ },
+ {
+  "org": 296,
+  "err": "empty"
+ },
+ {
+  "org": 297,
+  "err": "empty"
+ },
+ {
+  "org": 298,
+  "err": "empty"
+ },
+ {
+  "org": 299,
+  "name": "五莲综合频道",
+  "st": 200,
+  "size": 389,
+  "url": "https://alivealone302.litenews.cn/299/4ca3fa99444649faaea2a3c4f54510e0/playlist.m3u8?k=933a27ef84a30"
+ },
+ {
+  "org": 300,
+  "err": "empty"
+ }
+]

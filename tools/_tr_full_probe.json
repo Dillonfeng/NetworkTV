@@ -1,0 +1,923 @@
+[
+ {
+  "name": "辽宁卫视",
+  "url": "http://218.13.138.139:59901/tsfile/live/0121_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "三沙卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1040_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "辽宁卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1056_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "南国都市",
+  "url": "http://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=140110ae3d6c936a77f94c4f4d85b0d3&txTime=18d57929bd4",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "南国都市",
+  "url": "https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=550af55c0ea34ce492748481415b6dfa&txTime=1903e7b17de",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "广州综合",
+  "url": "http://tencentplay.gztv.com/live/zonghes.m3u8?txSecret=c8dbe86d6f86eb1a21999ab479fd5667&txTime=18d3c4690e8",
+  "codec": "h264",
+  "w": 1280,
+  "h": 720,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-1",
+  "url": "http://183.237.95.108:9901/tsfile/live/1013_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-1",
+  "url": "http://110.72.84.44:808/hls/54/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-1",
+  "url": "http://110.72.84.64:808/hls/54/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "广州综合",
+  "url": "https://tencentplay.gztv.com/live/zonghes.m3u8?txSecret=439b0fd2cf766b363c93a59cbcbe1370&txTime=18d00acf488",
+  "codec": "h264",
+  "w": 1280,
+  "h": 720,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-3",
+  "url": "http://110.72.84.64:808/hls/37/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-3",
+  "url": "http://110.72.84.44:808/hls/37/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-2",
+  "url": "http://110.72.84.44:808/hls/97/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-4",
+  "url": "http://110.72.84.44:808/hls/113/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-4",
+  "url": "http://110.72.84.64:808/hls/113/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-5",
+  "url": "http://110.72.84.44:808/hls/38/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-5",
+  "url": "http://110.72.84.64:808/hls/38/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-5",
+  "url": "http://183.237.95.108:9901/tsfile/live/1017_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-5+",
+  "url": "http://110.72.84.44:808/hls/14/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-5+",
+  "url": "http://110.72.84.64:808/hls/14/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-6",
+  "url": "http://183.237.95.108:9901/tsfile/live/1018_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-6",
+  "url": "http://110.72.84.44:808/hls/39/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-6",
+  "url": "http://110.72.84.64:808/hls/39/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-7",
+  "url": "http://110.72.84.44:808/hls/98/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-3",
+  "url": "http://183.237.95.108:9901/tsfile/live/1077_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-7",
+  "url": "http://183.237.95.108:9901/tsfile/live/1019_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-8",
+  "url": "http://110.72.84.44:808/hls/40/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-8",
+  "url": "http://183.237.95.108:9901/tsfile/live/1020_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-8",
+  "url": "http://110.72.84.64:808/hls/40/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-9",
+  "url": "http://110.72.84.44:808/hls/1/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "CCTV-9",
+  "url": "http://183.237.95.108:9901/tsfile/live/1021_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-10",
+  "url": "http://110.72.84.44:808/hls/99/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "江苏卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1044_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-12",
+  "url": "http://110.72.84.44:808/hls/101/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "江西卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1061_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-10",
+  "url": "http://183.237.95.108:9901/tsfile/live/1022_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-12",
+  "url": "http://183.237.95.108:9901/tsfile/live/1024_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-13",
+  "url": "http://110.72.84.44:808/hls/106/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-5+",
+  "url": "http://183.237.95.108:9901/tsfile/live/1027_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-14",
+  "url": "http://110.72.84.44:808/hls/105/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "CCTV-14",
+  "url": "http://183.237.95.108:9901/tsfile/live/1096_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-16",
+  "url": "http://110.72.84.44:808/hls/10/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "CCTV-16",
+  "url": "http://110.72.84.64:808/hls/10/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "CCTV-15",
+  "url": "http://110.72.84.44:808/hls/102/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-17",
+  "url": "http://110.72.84.64:808/hls/98/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-17",
+  "url": "http://110.72.84.44:808/hls/98/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-15",
+  "url": "http://183.237.95.108:9901/tsfile/live/1026_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CCTV-17",
+  "url": "http://183.237.95.108:9901/tsfile/live/1028_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "潍坊新闻综合",
+  "url": "http://1.94.31.214/php/qilu.php?id=wfxwzh",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "东营新闻综合",
+  "url": "http://1.94.31.214/php/qilu.php?id=dyxwzh",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "青州综合",
+  "url": "http://1.94.31.214/php/qilu.php?id=wfqzzh",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "CGTN法语",
+  "url": "http://110.72.84.44:808/hls/115/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "CCTV-13",
+  "url": "http://183.237.95.108:9901/tsfile/live/1025_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "CGTN西语",
+  "url": "http://110.72.84.44:808/hls/116/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "CGTN阿语",
+  "url": "http://110.72.84.44:808/hls/118/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "吉林卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1064_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "广州新闻",
+  "url": "http://tencentplay.gztv.com/live/xinwen.m3u8?txSecret=d2c2db0b598c02ec1b5623728434d367&txTime=18d57929bd3",
+  "codec": "h264",
+  "w": 1280,
+  "h": 720,
+  "fps": "25"
+ },
+ {
+  "name": "北京卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1045_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "陕西卫视",
+  "url": "http://110.72.84.44:808/hls/17/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "德州经济生活",
+  "url": "http://1.94.31.214/php/qilu.php?id=dzjjsh",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "陕西卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1088_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 720,
+  "h": 576,
+  "fps": "50"
+ },
+ {
+  "name": "重庆卫视",
+  "url": "http://110.72.84.44:808/hls/33/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "广东珠江",
+  "url": "http://218.13.138.139:59901/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "东方卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1047_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "重庆卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1053_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "东营公共",
+  "url": "http://1.94.31.214/php/qilu.php?id=dygg",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "广东珠江",
+  "url": "http://183.237.95.108:9901/tsfile/live/1030_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "广东体育",
+  "url": "http://218.13.138.139:59901/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "广东新闻",
+  "url": "http://218.13.138.139:59901/tsfile/live/1001_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "湖南卫视",
+  "url": "http://218.13.138.139:59901/tsfile/live/0128_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "广东卫视",
+  "url": "http://110.72.84.44:808/hls/11/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "天津卫视",
+  "url": "http://218.13.138.139:59901/tsfile/live/0135_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "天津卫视",
+  "url": "http://110.72.84.44:808/hls/20/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "广东新闻",
+  "url": "http://183.237.95.108:9901/tsfile/live/1031_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "山东卫视",
+  "url": "http://110.72.84.44:808/hls/35/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "河南卫视",
+  "url": "http://110.72.84.44:808/hls/49/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "山东卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1051_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "四川卫视",
+  "url": "http://110.72.84.44:808/hls/44/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "宁夏卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1089_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 720,
+  "h": 576,
+  "fps": "50"
+ },
+ {
+  "name": "浙江卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1043_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "宁夏卫视",
+  "url": "http://110.72.84.44:808/hls/50/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "广西卫视",
+  "url": "http://110.72.84.44:808/hls/42/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "广东体育",
+  "url": "http://183.237.95.108:9901/tsfile/live/1033_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "广西卫视",
+  "url": "http://218.13.138.139:59901/tsfile/live/0113_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "深圳卫视",
+  "url": "http://218.13.138.139:59901/tsfile/live/0126_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "湖北卫视",
+  "url": "http://218.13.138.139:59901/tsfile/live/0117_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "四川卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1052_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "东南卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1065_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "天津卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1050_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "甘肃卫视",
+  "url": "http://218.13.138.139:59901/tsfile/live/0143_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "甘肃卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1087_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "云南卫视",
+  "url": "http://218.13.138.139:59901/tsfile/live/0119_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "贵州卫视",
+  "url": "http://218.13.138.139:59901/tsfile/live/0120_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "兵团卫视",
+  "url": "http://218.13.138.139:59901/tsfile/live/0115_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 720,
+  "h": 576,
+  "fps": "50"
+ },
+ {
+  "name": "云南卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1086_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 720,
+  "h": 576,
+  "fps": "50"
+ },
+ {
+  "name": "贵港新闻综合",
+  "url": "http://110.72.84.44:808/hls/7/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "厦门卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1055_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "贵港新闻综合",
+  "url": "http://110.72.84.64:808/hls/7/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "广西卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1063_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "平南综合频道",
+  "url": "http://110.72.84.44:808/hls/6/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "平南综合频道",
+  "url": "http://110.72.84.64:808/hls/6/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "安徽卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1054_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "广西公共",
+  "url": "http://110.72.84.64:808/hls/202/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "广西公共",
+  "url": "http://110.72.84.44:808/hls/202/index.m3u8",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ },
+ {
+  "name": "湖北卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1049_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "广西新闻",
+  "url": "http://110.72.84.64:808/hls/206/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "广西新闻",
+  "url": "http://110.72.84.44:808/hls/206/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "广西综艺",
+  "url": "http://110.72.84.64:808/hls/334/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "农林卫视",
+  "url": "http://110.72.84.44:808/hls/18/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "广西综艺",
+  "url": "http://110.72.84.44:808/hls/334/index.m3u8",
+  "error": "timeout/unreachable"
+ },
+ {
+  "name": "农林卫视",
+  "url": "http://110.72.84.64:808/hls/18/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "中国教育1",
+  "url": "http://110.72.84.64:808/hls/129/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "中国教育1",
+  "url": "http://110.72.84.44:808/hls/129/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "卡酷动漫",
+  "url": "http://110.72.84.44:808/hls/138/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "卡酷动漫",
+  "url": "http://110.72.84.64:808/hls/138/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "河南卫视",
+  "url": "http://183.237.95.108:9901/tsfile/live/1085_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "50"
+ },
+ {
+  "name": "广东影视",
+  "url": "http://110.72.84.44:808/hls/59/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "广东影视",
+  "url": "http://110.72.84.64:808/hls/59/index.m3u8",
+  "codec": "mpeg2video",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "岭南戏曲",
+  "url": "http://183.237.95.108:9901/tsfile/live/1093_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 720,
+  "h": 576,
+  "fps": "25"
+ },
+ {
+  "name": "广东经济科教",
+  "url": "http://183.237.95.108:9901/tsfile/live/1035_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "codec": "h264",
+  "w": 1920,
+  "h": 1080,
+  "fps": "25"
+ }
+]

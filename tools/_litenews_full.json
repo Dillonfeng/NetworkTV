@@ -1,0 +1,896 @@
+[
+ {
+  "id": 1,
+  "name": "昌乐电视台",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/1/e6630b8dd96a49d1b59a815737a4885c/playlist.m3u8?k=2f33e4ca15831a50aede6fc810f070d2&t=1798030571"
+ },
+ {
+  "id": 5,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/5/f7b32719405e4a159480d467efff478d/playlist.m3u8?k=71e5c3eede64f62536544456d0f5b1dc&t=1798030571"
+ },
+ {
+  "id": 7,
+  "name": "中央一套",
+  "state": "",
+  "stream": "http://tv.cctv.com/live/cctv1/?spm=C28340.P9dhkRStLqPh.ETcT5bw9TQ6x.4"
+ },
+ {
+  "id": 11,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/11/3c42abae69e6493d83747b135ea69c27/playlist.m3u8?k=bc3baf48a401de80689452dd072c82bf&t=1798030571"
+ },
+ {
+  "id": 13,
+  "name": "曲阜综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/13/6f263dfd0b8743d088dbf96c0a927a1a/playlist.m3u8?k=838212ffe1c48942adbfaa5299f264ea&t=1798030571"
+ },
+ {
+  "id": 15,
+  "name": "潍城区广播电视台",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/15/481ce97b425043f9a9d905695b37151f/playlist.m3u8?k=c1731319a2206be2d8dab5c8f6dd076e&t=1798030572"
+ },
+ {
+  "id": 17,
+  "name": "博山新闻频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/17/4fd1c42305974bb2a98047a2bfef1d16/playlist.m3u8?k=ee7e4be07bb9741705ca6df8ee0c9715&t=1798030572"
+ },
+ {
+  "id": 19,
+  "name": "平原综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/19/8d0a43a5e3504544bbdb2b958f5ccf1e/playlist.m3u8?k=36f115bbe8582c1a7270f1cac0f2028a&t=1798030572"
+ },
+ {
+  "id": 21,
+  "name": "山东卫视",
+  "state": "",
+  "stream": "https://tstreamlive302.iqilu.com/21/cb1628e9b65a4cfd985b1760809696ee/playlist.m3u8"
+ },
+ {
+  "id": 23,
+  "name": "桓台电视台第一套节目",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/23/59ef9e96100c4bdaac6421fe00b7d1c9/playlist.m3u8?k=cd0e7e4319a1b4f197adfe39a59da781&t=1798030572"
+ },
+ {
+  "id": 27,
+  "name": "定陶综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/27/08130f5f60ac4b23a2debdc1e3fe4b9a/playlist.m3u8?k=915248f2667b6e85f50fcff201c0160a&t=1798030572"
+ },
+ {
+  "id": 29,
+  "name": "少儿",
+  "state": 1,
+  "stream": "https://streamlive302.iqilu.com/21/6f15fcb360c14392894d7120392e18ff/playlist.m3u8"
+ },
+ {
+  "id": 31,
+  "name": "茌平综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/31/112df63fd99c4645a442ecb065948bc9/playlist.m3u8?k=135a3d9cd9cdc57916c14efa9f662988&t=1798030572"
+ },
+ {
+  "id": 33,
+  "name": "武城综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/33/a062f1f6a92443149bfd4449a9230a27/playlist.m3u8?k=931cba99b488850472a6906cf26ebef5&t=1798030572"
+ },
+ {
+  "id": 37,
+  "name": "薛城新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/37/c7301ecd8ed848819b7caddb3dc68748/playlist.m3u8?k=4bef7c7709903a02135bb36a6bbae813&t=1798030572"
+ },
+ {
+  "id": 39,
+  "name": "新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/689/bb172d92c0504c77948c3cee3a772e86/playlist.m3u8?k=ba76c2cd9f11d471eac670b3698993bb&t=1798030572"
+ },
+ {
+  "id": 41,
+  "name": "费县综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/41/b9db01b3511d48e6921fa442ce543881/playlist.m3u8?k=5e3efd130395b5ef676d951ba722769d&t=1798030572"
+ },
+ {
+  "id": 43,
+  "name": "高唐综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/43/9ad0cb58aba24fbfb58db8779febd0d1/playlist.m3u8?k=dac06e6cc3640dcf4ac38aa05e4c10a1&t=1798030573"
+ },
+ {
+  "id": 45,
+  "name": "平度综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/45/807338f470e6432f9595791c50ec290b/playlist.m3u8?k=b4697a2969fa52dc4eb724ce06fcd085&t=1798030573"
+ },
+ {
+  "id": 47,
+  "name": "昌邑新闻综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/47/202304_1651887490384203776/playlist.m3u8?k=e26d9c085e75db6bb96981f9fb808919&t=1798030573"
+ },
+ {
+  "id": 49,
+  "name": "临邑一",
+  "state": 1,
+  "stream": "https://blivealone302.litenews.cn/b49/4a67ae841db744c180a3cf4be554fdf7/index.m3u8?t=1798034173&k=4b656cbcc1beeedeeb3109c7cbd4ac96"
+ },
+ {
+  "id": 51,
+  "name": "肥城综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/51/d259f0c070d6433096928576bc83cdd1/playlist.m3u8?k=3a529178550332bbbe95c381491ca7a1&t=1798030573"
+ },
+ {
+  "id": 53,
+  "name": "微山电视综合频道",
+  "state": "",
+  "stream": "https://blivealone302.litenews.cn/b53/8c38a7404fcc41eebbe40b8abc09eae0/index.m3u8?t=1798034173&k=9576b5e33f3727add981033727cfd286"
+ },
+ {
+  "id": 55,
+  "name": "招远综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/55/cb1dadb15e9141d281823bf62fbadd3c/playlist.m3u8?k=763cc529e264b4d653256460112c265a&t=1798030573"
+ },
+ {
+  "id": 57,
+  "name": "龙口综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/57/93bebbe396ca41a5835484ad8680ebb8/playlist.m3u8?k=d7884801a864be3f2390cb28a3d66a31&t=1798030573"
+ },
+ {
+  "id": 59,
+  "name": "新泰综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/59/047fc0ac5f804bfaaf8a490913d216fc/playlist.m3u8?k=dbc6d6f2f3f4f3b2730eec039769dc21&t=1798030573"
+ },
+ {
+  "id": 61,
+  "name": "高青一套",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/61/b6a7086cc9e847b3af6a32367d9e6f16/playlist.m3u8?k=7b1e4663d7966e446ed65ddc2a26fde3&t=1798030573"
+ },
+ {
+  "id": 63,
+  "name": "鱼台综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/63/513ae5b367f24751a14e36db65237035/playlist.m3u8?k=84fc7d518e9f310759e7f046e4e0fd77&t=1798030573"
+ },
+ {
+  "id": 65,
+  "name": "临清综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/65/4f25e3acdf8f4df8b28bdc9ee03154a9/playlist.m3u8?k=22fe6a8fb374d010524c264fa3eb66b6&t=1798030573"
+ },
+ {
+  "id": 69,
+  "name": "CCTV-1综合",
+  "state": "",
+  "stream": "http://39.135.36.151:18890/000000001000/1000000001000021973/1.m3u8?channel-id=ystenlive&Contentid=1000000001000021973&livemode=1&stbId=005203FF000360100001001A34C0CD33&userToken=4ef1f6fdd53988bdf19472c73151206f21vv&usergroup=g21077200000&version=1.0&owaccmark=1000000001000021973&owchid=ystenlive&owsid=1106497909461769539&AuthInfo=yOLXJswzZFfV3FvB8MhHuElKGJKLbU5H0jB3qAhfSE7AORAoVDZDWbFnJ0sXJEaRLaQJeR5usCQMKdpIDCZAoYPt4bOuuiUwGxs8%2fKxpb7Wa3xqB26AcGEvjhx3JJlw6"
+ },
+ {
+  "id": 71,
+  "name": "新闻综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/71/202304_1651887494549147648/playlist.m3u8?k=ecc0e7c63b623356558771e175e027c8&t=1798030573"
+ },
+ {
+  "id": 73,
+  "name": "新闻综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/73/496121efe22945dea02ab6c28519359a/playlist.m3u8?k=aa92bf5b22a77ea80305497aafa34a42&t=1798030573"
+ },
+ {
+  "id": 75,
+  "name": "新闻频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/75/e098572c32494659bfe04c369a8fddca/playlist.m3u8?k=93f6478039bdad1398dcd59adedf179f&t=1798030573"
+ },
+ {
+  "id": 77,
+  "name": "荣成综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/77/8fee08439d704c96a065c38f42d2bac8/playlist.m3u8?k=d8b4a5e26ce2364538ca7ae1716029de&t=1798030573"
+ },
+ {
+  "id": 79,
+  "name": "冠县综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/79/c1e45c084a224c8fac75bb7ae8ff4d97/playlist.m3u8?k=31a8ec37d7e094d958ed719f945692e1&t=1798030573"
+ },
+ {
+  "id": 81,
+  "name": "阳谷综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/81/778c07804b9d447b8a960ac996af0855/playlist.m3u8?k=3752f43adf4744b8c722c592faffc9df&t=1798030573"
+ },
+ {
+  "id": 83,
+  "name": "郯城TV-1",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/83/b583b63e08e54d2dbbb84e6966cbc38d/playlist.m3u8?k=7b9a0caff66e5eb26c5ea2a243c13a7f&t=1798030573"
+ },
+ {
+  "id": 85,
+  "name": "济阳综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/85/0712501e108d4494b30851e7b527a4da/playlist.m3u8?k=37a6f7987b035c5e5c0717bd89f2429c&t=1798030574"
+ },
+ {
+  "id": 87,
+  "name": "曹县融媒体中心综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/87/17899f8e9ec8476991285406f464ed29/playlist.m3u8?k=74b4efd4b965d5ee0c77a31fcd0b5425&t=1798030574"
+ },
+ {
+  "id": 89,
+  "name": "梁山综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/89/cc5e4af8229c4366a5d316eae8cacae6/playlist.m3u8?k=f6dbe3770730d5b8718f6d68b4a027f5&t=1798030574"
+ },
+ {
+  "id": 91,
+  "name": "文登一台",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/91/13cc6cb1119e4dc2a4d92969de419459/playlist.m3u8?k=e80856cfaa4e53c5a6eda578b846fbab&t=1798030574"
+ },
+ {
+  "id": 95,
+  "name": "东阿县融媒体中心新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/95/bf5a457c7ecb4fcb96e9592edcfa9c9a/playlist.m3u8?k=1d8d349dd2900720291fb5be67a3a25e&t=1798030574"
+ },
+ {
+  "id": 97,
+  "name": "商河综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/261/66867590127349f3bc7f908199cbbf40/playlist.m3u8?k=f084f51bd4c25b62a96ba139776ba2c7&t=1798030574"
+ },
+ {
+  "id": 101,
+  "name": "ZDTV-1",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/101/26255fe556d14adbbe0aa5b138974e22/playlist.m3u8?k=03f1721ba838b98e11de032f06756776&t=1798030574"
+ },
+ {
+  "id": 103,
+  "name": "滕州新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/103/755c13a0f07845da8570ce98374a89c5/playlist.m3u8?k=fe33d90eb4c83b3d5faab495c7a06595&t=1798030574"
+ },
+ {
+  "id": 105,
+  "name": "莒南综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/105/be75f7ba3c9a4aafbf52431c47f34d96/playlist.m3u8?k=4abce05deaf640c7bfdcc075854ab17b&t=1798030574"
+ },
+ {
+  "id": 109,
+  "name": "蓬莱区融媒体中心综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/109/02dc014cb885430d8856103f1b98e3fc/playlist.m3u8?k=54bb302faa4fea57e916079efa1742a3&t=1798030574"
+ },
+ {
+  "id": 111,
+  "name": "新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/111/1a4ac1893b464bbe8113ebae62842aca/playlist.m3u8?k=3cbaab01fc9cd3dfdb0cce5a51c8502b&t=1798030574"
+ },
+ {
+  "id": 113,
+  "name": "兰陵综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/113/039af3d385e04720a4dc42f36382b119/playlist.m3u8?k=b1a7047633e34817869d2c6e6c6ec7cf&t=1798030574"
+ },
+ {
+  "id": 115,
+  "name": "诸城新闻综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/115/202304_1651887501444583424/playlist.m3u8?k=f51ab2f95bd4022ab2072b78885cf9e7&t=1798030574"
+ },
+ {
+  "id": 117,
+  "name": "泗水综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/117/957af2470f0846f99a0f446f74532ea9/playlist.m3u8?k=c118563382779a0a1e9114f0e5dfc611&t=1798030574"
+ },
+ {
+  "id": 121,
+  "name": "山东卫视",
+  "state": "",
+  "stream": "https://jsylivealone302.iqilu.com/nochain/sdtv/index.m3u8?t=1798034174&k=e70d8589811d89eedc5ed8e027a06159"
+ },
+ {
+  "id": 123,
+  "name": "宁阳综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/123/bb0535194dad44bc95eb2e53b1711aeb/playlist.m3u8?k=9877426e858d50ad0effcfe7fc0f9c17&t=1798030574"
+ },
+ {
+  "id": 125,
+  "name": "【青州】综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/125/e69ca652bb4642438ce6901687d43baa/playlist.m3u8?k=bb5d67b225d491fa305fcc3a72703334&t=1798030574"
+ },
+ {
+  "id": 127,
+  "name": "奎文电视频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/127/202304_1651887503323631616/playlist.m3u8?k=42b8c632705d23e172c996d15df31268&t=1798030575"
+ },
+ {
+  "id": 129,
+  "name": "综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/129/bb7fd61fcc61444ba786a7da7ebe4325/playlist.m3u8?k=9c26f9636b147534256a814c7f9712c4&t=1798030575"
+ },
+ {
+  "id": 131,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/131/fe5bb10e7b4845a784116b133146698a/playlist.m3u8?k=1325e0fa7d7dae71a479474766e16478&t=1798030575"
+ },
+ {
+  "id": 133,
+  "name": "寒亭新闻频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/133/202304_1651887504326070272/playlist.m3u8?k=7ee9fc53c904ee850ffb15ffe5182acc&t=1798030575"
+ },
+ {
+  "id": 135,
+  "name": "郓城综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/135/a259f9de3bcf42508693588016f372bc/playlist.m3u8?k=1064633e4277579293092bad608a24b5&t=1798030575"
+ },
+ {
+  "id": 137,
+  "name": "新闻综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/137/3442fc7ba2744a4b899f1d4c43b8d01f/playlist.m3u8?k=dcb1cabc8c2da8a60ecbb8713b154985&t=1798030575"
+ },
+ {
+  "id": 139,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/139/c4110c0e12d7493bb17b455c15a203f5/playlist.m3u8?k=7e3813492bee042b9e79aef2f6b3b6d6&t=1798030575"
+ },
+ {
+  "id": 141,
+  "name": "鄄城综合频道",
+  "state": 1,
+  "stream": "https://blivealone302.litenews.cn/b141/bdc2125bc05546ce8a02e7b58747a518/index.m3u8?t=1798034175&k=82dbbcb4737a845494f75e8bbb3458f4"
+ },
+ {
+  "id": 143,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/143/8aceae358efb405697467d5a8c33fabb/playlist.m3u8?k=90c4191c370511c00ac84b04e4215c38&t=1798030575"
+ },
+ {
+  "id": 145,
+  "name": "沂水综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/145/3747a14c81ee4cd3a67aa7b9edfd7e02/playlist.m3u8?k=676532863144da3ec70391471149bf60&t=1798030575"
+ },
+ {
+  "id": 147,
+  "name": "罗庄综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/147/1373a84fafee4225baf791cdb573d4f7/playlist.m3u8?k=530f98bd05ace7e912dd271746ce2d1a&t=1798030575"
+ },
+ {
+  "id": 151,
+  "name": "LZTV-1新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/151/deac358feda14d48bf4314a6ac2673b5/playlist.m3u8?k=f990b421ae47bb0f2f0a564f802704c5&t=1798030575"
+ },
+ {
+  "id": 153,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/153/572d54b4df51427a97c77d6b69c2421c/playlist.m3u8?k=9d09f50176d187090dc3e28c06bb3feb&t=1798030575"
+ },
+ {
+  "id": 155,
+  "name": "经典剧场",
+  "state": 1,
+  "stream": "https://elivealone302.litenews.cn/155/EszhqMZyRAJd52GB3tjJbqjdMpAKe5Qm/playlist.m3u8?k=ba57251797356b049faea81c60dc5061&t=1798030575"
+ },
+ {
+  "id": 157,
+  "name": "电视新闻综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/157/b2989d1a72e74797a77f75a87d58ca59/playlist.m3u8?k=3845a7061ee51bb49c16ecb43a3d7b58&t=1798030575"
+ },
+ {
+  "id": 159,
+  "name": "莒县综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/159/0b1ee3da151a4d188a4e96ccda79b82f/playlist.m3u8?k=88c71b5d417881457edaf4ae27400db6&t=1798030575"
+ },
+ {
+  "id": 161,
+  "name": "蒙阴综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/161/7c3e0abc7a604487ab088e35edb7032b/playlist.m3u8?k=682de862398cb3ae61ef42a63003e943&t=1798030575"
+ },
+ {
+  "id": 163,
+  "name": "新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/163/5a9c961850234e4c9331aa447e03471c/playlist.m3u8?k=578daa8d3df6e39903e6bf744d9e66c4&t=1798030575"
+ },
+ {
+  "id": 165,
+  "name": "栖霞市综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/165/e08af6910a754af3a729f97b90d13d89/playlist.m3u8?k=4bb83df58162c8563e2cb93181ab9828&t=1798030575"
+ },
+ {
+  "id": 167,
+  "name": "临沭TV-1",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/167/ccb6d0904c4545c796a46d0b8ab8f974/playlist.m3u8?k=f84b7418615c7908b65861babf8a3741&t=1798030575"
+ },
+ {
+  "id": 169,
+  "name": "无棣综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/169/8e3dc9f7edaa481eafcc58702359369f/playlist.m3u8?k=88bc5fe883404dc45a770b28892a1216&t=1798030576"
+ },
+ {
+  "id": 171,
+  "name": "长清综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/171/16236930b5ef4329a8a1d47037ee56b6/playlist.m3u8?k=8ce445ee06b3730e687c471af2103ff8&t=1798030576"
+ },
+ {
+  "id": 173,
+  "name": "QTV-李沧",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/173/bc8dac70dcc54987a3abd07313420e4b/playlist.m3u8?k=9e55085e32dce434250cd6d9e33a2aac&t=1798030576"
+ },
+ {
+  "id": 175,
+  "name": "长岛电视台",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/175/4b31e523957c4edeaca32b7dc5693b01/playlist.m3u8?k=b3af41c6a141b6e05dc9c66f5797912b&t=1798030576"
+ },
+ {
+  "id": 177,
+  "name": "沂南综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/177/12fce576c4c2404b9c1d461a9d33dabe/playlist.m3u8?k=d6af9e6fbcff3bf013e4b279ed5fe583&t=1798030576"
+ },
+ {
+  "id": 179,
+  "name": "新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/179/0d4aa29109194c9d8da23cc044614538/playlist.m3u8?k=598b03f1e5288bca2783bc7d603f13c4&t=1798030576"
+ },
+ {
+  "id": 181,
+  "name": "邹城综合频道",
+  "state": 1,
+  "stream": "https://blivealone302.litenews.cn/b181/91db69c983c54a3b8271b434776cd554/index.m3u8?t=1798034176&k=0da1c92e2ad7129d6b4fbce9a7e98b5d"
+ },
+ {
+  "id": 183,
+  "name": "莘县综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/183/53554bd5b3d6423285bdfcf509bb5eff/playlist.m3u8?k=c2797ee71725d11bee442dac49ea246e&t=1798030576"
+ },
+ {
+  "id": 185,
+  "name": "新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/185/202304_1651887512488185856/playlist.m3u8?k=9ebd7cb5393c3cdafbed24eea741a9ef&t=1798030576"
+ },
+ {
+  "id": 187,
+  "name": "东平综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/187/8fccf62feb3c44c0aafbd751e656157b/playlist.m3u8?k=724a2be70043d8a62282e9168a1a4f78&t=1798030576"
+ },
+ {
+  "id": 189,
+  "name": "福山综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/189/c479c6c0686d468e9f1498b886153b58/playlist.m3u8?k=18848250d4ad567ae5567644d66809c2&t=1798030576"
+ },
+ {
+  "id": 191,
+  "name": "河东综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/191/21838cacf6bb48efbc3bee9c7ca5ecd5/playlist.m3u8?k=ef4cc4076d8f4f6554f68d7c844d1178&t=1798030576"
+ },
+ {
+  "id": 193,
+  "name": "宁津融媒体中心综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/193/694590f2f93a4a76b71592239714f419/playlist.m3u8?k=dfcd5e5943cc8e90dbbeef3e67636ebc&t=1798030576"
+ },
+ {
+  "id": 195,
+  "name": "章丘综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/195/d69e5146a9154e3fb6e8228b0dd4da4d/playlist.m3u8?k=be7e64ce4aeaf51aaadefc1bb5b52925&t=1798030576"
+ },
+ {
+  "id": 199,
+  "name": "滨海新闻综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/199/2b6baa4341994967b339d10da4a71f15/playlist.m3u8?k=f2c4f6b378c9f86f39a3bcda172225f7&t=1798030577"
+ },
+ {
+  "id": 201,
+  "name": "兰山电视",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/201/161a22e99718418da23caa7fa3edb4dd/playlist.m3u8?k=8afc957dde0a3b5548bae5ee95be507c&t=1798030577"
+ },
+ {
+  "id": 203,
+  "name": "沂源综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/203/5a80a9bca88d4ee5bc1bb6bfa57cbbc6/playlist.m3u8?k=fc7cfe852927f3e292e50a5f861d8b3a&t=1798030577"
+ },
+ {
+  "id": 205,
+  "name": "临朐新闻",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/205/c1d58ffb763e4ac8968f9f4841891a11/playlist.m3u8?k=3b6e9533a2961120bd55d40d4b5b8c33&t=1798030577"
+ },
+ {
+  "id": 207,
+  "name": "综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/207/cd45fc09701644f783cbaf7e587d0fdc/playlist.m3u8?k=829e4b86c6f32b05822c637f71f848c6&t=1798030577"
+ },
+ {
+  "id": 209,
+  "name": "峄城综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/209/da1cbd21728444569fd638642e034edf/playlist.m3u8?k=104ec6bd1ab0eaca111d3c9732271849&t=1798030577"
+ },
+ {
+  "id": 211,
+  "name": "惠民综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/211/22b6a70cae46443b857d5ff1a12f9dce/playlist.m3u8?k=5e9024cb8bb4458917e279110f63b5da&t=1798030577"
+ },
+ {
+  "id": 213,
+  "name": "环翠综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/213/e20439efbe4e4291a3a4fa2a1c9caecc/playlist.m3u8?k=63774de6c9ea9a684972edf1b595c3ac&t=1798030577"
+ },
+ {
+  "id": 215,
+  "name": "综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/215/88777643f93a427aaf6521d27de78123/playlist.m3u8?k=df1c5901a27e7cb407f379b07f2a61be&t=1798030577"
+ },
+ {
+  "id": 217,
+  "name": "阳信新闻",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/217/0fd0b63328dd44bfaeb8cbeda0f4f9ed/playlist.m3u8?k=806b641f8e45dc03241f44288c84ef26&t=1798030577"
+ },
+ {
+  "id": 219,
+  "name": "牡丹电视台—新闻综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/219/896cf05fadb5486e94f5f323cf03abd2/playlist.m3u8?k=549834165e4154e2ea0c6371abf85b11&t=1798030577"
+ },
+ {
+  "id": 221,
+  "name": "即墨融媒【综合频道】",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/221/34e5175319f14defa189f4c61a163025/playlist.m3u8?k=df057e8f94fc8578daed7e5ad47fa559&t=1798030577"
+ },
+ {
+  "id": 223,
+  "name": "夏津电视台综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/223/3063a8992d0845ffa3f793d334a388a5/playlist.m3u8?k=97443ac7f0150de2ede05f885936c6ee&t=1798030577"
+ },
+ {
+  "id": 225,
+  "name": "山东卫视",
+  "state": "",
+  "stream": "https://jsylivealone302.iqilu.com/live/xiajin_tv02/index.m3u8?t=1798034177&k=c19ec59f681f80429e7314c7d645c5e8"
+ },
+ {
+  "id": 227,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/227/679fcc2c9e6040e9bf2e9b8f0b5d6e91/playlist.m3u8?k=2d24d4fcda8d9ed034e82f2ea432b076&t=1798030577"
+ },
+ {
+  "id": 231,
+  "name": "兖州综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/231/daf70581bbf64c25905608d722adfa05/playlist.m3u8?k=907a13147bb8e6c714d08141e277c914&t=1798030577"
+ },
+ {
+  "id": 233,
+  "name": "市中电视台",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/233/5652101985474d85ac7300b0dcf783e1/playlist.m3u8?k=068d4dcc242557ee728a243a55a803e8&t=1798030577"
+ },
+ {
+  "id": 235,
+  "name": "禹城综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/235/80e197e53ad04d7cb3dea327d78a5487/playlist.m3u8?k=da826a6ebfef0ed49dfb4e5fa36ebb7e&t=1798030577"
+ },
+ {
+  "id": 237,
+  "name": "新闻综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/237/a3eb3268ebaf4240ba40118803e66e81/playlist.m3u8?k=43596f3bc658f1d2913bac65a61c222d&t=1798030577"
+ },
+ {
+  "id": 239,
+  "name": "莱州综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/239/73fb801e56694ed0a85d8d74009fba8e/playlist.m3u8?k=13f7f0e17ca546b3fe014b7a30f356a5&t=1798030578"
+ },
+ {
+  "id": 241,
+  "name": "新闻综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/241/697e17a5340449aca500749100d3f458/playlist.m3u8?k=1885066d50093816401c77ccde734bf1&t=1798030578"
+ },
+ {
+  "id": 243,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/243/fd03a438eb34412eb4c7c9318dfa4106/playlist.m3u8?k=70a517689e1de73ed7786f541c577433&t=1798030578"
+ },
+ {
+  "id": 245,
+  "name": "莱山综合",
+  "state": 1,
+  "stream": "https://blivealone302.litenews.cn/b245/7629b128b344426e85395bf9fb8aeaa6/index.m3u8?t=1798034178&k=a2f3b7b5c47de190a0ef047e305dddb2"
+ },
+ {
+  "id": 249,
+  "name": "滨城TV",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/249/301df5063a8f46dc8c7bea7984bebfd6/playlist.m3u8?k=718e03ef07a2f29105800c63fd07163b&t=1798030578"
+ },
+ {
+  "id": 251,
+  "name": "齐河综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/251/f150ae40de6c47fe9ec259da1baad181/playlist.m3u8?k=389bb6213b1c05b37343527757099115&t=1798030578"
+ },
+ {
+  "id": 253,
+  "name": "莱西综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/253/2829e3f24b8a4705aaf48c9826e300b1/playlist.m3u8?k=737751385ac4332202580de076750b85&t=1798030578"
+ },
+ {
+  "id": 255,
+  "name": "海阳综合",
+  "state": 1,
+  "stream": "https://blivealone302.litenews.cn/b255/c67ee0d48a584f9f8dab1f5ee174591b/index.m3u8?t=1798034178&k=4b3e63ee94a71d5c0516c39f8d02143c"
+ },
+ {
+  "id": 257,
+  "name": "平阴综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/257/999f830f5be84ce6991ab634bf130021/playlist.m3u8?k=c1b7e2ce5ac0b81d68ddf5a342597bd1&t=1798030578"
+ },
+ {
+  "id": 259,
+  "name": "周村新闻",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/259/53fb3d1729754d53a0f424990ca282d8/playlist.m3u8?k=3216a7b40fd972f64db5c8b349a9e805&t=1798030578"
+ },
+ {
+  "id": 261,
+  "name": "历城新闻综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/97/59b826d3afef4500aa58511b9e82736c/playlist.m3u8?k=49cce224206a04cdc33ab7e4b729dfeb&t=1798030578"
+ },
+ {
+  "id": 263,
+  "name": "泰山频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/263/c22bd61a847a4723bfd30ddbbd12a2ae/playlist.m3u8?k=e0f3606edb1dd858438bc9a39e6ff856&t=1798030578"
+ },
+ {
+  "id": 265,
+  "name": "东昌综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/265/19da11ac39484e54b18a2712f4a3b0f3/playlist.m3u8?k=3a4c4d4d771c3f1fb38b7415f726a708&t=1798030578"
+ },
+ {
+  "id": 267,
+  "name": "新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/267/d7d6e3a17d33406396e13b610c3fb0ce/playlist.m3u8?k=00b63590803c6276d3634b9dd88f6d08&t=1798030579"
+ },
+ {
+  "id": 269,
+  "name": "新闻综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/269/22b23cbf7fa6474188bba3bd92bb3cab/playlist.m3u8?k=e07ab5b4d798c7c1b01389d99e83603a&t=1798030579"
+ },
+ {
+  "id": 273,
+  "name": "嘉祥新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/273/4c52b53f0717420d9c73a418a0c96d4e/playlist.m3u8?k=7c1fc3e706faa1f4cf831da2fe4cef07&t=1798030579"
+ },
+ {
+  "id": 277,
+  "name": "沾化综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/277/c4f20a1409b742e68ebbc4baa4f23866/playlist.m3u8?k=332e23e5609ff55f5f533d7270c21f6d&t=1798030579"
+ },
+ {
+  "id": 279,
+  "name": "寿光综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/279/f62496a91e0f464facd66df3ac7a713a/playlist.m3u8?k=53663d9854f6959b43517ab6c70bc734&t=1798030579"
+ },
+ {
+  "id": 281,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/281/e03b233ea16a459cb2c8fc77e522ddb0/playlist.m3u8?k=eba3d25f06dc92ff18051328cf113c54&t=1798030579"
+ },
+ {
+  "id": 285,
+  "name": "坊子新闻综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/285/202304_1651887528174882816/playlist.m3u8?k=a88a59864995aa2e51c69643dcb2dc8a&t=1798030579"
+ },
+ {
+  "id": 289,
+  "name": "岚山电视频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/289/547a6d25776f4f76b27d64f945075683/playlist.m3u8?k=5b5e748ceefe5c091c8b31535f4708c2&t=1798030579"
+ },
+ {
+  "id": 293,
+  "name": "岱岳TV",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/293/03338daee33e47f4810595f18507c52a/playlist.m3u8?k=0b8fc89844e7bfc67014b850b1e4fef9&t=1798030579"
+ },
+ {
+  "id": 295,
+  "name": "崂山频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/295/a54b85aff0ef4d45bf606ef3c7884d3d/playlist.m3u8?k=54e67533bb63102c65f91d2dc9702d4a&t=1798030579"
+ },
+ {
+  "id": 299,
+  "name": "五莲综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/299/4ca3fa99444649faaea2a3c4f54510e0/playlist.m3u8?k=06977e517334b6053fa78e11b10350aa&t=1798030579"
+ },
+ {
+  "id": 301,
+  "name": "汶上综合频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/301/8fa2e7efd2fb46079bd305cecc58904d/playlist.m3u8?k=ba747dc565aaaf9daeb879bf40e3a471&t=1798030579"
+ },
+ {
+  "id": 303,
+  "name": "济铁频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/303/8876f9ea0ce6400d9b1e54a129ff1c0c/playlist.m3u8?k=7b32d0610e59f8ea2794f63c3aa2049b&t=1798030579"
+ },
+ {
+  "id": 305,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/305/6b3c364e18a348ed865f67eaf2cdb724/playlist.m3u8?k=91d86367691c8f00923a9383ad46ed57&t=1798030579"
+ },
+ {
+  "id": 345,
+  "name": "平邑综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/345/f37a13de51034a77b84dd84ba0570982/playlist.m3u8?k=fcb21db13ea87e9412da78688ec15a9a&t=1798030580"
+ },
+ {
+  "id": 353,
+  "name": "济铁频道",
+  "state": "",
+  "stream": "https://jsylivealone302.iqilu.com/jitie/jitie_tv01/index.m3u8?t=1798034180&k=e70ebe9f3b51fee3bb89fa55eb9c6e2f"
+ },
+ {
+  "id": 401,
+  "name": "淄博高新频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/401/8c7f569d59dc4ff9bef4deb47d6dbc05/playlist.m3u8?k=32fc6302b7ee8b04639125ec9b0b5c67&t=1798030581"
+ },
+ {
+  "id": 403,
+  "name": "电视频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/403/f8915ca36bb94058ba325969d63fd660/playlist.m3u8?k=8ed262d962780175ff6317e88b9262ab&t=1798030581"
+ },
+ {
+  "id": 421,
+  "name": "潍坊高新区",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/421/73c76d35421345028653ea23a53db553/playlist.m3u8?k=fe2608ca4cbe16bf4851aa6371e6e884&t=1798030582"
+ },
+ {
+  "id": 423,
+  "name": "综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/305/c663c037b5c345cdbe92a1e77e4c8710/playlist.m3u8?k=b3eb3926f53dc913bba8a1f94390034b&t=1798030582"
+ },
+ {
+  "id": 519,
+  "name": "新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/179/0d4aa29109194c9d8da23cc044614538/playlist.m3u8?k=c2dc54ab0140f4ef33015875516be189&t=1798030584"
+ },
+ {
+  "id": 537,
+  "name": "新闻综合",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/537/202304_1651887564107485184/playlist.m3u8?k=7a1e0dfbcf95ed1eb76bc395b8928b7c&t=1798030584"
+ },
+ {
+  "id": 623,
+  "name": "枣庄高新区",
+  "state": "",
+  "stream": "https://"
+ },
+ {
+  "id": 635,
+  "name": "新闻综合",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/635/695bc19784f6441e83c9eaee148e1f75/playlist.m3u8?k=45a42d2476cada651c32edd1d6d0b486&t=1798030586"
+ },
+ {
+  "id": 657,
+  "name": "新闻综合频道",
+  "state": "",
+  "stream": "https://live.dongyingnews.cn/537/202304_1651887564182982656/playlist.m3u8?k=0b853b753a60f78f1d75a3e0e7091ab6&t=1798030586"
+ },
+ {
+  "id": 672,
+  "name": "生活频道",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/227/fc4f8ec50d0b4a95a8b17d91c9bfec30/playlist.m3u8?k=c6d4aeb87abb28335aeed96220a63f7e&t=1798030586"
+ },
+ {
+  "id": 683,
+  "name": "甘肃卫视",
+  "state": "",
+  "stream": "https://alivealone302.litenews.cn/29/32c4fc9cbd4d43ee9d84d8a6348571aa/playlist.m3u8?k=d900c7e2de5aeff35f678b94718912a8&t=1798030586"
+ },
+ {
+  "id": 686,
+  "name": "新闻综合频道",
+  "state": 1,
+  "stream": "?k=2908652894842b1c787788b1bbf63f01&t=1798030586"
+ },
+ {
+  "id": 689,
+  "name": "新闻综合频道",
+  "state": 1,
+  "stream": "https://alivealone302.litenews.cn/689/bb172d92c0504c77948c3cee3a772e86/playlist.m3u8?k=38632d9f7e52df8f78f32fcbd845c721&t=1798030587"
+ }
+]

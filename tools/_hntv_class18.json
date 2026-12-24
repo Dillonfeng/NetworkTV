@@ -1,0 +1,24 @@
+[
+ {
+  "update_id": "",
+  "image": "",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "https://tvcdn.stream3.hndt.com/tv/5f2e8db68d814949a271a03aa4694244_transios/playlist.m3u8?wsSecret=a"
+  ],
+  "isprograms": 0,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "https://tvcdn.stream3.hndt.com/tv/5f2e8db68d814949a271a03aa4694244_transios/playlist.m3u8?wsSecret=a"
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "卫视备用",
+  "logo": "",
+  "time": "",
+  "live": "",
+  "cid": 191
+ }
+]

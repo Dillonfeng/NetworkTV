@@ -1,0 +1,200 @@
+[
+ {
+  "update_id": "",
+  "image": "/files/images/2018/05/15/1526368863431890.jpg",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://stream.hndt.com/hntv/hntv1/playlist.m3u8"
+  ],
+  "isprograms": 0,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   ""
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "hntv-1",
+  "logo": "",
+  "time": "",
+  "live": "",
+  "cid": 124
+ },
+ {
+  "update_id": "",
+  "image": "/files/images/2018/05/15/1526372436429086.jpg",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://stream.hndt.com/hntv/hntv2/playlist.m3u8"
+  ],
+  "isprograms": 0,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://stream.hndt.com/hntv/hntv2/playlist.m3u8"
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "hntv-2",
+  "logo": "",
+  "time": "",
+  "live": "",
+  "cid": 125
+ },
+ {
+  "update_id": "",
+  "image": "/files/images/2018/05/15/1526368981102181.jpg",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://stream.hndt.com/hntv/hntv3/playlist.m3u8"
+  ],
+  "isprograms": 0,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   ""
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "hntv-3",
+  "logo": "",
+  "time": "",
+  "live": "",
+  "cid": 126
+ },
+ {
+  "update_id": "",
+  "image": "/files/images/2018/05/15/1526372455222320.jpg",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://stream.hndt.com/hntv/hntv4/playlist.m3u8"
+  ],
+  "isprograms": 0,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://stream.hndt.com/hntv/hntv4/playlist.m3u8"
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "hntv-4",
+  "logo": "",
+  "time": "",
+  "live": "",
+  "cid": 127
+ },
+ {
+  "update_id": "",
+  "image": "/files/images/2018/05/15/1526369056451721.jpg",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://stream.hndt.com/hntv/hntv5/playlist.m3u8"
+  ],
+  "isprograms": 0,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://stream.hndt.com/hntv/hntv5/playlist.m3u8"
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "hntv-5",
+  "logo": "",
+  "time": "",
+  "live": "",
+  "cid": 128
+ },
+ {
+  "update_id": "",
+  "image": "/files/images/2018/05/15/1526369095936431.jpg",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://stream.hndt.com/hntv/hntv6/playlist.m3u8"
+  ],
+  "isprograms": 0,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   ""
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "hntv-6",
+  "logo": "",
+  "time": "",
+  "live": "",
+  "cid": 129
+ },
+ {
+  "update_id": "",
+  "image": "/files/images/2018/05/15/1526369117111282.jpg",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://stream.hndt.com/hntv/hntv7/playlist.m3u8"
+  ],
+  "isprograms": 0,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   ""
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "hntv-7",
+  "logo": "",
+  "time": "",
+  "live": "",
+  "cid": 130
+ },
+ {
+  "update_id": "",
+  "image": "/files/images/2018/05/15/1526369139935998.jpg",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://stream.hndt.com/hntv/hntv8/playlist.m3u8"
+  ],
+  "isprograms": 0,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   ""
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "hntv-8",
+  "logo": "",
+  "time": "",
+  "live": "",
+  "cid": 131
+ },
+ {
+  "update_id": "",
+  "image": "/files/images/2018/05/15/1526369157174561.jpg",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://stream.hndt.com/hntv/hntv9/playlist.m3u8"
+  ],
+  "isprograms": 0,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   ""
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "hntv-9",
+  "logo": "",
+  "time": "",
+  "live": "",
+  "cid": 132
+ }
+]

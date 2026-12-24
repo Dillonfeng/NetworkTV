@@ -1,0 +1,642 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>CETV4</title>
+<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+<meta name="keywords" content="" />
+<meta name="description" content="" />
+<meta name="baidu-site-verification" content="bbkTsS37Wd" />
+<link href="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//css/main_tf2016.css" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" href="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//css/site.css"/>
+<link rel="stylesheet" href="https://res.cetv.cn/assets/lib/dialog/style.css"/>
+<script type="text/javascript" src="https://res.cetv.cn/assets/js/jquery.js"></script>
+</head>
+<body id="page_cetv4">
+<div id="wrapper">
+<div id="header">
+<div class="top-bar">
+<h1 id="logo" style="display:block;"><a href="/" title="CETV" class="ie6_png32">
+</a></h1>
+<div>
+<ul id="member-login" class="login" style="display: block;">
+<li>
+<a href="javascript:;" class="login-btn">登录</a>
+<div class="login-box" id="login-box">
+<h3 class="title">
+<span class="icon">
+<img src="https://res.cetv.cn/a/10001/201807/eddc6fbca4404daf0d68f3d3e16d676d.png" alt="">
+</span>
+登录CETV账号
+<button class="close" id="close-login-dialog">×</button>
+</h3>
+<div class="hole-box">
+<div class="login-loading" id="login-loading">
+<img src="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//css/images/loading.gif" class="login-loading-image">
+</div>
+<div class="login-box-ipt-area" id="login-box-ipt" style="display: none;">
+<div class="form-area">
+<div class="h20"></div>
+<div class="form-row ipt-area">
+<label for="account" class="read-only">邮箱/手机号</label>
+<span class="icon icon-account"></span>
+<input type="text" class="ipt-txt account" id="account" autocomplete="off" placeholder="邮箱/手机号" />
+</div>
+<div class="h20"></div>
+<div class="form-row ipt-area">
+<label for="password" class="read-only">密码</label>
+<span class="icon icon-password"></span>
+<input type="password" class="ipt-txt password" id="password" autocomplete="off" placeholder="密码"/>
+</div>
+<div class="h20"></div>
+<div class="form-row ipt-area" id="captcha-box">
+<label for="password" class="read-only">验证码</label>
+<span class="icon icon-password"></span>
+<input type="text" class="ipt-txt captcha" id="captcha" autocomplete="off" placeholder="验证码"/>
+<span class="captcha-result" id="captcha-result"></span>
+<img src="/index/login/captcha" class="captcha-image" id="captcha-image" alt="">
+</div>
+<div class="h20" id="captcha-box-hr"></div>
+<div class="chk-area">
+<label class="remember-area elem-text">
+<input type="checkbox" id="remember" class="ipt-chk" />
+下次自动登录
+</label>
+<a href="/index/login/password" class="elem-text">忘记密码？</a>
+</div>
+<div class="h20"></div>
+<div class="btn-area">
+<p class="login-submit submit" id="submit">登录</p>
+<p class="login-submit loading" id="loading"><i class="fa fa-spinner fa-spin"></i></p>
+</div>
+<div class="h20"></div>
+<div class="txt-area">
+<p class="elem-text regist">还没账号？<a href="/index/login/regist">立即注册</a></p>
+</div>
+</div>
+<div class="social-login">
+<span class="text-title">其它登录方式</span>
+<div class="social-btns">
+<a href="/index/login/qq" class="icon icon-qq">QQ登录</a>
+<a href="/index/login/sina" class="icon icon-sina">新浪登录</a>
+<a href="/index/login/wechat" class="icon icon-wechat">微信登录</a>
+</div>
+</div>
+</div>
+<div class="login-box-quick-area" id="login-quick-box" style="display: none;">
+<div class="avatar">
+<img src="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//images/default.png" id="quick-image" alt="">
+</div>
+<p class="user-account" id="quick-nickname"></p>
+<p class="desc">点击头像快速登录</p>
+<div class="switch-btn">
+<a href="javascript:;" id="switch-account">切换账号</a>
+</div>
+</div>
+</div>
+</div>
+<script type="text/javascript" src="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//js/ie-placeholder.min.js"></script>
+<script type="text/javascript" src="https://res.cetv.cn/assets/lib/dialog/dialog.js"></script>
+<script type="text/javascript" src="https://res.cetv.cn/assets/lib/dialog/dialog-modal.js"></script>
+<script type="text/javascript" src="https://app.cetv.cn/assets/member/oauth.js"></script>
+<script>
+       //var isLogined = false,
+       var isLogined,
+        oauthConfig = {
+            'mode' : 'public',
+            'appUrl' : 'https://app.cetv.cn', // APP站点的URL
+            'noticeUrl' : 'http://www.centv.cn/index/login/notice', // 登录成功后，通知本站点登录的URL
+            'siteid' : '10001'
+        },
+         key = "6038ac1dbf7942e5",  // 密码加密的公钥
+         iv = "6038ac1dbf7942e5"; // 密码加密的公钥偏移量
+    </script>
+<script src="//res.cetv.cn/assets/js/aes.js"></script>
+<script type="text/javascript" src="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//js/member.js"></script>
+</li>
+<li><a href="/index/login/regist">注册</a></li>
+<li><a href="https://a.app.qq.com/o/simple.jsp?pkgname=cn.cetv.zgjy&fromcase=40003" target="_blank"><i class="icon-iphone"></i>下载</a></li> </ul>
+<div id="member-user" class="user" style="display: none;">
+<div class="thumb-area">
+<img src="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//images/default.png" alt="" class="user-thumb"/>
+<i class="down-tag"></i>
+</div>
+<div class="toggle-menu logined">
+<span class="rotate-tag"></span>
+<ul class="user-options">
+<li>
+<a href="/index/member/index">
+<i class="user-icon icon-user"></i>
+<span>个人中心</span>
+</a>
+</li>
+<li>
+<a target="_blank" title="公众号" href="/media/login">
+<i class="user-icon icon-ctmedia"></i>
+<span>公众号公众号</span>
+</a>
+</li>
+<li>
+<a href="/index/login/edit" target="_blank">
+<i class="user-icon icon-setting"></i>
+<span>云账号设置</span>
+</a>
+</li>
+<li>
+<a href="javascript:;" id="logout-btn">
+<i class="user-icon icon-logout"></i>
+<span>退出登录</span>
+</a>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="search-box" data-id="" style="display:block;">
+<form action="/s" name="search" method="get">
+<input type="text" name="wd" id="wd" value="" autocomplete="on" placeholder="请输入关键字" class="search-inp"/>
+<input type="submit" id="search-btn" class="search-btn" value="" />
+</form>
+</div>
+</div>
+<div class="nav-bar" data-id="60">
+<div class="nav">
+<ul>
+<li>
+<a class="pv-nav-stat" data-cid="1" data-type="template" href="http://www.centv.cn" class="page_">首页</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="34" data-type="list" href="http://www.centv.cn/xinwen/index.html" class="page_xinwen">新闻</a>
+<div class="nav-bar-child">
+<div class="nav">
+<ul>
+<li><a class="pv-nav-stat" data-cid="114" data-type="list" href="http://www.centv.cn/yaowen114/index.html">要闻资讯</a></li>
+<li><a class="pv-nav-stat" data-cid="120" data-type="list" href="http://www.centv.cn/shendu120/index.html">热点聚焦</a></li>
+<li><a class="pv-nav-stat" data-cid="40" data-type="template" href="http://www.centv.cn/pinglun/index.html">教育热评</a></li>
+<li><a class="pv-nav-stat" data-cid="123" data-type="list" href="http://www.centv.cn/difang123/index.html">教育综合</a></li>
+<li><a class="pv-nav-stat" data-cid="46" data-type="list" href="http://www.centv.cn/zgjybd/index.html">全国教育新闻联播</a></li>
+<li><a class="pv-nav-stat" data-cid="48" data-type="list" href="http://www.centv.cn/esj/index.html">e视界</a></li>
+<li><a class="pv-nav-stat" data-cid="50" data-type="list" href="http://www.centv.cn/caj/index.html">长安街</a></li>
+<li><a class="pv-nav-stat" data-cid="52" data-type="list" href="http://www.centv.cn/jiaoyuxinwenzhibojian/index.html">乐龄新闻直播间</a></li>
+<li><a class="pv-nav-stat" data-cid="628" data-type="list" href="http://www.centv.cn/15djyxwzbj/index.html">15点教育新闻直播间</a></li>
+<li><a class="pv-nav-stat" data-cid="629" data-type="list" href="http://www.centv.cn/17djyxwzbj/index.html">17点教育新闻直播间</a></li>
+<li><a class="pv-nav-stat" data-cid="929" data-type="list" href="http://www.centv.cn/etzx/index.html">e体资讯</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="54" data-type="list" href="http://www.centv.cn/cetv1/index.html" class="page_cetv1">CETV1</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="84" data-type="template" href="http://www.centv.cn/cetv2/index.html" class="page_cetv2">CETV2</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="58" data-type="list" href="http://www.centv.cn/cetv3/index.html" class="page_cetv3">CETV3</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="60" data-type="list" href="http://www.centv.cn/cetv4/index.html" class="page_cetv4">CETV4</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="62" data-type="list" href="http://www.centv.cn/zqjy/index.html" class="page_zqjy">CETV早期教育</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="64" data-type="link" href="http://www.centv.cn/ztgd" target="_blank" class="page_wenti">专题</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="675" data-type="link" href="http://www.centv.cn/zgjybd/index.html" target="_blank" class="page_qgjyxwlb">全国教育新闻联播</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="680" data-type="link" href="http://www.centv.cn/jiaoyuxinwenzhibojian/index.html" target="_blank" class="page_zbzr@n">教育新闻直播间</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="690" data-type="link" href="http://www.centv.cn/esj" target="_blank" class="page_zgm">e视界</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="676" data-type="link" href="http://www.centv.cn/caj/index.html" target="_blank" class="page_caj676">长安街</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="930" data-type="link" href="http://www.centv.cn/etzx/index.html" target="_blank" class="page_etzx930">e体资讯</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="683" data-type="link" href="http://www.centv.cn/z/388787/" target="_blank" class="page_tbkc">育见</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="677" data-type="link" href="https://www.centv.cn/z/532102/" target="_blank" class="page_tpgj">大视节</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="66" data-type="link" href="https://www.centv.cn/2026gkgzcs" target="_blank" class="page_shuhua">高招升学</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="681" data-type="link" href="http://www.centv.cn/z/383197/" target="_blank" class="page_xmtzy681">职教中国</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="70" data-type="link" href="http://www.centv.cn/z/434660/" target="_blank" class="page_guoxue">青少年足球</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="78" data-type="link" href="http://www.centv.cn/z/480610/" target="_blank" class="page_vrvr">一堂好戏</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="68" data-type="link" href="https://www.centv.cn/z/555031/" target="_blank" class="page_jiankang">家庭教育</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="687" data-type="link" href="http://www.centv.cn/z/323359/" target="_blank" class="page_qcgh">青春歌会</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="792" data-type="link" href="http://www.centv.cn/z/371380/" target="_blank" class="page_qcxly">青春训练营</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="679" data-type="link" href="http://www.centv.cn/z/352541/" target="_blank" class="page_yzwn">一职为你</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="1274" data-type="link" href="http://www.centv.cn/z/457796/" target="_blank" class="page_jycmyj1274">教育传媒研究</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="74" data-type="link" href="http://www.centv.cn/z/316976/" target="_blank" class="page_xiehui">中国教育电视协会</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="1444" data-type="link" href="https://www.centv.cn/z/611605/" target="_blank" class="page_cggg">采购公告</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="565" data-type="link" href="http://www.cetv.cn" target="_blank" class="page_gycetv">关于CETV</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="1298" data-type="link" href="http://www.cetv.cn/channels/zcrjs.html" target="_blank" class="page_ctevzcr">CETV主持人</a>
+</li>
+<li>
+<a class="pv-nav-stat" data-cid="76" data-type="link" href="http://www.centv.cn/p/325000.html" target="_blank" class="page_qingshao">联系我们</a>
+</li>
+</ul>
+</div>
+</div>
+<input type="hidden" name="alias" value="cetv4" id="alias"/>
+</div>
+<div id="main">
+<!—# CETV顶部海报 #—>
+<div class="ad-box"><a href="http://www.centv.cn/cetv4" target="_blank"><img src="https://res.cetv.cn/a/10001/202311/ff201dd442652b6746f468db6a203771.jpg" width="1100" height="160"></a></div>
+<div class="col video">
+<span style="display:none">60</span>
+<div class="play-box player">
+<iframe class="play_iframe" src="http://video.cetv.cn/fs/editor/20261020/1b7/1b705b67-686a-4420-89b5-1163e1f52c91_split_1792497419.mp4" allowfullscreen frameborder="0" width="100%" height="100%"></iframe>
+</div>
+<div class="play-list" style="position: relative;">
+<ul class="play-list-tab change_tab">
+<li class="on" style="width: 100%;"><a href="javascript:;">推荐视频</a></li>
+</ul>
+<div class="play-list1 change_list">
+<ul class="play-list2-ul ul">
+<li data-vsrc="http://video.cetv.cn/fs/editor/20261020/1b7/1b705b67-686a-4420-89b5-1163e1f52c91_split_1792497419.mp4" data-vid="327081" data-thumb="http://img.cetv.cn/a/10001/202610/58161bd8d85e1fe85aa8194a66a5fe48.jpg" class="click_play">2026年世界沙滩冲刺总决赛在山东青岛开赛</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20261020/GSmlkiDW.mp4" data-vid="327079" data-thumb="http://img.cetv.cn/a/10001/202610/f493258441ca713199f54935d2476cea.jpg" class="click_play">2026世界网联世界网球巡回赛青少年年终总决赛抽签仪式举行</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20261020/QySxOQom.mp4" data-vid="327074" data-thumb="http://img.cetv.cn/a/10001/202610/ed995bf9a119dcb852cf52c069242741.jpg" class="click_play">田径赛场齐发力 米娜 何珊珊亚残运会各夺一金</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20261020/KmbHyieN.mp4" data-vid="327075" data-thumb="http://img.cetv.cn/a/10001/202610/20e68669d60efbf2f977786a77a2a092.jpg" class="click_play">亚运载誉归来 星城再展锋芒</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20261020/DmwzpndU.mp4" data-vid="327071" data-thumb="http://img.cetv.cn/a/10001/202610/f8c6d772b8b8f0fb9d014325c3f6cf3d.jpg" class="click_play">U17女足世界杯：中国队完胜肯尼亚迎“开门红”</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20261019/QTYcDsgR.mp4" data-vid="326971" data-thumb="http://img.cetv.cn/a/10001/202610/caeaf299bff91552856205e607b24c50.jpg" class="click_play">“10后”小将包揽中国攀岩联赛邯郸站三项冠军</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20261019/LCDGdNor.mp4" data-vid="326966" data-thumb="http://img.cetv.cn/a/10001/202610/f1d7b873f1694aa255e04570712623a1.jpg" class="click_play">2026年国际中体联足球世界杯苏州启幕</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260902/FAscQbxc.mp4" data-vid="321899" data-thumb="http://img.cetv.cn/a/10001/202609/adea8d194f193a3a357c9a3f62d9d8f5.jpg" class="click_play">世界潜联首届美人鱼潜水世界杯落幕</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260902/zTfxvEYB.mp4" data-vid="321898" data-thumb="http://img.cetv.cn/a/10001/202609/253d43fba55934807f767fc7c670055d.jpg" class="click_play">2026海峡杯女子菁英赛天津启动</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260902/fdxQwQrV.mp4" data-vid="321896" data-thumb="http://img.cetv.cn/a/10001/202609/1f34d491981eb9907cffabd2a9822bb5.jpg" class="click_play">新学期开启 第一节体育课怎么上？</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260902/PNcLnZoa.mp4" data-vid="321893" data-thumb="http://img.cetv.cn/a/10001/202609/600c34aa57ffebfa4d2a2e648e8d765e.jpg" class="click_play">中国攀岩队备战亚运会：毫秒之争 张弛之间</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260902/pEUnTTkG.mp4" data-vid="321890" data-thumb="http://img.cetv.cn/a/10001/202609/0b21d70cc7059a9553790389ad85ddac.jpg" class="click_play">足协杯半决赛席位三席落定 最后一张门票今晚揭晓</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260901/HBVepQPe.mp4" data-vid="321821" data-thumb="http://img.cetv.cn/a/10001/202609/e96c4710acd5cc1af71c5e49f9a0966a.jpg" class="click_play">2026第十一届长城杯国际青少年足球邀请赛闭幕</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260901/RGmftujV.mp4" data-vid="321820" data-thumb="http://img.cetv.cn/a/10001/202609/0102f95f4e0be0fb579520276535a3c5.jpg" class="click_play">亚洲大洋洲大金属地掷球锦标赛 中国队斩获7金4银创历史最佳</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260901/ALjJFzhn.mp4" data-vid="321819" data-thumb="http://img.cetv.cn/a/10001/202609/999d80d764479a9e886acc50c2113441.jpg" class="click_play">2026年中国残奥羽毛球国际积分赛在北京举行</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260901/shIVPgwC.mp4" data-vid="321813" data-thumb="http://img.cetv.cn/a/10001/202609/c47570686638881cf8b09f413c0ed237.jpg" class="click_play">青少年赛事火热 赛场见证成长</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260901/LpwKANTq.mp4" data-vid="321812" data-thumb="http://img.cetv.cn/a/10001/202609/46273d0e14bc4561d65810f6f6d981d0.jpg" class="click_play">中国男排：赴九月之约 向更高处行</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260901/KlyNsQFv.mp4" data-vid="321808" data-thumb="http://img.cetv.cn/a/10001/202609/fab630744eb7f8a85c8011cd069a2574.jpg" class="click_play">男篮世预赛：中国男篮险胜黎巴嫩队 收获第二阶段两连胜</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260831/KObRQmOK.mp4" data-vid="321698" data-thumb="http://img.cetv.cn/a/10001/202608/37f2b448733f31b1516419967b0862b3.jpg" class="click_play">数字赋能 虚拟体育让运动更加多元</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260831/noLTLesI.mp4" data-vid="321694" data-thumb="http://img.cetv.cn/a/10001/202608/a5110859a0c2c7431182e24f392597eb.jpg" class="click_play">男篮世预赛：中国男篮今晚迎关键一战</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260330/qMOKXlCH.mp4" data-vid="306576" data-thumb="http://img.cetv.cn/a/10001/202603/f33d97d81b58347594aa4c5c505ec2f6.jpg" class="click_play">止步亚冠八强 武汉女足蓄力再出发</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260329/qjZeJDYg.mp4" data-vid="306354" data-thumb="http://img.cetv.cn/a/10001/202603/d7c9836dc7f78d7a4df1542215297c6f.jpg" class="click_play">2026粤港青少年足球邀请赛在佛山开幕</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260329/HyUWHbnt.mp4" data-vid="306346" data-thumb="http://img.cetv.cn/a/10001/202603/a7b5a207944e22da78ed9ac5808ddb4e.jpg" class="click_play">西安国际青年足球锦标赛：U23国足1-1战平朝鲜U23男足</li>
+<li data-vsrc="http://video.cetv.cn/fs/transcode/20260415/39e/408640-1776242922-transv.mp4" data-vid="308716" data-thumb="http://img.cetv.cn/a/10001/202603/bad65934fd0a68a1cddab2eec2d704b0.jpg" class="click_play">活力校园 “足”够精彩</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260328/qJhotaMW.mp4" data-vid="306298" data-thumb="http://img.cetv.cn/a/10001/202603/1fffc2dbaaa9b05df663135ece2cd2f8.jpg" class="click_play">20260328【图说体育】</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260304/fbSzLhaq.mp4" data-vid="303752" data-thumb="http://img.cetv.cn/a/10001/202603/c82b2eebe5d887b754a720bc5c1a022b.jpg" class="click_play">2026年女足亚洲杯：中国女足迎来“开门红”</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260303/nZgFWhOc.mp4" data-vid="303669" data-thumb="http://img.cetv.cn/a/10001/202603/6f7c3310a38fb1cb817145cbd23e2615.jpg" class="click_play">中国女足亚洲杯卫冕之旅“开门红”</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260302/SLZeckFt.mp4" data-vid="303544" data-thumb="http://img.cetv.cn/a/10001/202603/18bbec4cb94b52c4374c5b5518f4bcbc.jpg" class="click_play">女足亚洲杯：中国队举行赛前新闻发布会</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260302/XsKgyonS.mp4" data-vid="303537" data-thumb="http://img.cetv.cn/a/10001/202603/2eaeb1ca79e51a93bf4d99aeddde7724.jpg" class="click_play">轮椅冰壶改变命运 陈建新第三次出征冬残奥会</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260302/HrOaVFSX.mp4" data-vid="303538" data-thumb="http://img.cetv.cn/a/10001/202603/9bc751316dbc9ef40de2dfc37eba3eb2.jpg" class="click_play">无锡市北女篮勇夺省赛亚军 连续两年晋级全国东区赛</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260302/BporCsIf.mp4" data-vid="303534" data-thumb="http://img.cetv.cn/a/10001/202603/298044d53b04ca861aa90787d1e4058c.jpg" class="click_play">11分逆转 中国男篮取得世界杯预选赛两连胜</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260302/XlQgAmWU.mp4" data-vid="303530" data-thumb="http://img.cetv.cn/a/10001/202603/57df1c3c6c1488fad116d13d5a40f843.jpg" class="click_play">2026年群众体育工作部署九大重点任务</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260301/EALNBnZp.mp4" data-vid="303478" data-thumb="http://img.cetv.cn/a/10001/202603/0bf1f640805164abab5e8660e8a412ce.jpg" class="click_play">王楚钦 孙颖莎领衔澳门世界杯国乒参赛名单</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260301/BDcWijQv.mp4" data-vid="303477" data-thumb="http://img.cetv.cn/a/10001/202603/36663bb956fe9c93338ece15259fdec5.jpg" class="click_play">广州今年将举办超800场赛事活动</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260301/uedhdwnB.mp4" data-vid="303476" data-thumb="http://img.cetv.cn/a/10001/202603/08bb036fd6804f657b1b0a0b0d0f8691.jpg" class="click_play">北京国安夺得2026中国足协超级杯冠军</li>
+<li data-vsrc="http://video.cetv.cn/fs/editor/20260301/ae0/ae0e74f6-a8f0-4edc-88df-9ed0fbb60790_split_1772373683.mp4" data-vid="303479" data-thumb="http://img.cetv.cn/a/10001/202603/a07debea98f1b8550003a35d63301689.jpg" class="click_play">全国体育系统安全生产工作会在京召开</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260213/sAketqWR.mp4" data-vid="302578" data-thumb="http://img.cetv.cn/a/10001/202602/236f9ebd88970e2ea20af2b5aacc7bc6.jpg" class="click_play">米兰冬奥燃激情 假期学子尽享冰雪乐</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260213/JgcFIPdJ.mp4" data-vid="302573" data-thumb="http://img.cetv.cn/a/10001/202602/4aa30accfd1f55f0db5913354fc39292.jpg" class="click_play">20260213图说体育</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260213/gGwryUZk.mp4" data-vid="302570" data-thumb="http://img.cetv.cn/a/10001/202602/29f51aa7bd63c4f8b65053bfebd2659f.jpg" class="click_play">米兰冬奥会项目：自由式滑雪U型场地技巧</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260213/MoiRkXCv.mp4" data-vid="302568" data-thumb="http://img.cetv.cn/a/10001/202602/3c0bd8896ffa801c1c679255e3488c04.jpg" class="click_play">孙龙短道速滑摘银 中国军团多点突破</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260212/ETUxLXWX.mp4" data-vid="302514" data-thumb="http://img.cetv.cn/a/10001/202602/e2e2b427ff72f0dcb874ed5d03785b04.jpg" class="click_play">470秒！中国火箭成功回收</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260212/lpNbxsYF.mp4" data-vid="302516" data-thumb="http://img.cetv.cn/a/10001/202602/214f1a6813da7f144db47d48babdf3c2.jpg" class="click_play">中国智慧点亮米兰冬奥会</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260212/jTpKjYTW.mp4" data-vid="302507" data-thumb="http://img.cetv.cn/a/10001/202602/aaf2d9f7ce8ccbc3d4c98928ca0e286a.jpg" class="click_play">米兰冬奥赛场再现“中国印” 中医理疗如何助力运动康复？</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260212/iGKWseqt.mp4" data-vid="302500" data-thumb="http://img.cetv.cn/a/10001/202602/7cccebf5769a543860a911bfafb62434.jpg" class="click_play">米兰冬奥会项目：单板滑雪U型场地技巧</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260126/rtJFEjim.mp4" data-vid="301142" data-thumb="http://img.cetv.cn/a/10001/202601/29a293ebdb2ae22e20c149d5d2de2c78.jpg" class="click_play">“冰雪赛车”燃动“尔滨”冰雪</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260126/mchQtBUl.mp4" data-vid="301149" data-thumb="http://img.cetv.cn/a/10001/202601/e056e8e6681af11583f3146d7ee05d8d.jpg" class="click_play">2025中国围棋甲级联赛收官</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260126/rqkrDGOy.mp4" data-vid="301147" data-thumb="http://img.cetv.cn/a/10001/202601/774f95c2dcb538ba8b8b05d7626704f2.jpg" class="click_play">谷爱凌：用苦练定义强者</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260126/iVyjclWb.mp4" data-vid="301141" data-thumb="http://img.cetv.cn/a/10001/202601/8a8398dc0cd5b5a66d968a6d52bc7fa9.jpg" class="click_play">民族原创运动“脚斗娃”成校园体育“新宠”</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260126/sIDdagEH.mp4" data-vid="301136" data-thumb="http://img.cetv.cn/a/10001/202601/0169406f8e0585bdf098ca87a1190c8e.jpg" class="click_play">“人人都是体育工作者”：跨界执教“体”验新招</li>
+<li data-vsrc="http://video.cetv.cn/fs/livecut/20260126/DTUBBlNz.mp4" data-vid="301135" data-thumb="http://img.cetv.cn/a/10001/202601/ba54c21bc227b12d449434aa6b6946b1.jpg" class="click_play">探讨青少年棒球成长通路 软式棒垒球论坛在杭州举行</li>
+</ul>
+</div>
+</div>
+<div class="f-r bar" style="display:block;">
+<div class="arrow"></div>
+</div>
+</div>
+<div class="col">
+<div class="cetv-tv">
+<h2 class="new-tit"><strong>频道栏目</strong><div id="pd_nav" style="display:none;float:right"><span class="arrow-left"></span><span class="arrow-right"></span></div></h2>
+<div id="pd_1" class="cetv-tv2 cetv-tv4" style="height: 428px;">
+<dl>
+<dt><a href="http://www.centv.cn/z/412009" target="_blank"><img src="http://img.cetv.cn/a/10001/202112/c0a766c0dfffa8d421988b182fa10184.jpeg"></a></dt>
+<dd><a href="http://www.centv.cn/z/412009" target="_blank">e体资讯</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/502930/" target="_blank"><img src="https://res.cetv.cn/a/10001/202404/e501982b05c7eb1ac390ae864207fdb0.jpg"></a></dt>
+<dd><a href="http://www.centv.cn/z/502930/" target="_blank">绿茵青春</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/371380" target="_blank"><img src="http://img.cetv.cn/a/10001/202009/a12158a937fd1dfbc5aff20ea006604a.jpeg"></a></dt>
+<dd><a href="http://www.centv.cn/z/371380" target="_blank">青春训练营——体教融合公开课</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/482601" target="_blank"><img src="http://img.cetv.cn/a/10001/202310/80f9cf60c626da4ac10ff27c54e33e12.png"></a></dt>
+<dd><a href="http://www.centv.cn/z/482601" target="_blank">冠军食堂</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/482595" target="_blank"><img src="http://img.cetv.cn/a/10001/202310/c127967b046952df2872e2c29c926c26.png"></a></dt>
+<dd><a href="http://www.centv.cn/z/482595" target="_blank">体谈</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/488301" target="_blank"><img src="http://img.cetv.cn/a/10001/202311/dd3b1a5b5b0204d0fac1fe07a24bea80.jpeg"></a></dt>
+<dd><a href="http://www.centv.cn/z/488301" target="_blank">《荣耀时刻》</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/424628" target="_blank"><img src="http://img.cetv.cn/a/10001/202204/3f97669e96eebc6fdaef626b6ebee45e.png"></a></dt>
+<dd><a href="http://www.centv.cn/z/424628" target="_blank">金牌体育课</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/p/433833.html" target="_blank"><img src="http://img.cetv.cn/a/10001/202207/08c09c48a5a8dbbab33c21f29b89656b.png"></a></dt>
+<dd><a href="http://www.centv.cn/p/433833.html" target="_blank">职教中国</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/534497" target="_blank"><img src="http://img.cetv.cn/a/10001/202412/9466e33db3c3375ad682de73eb20703f.jpg"></a></dt>
+<dd><a href="http://www.centv.cn/z/534497" target="_blank">《数字体育潮》</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/534340" target="_blank"><img src="http://img.cetv.cn/a/10001/202412/d2e0d83146b2b005fc88c66c276c9f0c.jpg"></a></dt>
+<dd><a href="http://www.centv.cn/z/534340" target="_blank">《安全动起来》</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/538323" target="_blank"><img src="http://img.cetv.cn/a/10001/202502/a4ae9655b70e8364865cab1cf8bc3486.jpg"></a></dt>
+<dd><a href="http://www.centv.cn/z/538323" target="_blank">《疾风少年》</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/502754" target="_blank"><img src="http://img.cetv.cn/a/10001/202403/19f7cb2cfc87052b5e098de474a43df2.jpg"></a></dt>
+<dd><a href="http://www.centv.cn/z/502754" target="_blank">闪亮的职教</a></dd>
+</dl>
+</div>
+<div id="pd_2" class="cetv-tv2 cetv-tv4" style="height: 428px;display:none;">
+<dl>
+<dt><a href="http://www.centv.cn/z/502669" target="_blank"><img src="http://img.cetv.cn/a/10001/202403/e5aef752d93db3edcb0bc188b33bcd7a.jpg"></a></dt>
+<dd><a href="http://www.centv.cn/z/502669" target="_blank">匠心引路人</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/513821" target="_blank"><img src="http://img.cetv.cn/a/10001/202406/f14ca78bed617fc5e851e80045bf93be.png"></a></dt>
+<dd><a href="http://www.centv.cn/z/513821" target="_blank">闪耀职教</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/441013" target="_blank"><img src="https://res.cetv.cn/a/10001/202210/11f8cab5f84b709fa61e08d5d87da356.jpeg"></a></dt>
+<dd><a href="http://www.centv.cn/z/441013" target="_blank">风帆</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/436075/" target="_blank"><img src="https://res.cetv.cn/a/10001/202211/b46d114e45b8315b9eda04492ed158d2.png"></a></dt>
+<dd><a href="http://www.centv.cn/z/436075/" target="_blank">一带一路职教行</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/419071" target="_blank"><img src="http://img.cetv.cn/a/10001/202202/585473445529b7a52a630b6a165f3cd8.png"></a></dt>
+<dd><a href="http://www.centv.cn/z/419071" target="_blank">走进冬奥</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/p/399716.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202209/d5be6063452810c75964a9e92dab9a69.png"></a></dt>
+<dd><a href="http://www.centv.cn/p/399716.html" target="_blank">梦开始的地方</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/427643" target="_blank"><img src="http://img.cetv.cn/a/10001/202205/2d02b22a2f4daee932038c899339ffa2.jpg"></a></dt>
+<dd><a href="http://www.centv.cn/z/427643" target="_blank">体教融合在行动</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/z/397683" target="_blank"><img src="http://img.cetv.cn/a/10001/202106/73759a34fcd0dfa443eb96fada3d3c69.jpg"></a></dt>
+<dd><a href="http://www.centv.cn/z/397683" target="_blank">《走近冬奥》</a></dd>
+</dl>
+</div>
+<!—# CETV广告 #—>
+<div class="ad-box" style="float:right;margin-top: 20px;margin-bottom:0;"><a href="http://www.centv.cn/cetv4/index.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202311/bb6ae1a9f4ab37e4efb377e41b7afedd.jpeg" width="725" height="100"></a></div>
+</div>
+<div class="cetv-p3 cetv-p32 focus_con">
+<ul class="new-list cetv1-topic">
+<!—# CETV中部海报 #—>
+<li class="focus_item"><a href="http://www.centv.cn/p/487996.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202312/d4e52c3d5e80e6eedd91aaaef55bdfe2.jpg" width="352" height="533"></a></li>
+<li class="focus_item" style="display:none;"><a href="http://www.centv.cn/p/487995.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202312/7fa1a915fa8918889ddaa5ec2502702d.jpg" width="352" height="533"></a></li>
+<li class="focus_item" style="display:none;"><a href="http://www.centv.cn/p/486940.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202312/3cd1ee4395ce87b146c5e57003fec99f.jpg" width="352" height="533"></a></li>
+<li class="focus_item" style="display:none;"><a href="http://www.centv.cn/p/486939.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202312/ed361dae0dd84d3ddfd63a3e7625c593.jpg" width="352" height="533"></a></li>
+<li class="focus_item" style="display:none;"><a href="http://www.centv.cn/p/486396.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202312/6df3bf8c1233c62327243fe69ed3dff2.jpg" width="352" height="533"></a></li>
+<li class="focus_item" style="display:none;"><a href="http://www.centv.cn/p/486394.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202312/648366c3e5b4002acd780bd485d4ca11.jpg" width="352" height="533"></a></li>
+</ul>
+<ul class="focus-dot focus_dot" style="margin-top: -30px;">
+<li class="on"></li>
+<li></li>
+<li></li>
+<li></li>
+<li></li>
+<li></li>
+</ul>
+<div class="focus_pg"><a href="javascript:;" class="sider_change" data-type="prev"></a><a href="javascript:;" class="sider_change" data-type="next"></a></div>
+</div>
+</div>
+<div class="col">
+<h2 class="new-tit"><strong><a href="/cetv4hd">活动<i class="gt">&gt;</i></a></strong></h2>
+<div class="cetv-tv">
+<div class="cetv-tv1">
+<a href="http://www.centv.cn/cetv4hd/p/570789.html" target="_blank">
+<dl>
+<dt><img src="https://res.cetv.cn/a/10001/202512/1b3a404c600201bf798ab7978c5c3d66.jpeg"></dt>
+<dd>
+<h3>神舟二十号返回舱受损细节公布</h3>
+</dd>
+</dl>
+</a>
+</div>
+<div class="cetv-tv2">
+<dl>
+<dt><a href="http://www.centv.cn/cetv4hd/p/570790.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202512/4458b12d296e550417c62127bbcaf369.jpeg"></a></dt>
+<dd><a href="http://www.centv.cn/cetv4hd/p/570790.html" target="_blank">“明谕琉球国王敕”展出：琉球曾是中国藩属！</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/cetv4hd/p/570791.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202512/681bcd68ccb12266623273b4f10bf9bb.jpeg"></a></dt>
+<dd><a href="http://www.centv.cn/cetv4hd/p/570791.html" target="_blank">打破55项影史纪录！网友为什么称《疯狂动物城2》“拧巴内耗必看”？</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/cetv4hd/p/570792.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202512/c2e5d0f8a76020aca70d2fc0bb7eb721.jpeg"></a></dt>
+<dd><a href="http://www.centv.cn/cetv4hd/p/570792.html" target="_blank">【学习贯彻党的二十届四中全会精神】丨一体推进教育科技人才发展</a></dd>
+</dl>
+<dl>
+<dt><a href="http://www.centv.cn/cetv4hd/p/570793.html" target="_blank"><img src="https://res.cetv.cn/a/10001/202512/d75e990c3f995cf0420631ba1bcc2c83.jpeg"></a></dt>
+<dd><a href="http://www.centv.cn/cetv4hd/p/570793.html" target="_blank">香港特区政府举行悼念活动</a></dd>
+</dl>
+</div>
+</div>
+<div class="cetv-hot" style="margin-top: -19px;">
+<ul class="new-list">
+<li><a href="http://www.centv.cn/cetv4hd/p/570794.html" target="_blank">榕江村民为香港捐款：别人帮过我们，现在换我帮别人了</a></li>
+<li><a href="http://www.centv.cn/cetv4hd/p/570795.html" target="_blank">骄傲！2025全国"最美教师"揭晓，这两位来自北京！</a></li>
+<li><a href="http://www.centv.cn/cetv4hd/p/570796.html" target="_blank">【学习贯彻党的二十届四中全会精神】学校体育有大动作！五部门联合发文</a></li>
+<li><a href="http://www.centv.cn/cetv4hd/p/570797.html" target="_blank">一夜过去，香港大埔火灾救援最新消息！</a></li>
+<li><a href="http://www.centv.cn/cetv4hd/p/570798.html" target="_blank">高层起火向上跑还是向下跑？记住这些，危急时刻能救命！</a></li>
+<li><a href="http://www.centv.cn/cetv4hd/p/570799.html" target="_blank">家人中招怎么办？流感高发，中西医结合最全攻略！</a></li>
+</ul>
+</div>
+</div>
+<div class="col">
+<h2 class="new-tit"><strong>主持人</strong></h2>
+<div class="cetv-tv2 cetv-tv6">
+<!—# CETV1主持人 #—>
+</div>
+</div>
+<!—# CETV广告1 #—>
+</div>
+<div id="footer">
+<ul>
+<li><a href="http://www.cetv.cn" target="_blank">关于CETV</a></li>
+<li><a href="http://www.centv.cn/p/281482.html" target="_blank">网站声明</a></li>
+<li><a href="http://www.centv.cn/p/281484.html" target="_blank">广告服务</a></li>
+<li><a href="http://www.centv.cn/p/281486.html" target="_blank">合作加盟</a></li>
+<li><a href="http://www.centv.cn/p/325000.html" target="_blank">联系我们</a></li>
+<li><a href="http://www.centv.cn/p/495367.html" target="_blank">企业查询</a></li>
+</ul>
+<p>中国教育电视台版权所有</p>
+<p>国家互联网信息办公室准许从事互联网新闻信息服务业务的网站<br>主办：中国教育电视台 | 互联网新闻信息服务许可证编号：10120170081</p>
+<p>违法和不良信息举报：cetvqmt@cetv.cn</p>
+<p>2017 中国教育电视台 网络视听许可证0108262号</p>
+<p><a href="https://beian.miit.gov.cn/" target="_blank" style="color:#797979">京ICP备10056327号-3</a> | 京公网安备1101020030
+<br><span style="display: none;">10056327</span>
+</p>
+</div>
+<script type="text/javascript" src="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//js/new_cc.js?t=3"></script>
+<script type="text/javascript">
+    var shareVariable = {
+        sid: '10001',
+        aid: '0',
+        cid: '0',
+        suffix: '.cetv.cn'
+    };
+    window.TJ = 'http://tj.cetv.cn/tj.gif';
+
+    (function() {
+        var unique = (function () {
+            var time= (new Date()).getTime()+'-', i=0;
+            return function () {
+                return time + (i++);
+            }
+        })();
+        var imgLog = function (url) {
+            var data = window['imgLogData'] || (window['imgLogData'] = {});
+            var img = new Image();
+            var uid = unique();
+            img.onload = img.onerror = function () {//销毁一些对象
+                img.onload = img.onerror = null;
+                img = null;
+                delete data[uid];
+            };
+            img.src = url + '&_uid=' + uid;
+        };
+        var src = window.TJ + '?sid=' + shareVariable.sid + '&cid=' + shareVariable.cid + '&aid=' + shareVariable.aid + '&url='+location.href;
+        imgLog(src);
+        
+        //var src = window.TJ + '?sid=' + shareVariable.sid + '&cid=' + shareVariable.cid + '&aid=' + shareVariable.aid + '&url='+location.href;
+        //$.get(src);
+
+        // var imgLog = function (url) {
+        //     var img = new Image();
+        //     img.onload = img.onerror = function () {//销毁一些对象
+        //         img.onload = img.onerror = null;
+        //         img = null;
+        //     };
+        //     img.src = url;
+        // };
+        // 聚合页面统计代码
+        $('.pv-nav-stat').click(function () {
+	    var sid = '10001'
+	    var aid = -1
+	    var cid = $(this).data('cid')
+            var type = $(this).data('type')
+            var url = $(this).prop('href')
+            if (!url) return
+	    var src = window.TJ + '?sid=' + sid + '&cid=' + cid + '&aid=' + aid + '&action=pv' + '&url='+url + '&type=pc'
+	    imgLog(src);
+	    return true
+        })
+    })();
+</script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?96883f0b40f94e2cba06134b4b0f8404";
+  var s = document.getElementsByTagName("script")[0]; 
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</div>
+<script type="text/javascript" src="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//js/common.js"></script>
+<script type="text/javascript" src="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//js/stream2.js"></script>
+<script type="text/javascript" src="https://res.cetv.cn/assets/js/date-format.js"></script>
+<script type="text/javascript" src="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//js/nicescroll/jquery.nicescroll.min.js"></script>
+<script>
+                    //$v_id 对应的是分类id 
+    //$v_id 对应的是分类id 
+    window.content = {"id":"188","type":"1","name":"CETV4","thumb":"","player":"<iframe class=\"play_iframe\" src=\"https:\/\/app.cetv.cn\/video\/player\/index?vid=188&thumb=&sid=10001&autoStart=1&customid=10001&type=stream\" allowfullscreen frameborder=\"0\"><\/iframe>"};
+    window.playerUrl = 'https://app.centv.cn/video/player/index';
+    $(function () {
+        //stream.content.init();
+    })
+    //if(60 == 62){
+        window.onload=function(){
+        //    $('.change_tab li').first().click()
+        //    $('.change_list ul li').first().click();
+        }
+    //}
+    //$('.change_tab li').on('click',function(){
+    //    $('.change_list ul li').first().click();
+    //})
+    // 翻页 
+    var $pd_1 = $('#pd_1');
+    var $pd_2 = $('#pd_2');
+    if($pd_2.find('dl').length){
+        $('#pd_nav').show();
+    }
+    $('.arrow-right').on('click', function(){
+        $pd_1.hide();
+        $pd_2.show();
+        $(this).css('border-left', '15px solid #ccc');
+        $('.arrow-left').css('border-right', '15px solid #999');
+    })
+    $('.arrow-left').on('click', function(){
+        $pd_2.hide();
+        $pd_1.show();
+        $(this).css('border-right', '15px solid #ccc');
+        $('.arrow-right').css('border-left', '15px solid #999');
+    })
+    // 处理http视频问题 start
+      document.addEventListener('DOMContentLoaded', function () {
+       var iframe = document.querySelector('.play_iframe');
+       if (iframe) {
+           var newSrc = iframe.src.replace(/^http:/, 'https:');
+           iframe.setAttribute('src', newSrc);
+       }
+   });
+   // 处理http视频问题 end
+   
+</script>
+<script type="text/javascript" src="https://res.cetv.cn/t/site/10001/d19dcef4610d4b40d3bebc30397b93e3/assets//js/new_cc.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+const fs = require('fs');
+const P = 'E:/Home PC/NetworkTV/tv_ui.html';
+let s = fs.readFileSync(P, 'utf8');
+const EOL = s.includes('\r\n') ? '\r\n' : '\n';
+const list = [['河南都市','都市频道'],['河南民生','民生频道'],['河南法治','法治频道'],['河南公共','公共频道'],['河南乡村','河南乡村频道'],['河南电视剧','电视剧频道'],['河南新闻','新闻频道'],['梨园频道','梨园频道'],['文物宝库','文物宝库'],['武术世界','武术频道'],['国学频道','国学频道'],['欢腾购物','欢腾购物']];
+const url = 'http://127.0.0.1:8321/hntv?n=';
+const lines = s.split(EOL);
+const idx = lines.findIndex((l) => l.includes('/hntv?n=都市频道'));
+if (idx < 0) throw new Error('找不到插入行');
+const good = [];
+list.forEach(([name, n], i) => {
+  good.push('[');
+  good.push('  "' + name + '",');
+  good.push('  "",');
+  good.push('  "河南",');
+  good.push('  "1080p",');
+  good.push('  "HD",');
+  good.push('  "' + url + n + '"');
+  good.push(i === list.length - 1 ? ']' : '],');
+});
+lines.splice(idx, 1, ...good);
+fs.writeFileSync(P, lines.join(EOL), 'utf8');
+console.log('已重排为多行格式，原行号', idx + 1);

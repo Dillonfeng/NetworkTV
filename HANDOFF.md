@@ -1,5 +1,32 @@
 # NetworkTV 项目状态交接（Handoff）
 
+## 0.11 2026-12-24 窗口隐藏时黑屏误判（§0.9 待修项已收口）
+
+**现象**：窗口最小化/被其它窗口完全遮挡时，Chromium 停止为隐藏窗口出帧，`totalVideoFrames` 不再增长，
+页面判「3.5s 无新解码帧 → 源黑屏」并重建链路（`[black] ... → 整条链路重建`），最小化久了会一路退到阶梯换源。
+
+**根因**：黑屏判定只看了 `document.visibilityState==='visible'`，而该值在渲染进程里并不可靠
+（窗口被遮挡、webview 场景下仍会报 visible），没有任何"窗口真的在屏幕上"的权威输入。
+
+**修复（两层）**
+1. `main.js`：`createWindow()` 里给窗口挂 `show/hide/minimize/restore` 监听，把
+   `win.isVisible() && !win.isMinimized()` 的**权威可见性**通过 IPC `win-visible` 广播给页面，
+   变化时才发（日志 `[app] 窗口可见性 -> visible|hidden`），`did-finish-load` 后补发一次当前值。
+2. `tv_ui.html`：黑屏判定条件从「`document.visibilityState==='visible'`」改为
+   「`S.winVisible!==false` **且** `document.visibilityState==='visible'` **且** rAF 心跳在 2s 内」。
+   rAF 心跳（`S._rafAt`）补上了"窗口可见但被完全遮挡"这一层——遮挡时主窗口 rAF 也会停，同样不该判黑屏。
+
+**实测（dev 实例 + CDP，济南平阴 46s）**
+- 起播 7s、播放 39/46s、卡顿 0、黑屏 0、错误 0；
+- 第 18s 用 `ShowWindowAsync(SW_MINIMIZE)` 最小化 22s：日志只有
+  `[app] 窗口可见性 -> hidden` / `-> visible`，**期间 0 条 `[black]`、0 条 `[stall]`**；
+- 恢复后继续正常推进（ct 1s/s），未触发任何重建。
+
+**同批收尾**：根目录 119 个历史 `.bak/.ok_*/.clean/...` 快照归档到 `_archive/20261224/`（已加 `.gitignore`），
+一次性抓取产物（`_cn.m3u`/`_sdtv.html`/`_yt_9059x.txt` 等）清除。
+
+---
+
 更新时间：2026-12-22 17:35
 当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-22 17:28 重打包：河南省级 13 路，CH 1187 条）
 
@@ -1270,3 +1297,530 @@ CH 里共 **37 条 `/migu?pid=` 源，35 个不同 pid**（CCTV 全套、各卫�
 
 
 
+
+## 山东省级地面频道（2026-12-22 打通，/iqilu 端点）
+
+**结论：齐鲁网 v.iqilu.com 的 H5 播放器在非无头环境下可正常起播，其签名接口可完全本地复现，深圳直连可用。**
+
+接口链路（逆向自 `custom/v/zhibo/js/time-shifting-local.js` 的 `b()`/`D()`）：
+
+1. `GET https://feiying.litenews.cn/api/v1/auth/pulse` → `{data:{a:AES key, b:签名盐}}`（实测固定，但每次重新取）
+2. `s = md5(_pdCid + 毫秒 + b)`
+3. `POST .../auth/exchange?t=<毫秒>&s=<s>`，body = `AES-128-CBC({"channelMark":"<cid>"}, key=a, iv=utf8("0000000000000000"))` 的 base64
+   必带 `Content-Type: text/plain`、`Content-Length`、`X-Requested-With: XMLHttpRequest`、`Referer`、`Origin`
+4. 响应为同一套 AES 加密的 `{"code":1,"data":"https://...playlist.m3u8?k=&t="}`
+
+**三个必须踩到的坑**（缺任一都拿不到地址）：
+- 缺 `X-Requested-With: XMLHttpRequest` / 缺 `Content-Length`（走 chunked）→ `参数类型不正确`
+- `channelMark` 传成数字（不是字符串）→ `md5 check fail!`
+- IV 是 16 个 ASCII 字符 `"0000000000000000"`，不是 16 个零字节
+
+cid 对照：sdtv 24581（山东卫视，已有央视频源，**未改动**）/ qlpd 24584 / typd 24587 / yspd 24590 /
+zypd 24593 / shpd 24596 / nkpd 24599 / ggpd 24602 / sepd 24605。国际频道 gjpd 页面 301、居家购物 gwpd 无 `_pdCid`，两者无 cid，未加。
+
+**签名有效期分两种**（决定缓存策略，`IQILU_CACHE` 取 45s）：
+- `tstreamlive302.iqilu.com`（齐鲁/农科/生活/综艺/文旅/体育休闲）：5 分钟以上仍有效
+- `streamlive302.iqilu.com/21/...`（新闻/少儿，多码率 master → 100ycdn 变体）：约 20~30 秒后 403
+
+实机回归（CDP，源#1，观察 35~61s）：
+
+| 频道 | 起播 | 播放 | 卡顿 | 备注 |
+|---|---|---|---|---|
+| 山东齐鲁 | 2s | 59/61s | 0 | 960x540 ~1.3Mbps |
+| 山东新闻 | 2s | 44/45s | 0 | master 嵌套，签名短 |
+| 山东农科 | 4s | 37/40s | 0 | |
+| 山东生活 | 5s | 27/35s | 1 | |
+| 山东综艺 | 4s | 32/35s | 0 | |
+| 山东文旅 | 2s | 56/61s | 0 | 首测起播抖动，延长后 0 卡顿 |
+| 山东体育休闲 | 4s | 32/35s | 1 | |
+| 山东少儿 | 7s | 52/61s | 3 | 1920x1080 ~5.6Mbps，带宽偏紧，偶卡 |
+
+`/tr?u=<iqilu 地址>&x=1` 已验证可对少儿转码（200 + m3u8），需要时可在 CH 里加为第二源。
+
+
+## 公司/校园网络按域名拦截：归因与治理（2026-12-23）
+
+§9「网络限制」记的是同一类现象，但当时只有「RST 很怪」的定性，没有判定方法，也没有让代码区分，
+结果在公司网里调试时好源会被记成死源、网关拦截会被当成源站下线。本节把它收口。
+
+### 判据：对照法（不要单点下结论）
+
+1. 先测对照站（`www.baidu.com`）。对照也不通 = 整体断网，本轮任何失败都不采信。
+2. 对照通、目标不通，且失败形态是 **ECONNRESET / TLS 握手超时 / EAI_AGAIN**（未拿到任何 HTTP 响应）= 链路侧拦截。
+3. 拿到 HTTP 响应头（哪怕是 403/404）= 源侧问题。`403 + Server: Server + content-length: 0 + CORS 头`是 CDN 签名拒绝，不是网关。
+
+一句话：**能不能拿到 HTTP 状态行，决定这是网络问题还是源问题。**
+
+### 实测画像（2026-12-23，深圳电信出口 183.62.66.131，DNS 10.10.8.8 联想内网）
+
+| 域名 | 结果 | 定性 |
+|---|---|---|
+| www.baidu.com | TLS ok / 200 | 对照正常 |
+| app.litenews.cn | ECONNRESET（41ms 即断） | **链路拦截** |
+| v.91kds.com | ECONNRESET（253ms）；云主机（阿里云北京）同样 code=000 | **域名侧失效，不是网关**——历史把它记成「公司网 RST」是误判 |
+| stream3.hndt.com | TLS 超时（8s） | **链路拦截** |
+| alivealone302.litenews.cn | TLS ok / 403 | 源侧（根路径 403 属正常） |
+| tstreamlive302.iqilu.com | TLS ok / 404 | 源侧（根路径 404 属正常） |
+| dspull.ijntv.cn | 证书正常 / 403 + CORS | 源侧 CDN 签名拒绝 |
+
+结论：拦截是**按域名（SNI/HTTP Host）精准挑选**，不是整站封。同域不同子域（`alivealone302` 通、`app` 不通）也能分开，
+所以「litenews 被封死」这种整体判断是错的。
+
+### 双出口对照法（单点判断会错）
+
+只在一个网络上测，分不清三种情况：公司网关拦、目标域名废、目标服务器拒。必须拿第二个出口做对照（云主机 vm，出口阿里云北京 182.92.61.42）：
+
+| 现象（公司网） | 云主机 | 定性 |
+|---|---|---|
+| ECONNRESET / TLS 超时 | 能拿到任意 HTTP 响应 | 公司网关拦（app.litenews.cn：公司网 RST，云主机 403） |
+| ECONNRESET / 000 | 同样 000 | 域名或目标侧失效，与公司网无关（v.91kds.com） |
+| 403 | 同样 403 且响应头一致 | 源站/CDN 签名拒绝（dspull.ijntv.cn 两边都是 envoy 403 + content-length:0） |
+
+tools/net_probe.js 的「不可达」只表示这一个出口连不上，定性必须配云主机对照。
+
+### 三重落地（已实机验证）
+
+1. `main.js` 启动 4 秒后跑 `netSelfCheck()`，日志打一行：
+   `[net] 警告 当前网络疑似按域名拦截 -> app.litenews.cn(ECONNRESET), ...`（全通时打「基线自检正常」）
+   基线域名清单在 `NET_BASELINE_HOSTS`，新增可疑域名时加进去即可。
+2. `main.js` 的 `/proxy` 播放列表失败分层：拿到 4xx 原样透传 `playlist unavailable: HTTP 403`；
+   没拿到响应的打前缀 `net-block? playlist unavailable: read ECONNRESET`，并在日志写 `[proxy][net-block?] ... <- <url>`。
+   **看播放端返回值就能立刻分出是网关还是源站。**
+3. `channel_sync.js` 月度复核加网络守卫：开跑先做基线，若存在被拦域名，则
+   - 失败不计入 `fails`（不改状态，避免把好源标死）
+   - 本轮 `removed` 强制为空（不移除任何频道）
+   - 日志：`[sync] WARN 当前网络疑似按域名拦截：... → 本轮失败不计入失效、不做移除`
+   对照站也全不通时直接 `aborted: offline`，整轮跳过。
+
+### 用法
+
+```bat
+:: 换网络（公司/家里）后想确认环境
+node tools\net_probe.js www.baidu.com app.litenews.cn v.91kds.com stream3.hndt.com
+```
+
+输出每行的 TLS 结果、HTTP 码、服务器头，末列直接给「链路拦截 / 源侧HTTP403 / OK」。
+把要验的域名追加在后面即可，不限个数。
+
+### 纪律
+
+- 公司网络下任何「源失效」结论都必须在日志/返回值里确认不是 `net-block?`。
+- 反过来也不能把公司网的失败当证据去删源（这项已由 channel_sync 守卫强制）。
+- 历史上「济南 live/tv/zb 子域 403/503」「咪咕 401」这类结论，凡是在公司网得出的，都要在家网或异网复测后才算数（咪咕已复测推翻过一次）。
+
+
+## 济南历城入库 + 频道搜索（2026-12-23）
+
+### 历城：为什么写成 /xha 而不是静态地址
+
+历城的流在 `alivealone302.litenews.cn/97/59b826d3afef4500aa58511b9e82736c/playlist.m3u8?k=...&t=...`，
+其中 `t` 是过期时间戳，实测约 1 天就失效（昨天扫的 `t=1797952492` 今天已 403）。所以不能把带签名的地址静态写进 CH。
+
+CH 里写成签发端点：
+
+```
+"济南历城" | "" | "山东" | "720p" | "SD" | http://127.0.0.1:8321/xha?o=261&n=历城
+```
+
+`/xha` 每次播放实时向 `app.litenews.cn/v1/app/play/tv/live?_orgid=261` 取当前会话流（缓存 60s），签名永远是新的。
+分辨率标 720p 是待实测的占位，channel_sync 月度复核会用 ffmpeg 解帧自动校正。
+
+公司网实测：`/xha` 返回 502 `read ECONNRESET`，日志 `[xha][fail] org=261 n=历城 : read ECONNRESET`。
+这是网关 RST `app.litenews.cn`，**不是台死了**——换到家宽/能过白名单的出口即可播。
+
+同时修了两处：
+- `_xhaResolve` 加 `timeout: 6000` + 显式 `rq.on('timeout')`，避免网关半开连接把请求挂死
+- 失败分支打 `[xha][fail]` 日志（原来失败无声，只有前端报 manifestLoadError，看不出原因）
+
+### 拦截是间歇性的
+
+同一台机器、同一分钟：`net_probe` 这次跑 `app.litenews.cn` TLS 握手成功，`/xha` 同一时刻 ECONNRESET。
+说明网关不是稳定黑名单，更像概率性/会话级 DPI。所以**任何单次探测都不能当结论**，判断源死必须多次 + 双出口。
+
+### 频道搜索（tv_ui.html）
+
+1196 个频道，加搜索框：
+
+- 位置：顶栏右侧、时钟左边；`🔍` 图标 + 输入框 + `×` 清除
+- 快捷键：`/` 聚焦；输入框内 `Enter` 直接播第一条命中；`Esc` 清空并退出输入
+- 过滤规则：跨分类全表搜，台名**和**分类名都参与匹配（所以搜「山东」= 列出山东全部 184 个台）
+- 命中数显示在搜索框下方：`命中 N 个频道`；无结果显示 `命中 0 个频道` 且网格为空
+- 输入框内按键不劫持全局导航（方向键/Backspace 正常编辑），出框后恢复遥控器逻辑
+
+实测（CDP，1196 频道）：
+
+| 操作 | 结果 |
+|---|---|
+| 搜「济南」 | 9 个，历城排第一 |
+| 搜「山东」 | 184 个，含历城 |
+| 搜「zzzzz」 | 0 个，提示「命中 0 个频道」 |
+| 清空 | 恢复 1196，分类过滤仍正常（山东 183 + 历城） |
+| 搜「历城」+ Enter | 直接进播放器，S.cur 指向历城 |
+
+## 济南市级频道挖掘（2026-12-23，全程实测）
+
+### 一、趣看平台接口参数已全部打通（此前一直"服务异常"的真正原因）
+
+此前 `getRoomDetails` / `queryLivePageList` 一直返回 `{"code":1,"message":"服务异常"}`，根因是**缺 `userId`**，不是缺 `_id`。
+
+从 `www.ijntv.cn/_nuxt/entry.81246a3f.js` 的 `jr.COMMON_PARAMS` 挖到完整公共参数：
+
+```
+BASE_API = https://quehuamtydazzle.ijntv.cn
+appCode  = JN     （官网）/ FABU_YUNSHI（移动端H5、鹊华视频）/ JNXWW
+companyId= 58CE1F28EF5E42F6
+productId= BF96FCFFC0B742748464BD43136DFD55
+serviceCode = YUNSHI_XSGL
+userId   = 07DE0C1CBDEB45A49683784284A049CC   <- 缺这个一律"服务异常"
+```
+
+带上 userId 后三个接口都正常：
+
+| 接口 | 结果 |
+|---|---|
+| `api/liveRoom/info/v1/getRoomDetails?roomId=` | code=0，data 恒为 `{}`（roomId 不存在也返回成功空对象，没有校验意义） |
+| `api/xy/toc/v1/tvPlusQueryPage?currentPage=1&pageNum=10` | code=0，**totalRecord=0，results=[]** |
+| `api/xy/toc/v1/queryLivePageList?currentPage=1&pageNum=100` | code=0，**totalRecord=527**，翻 6 页全量拉完 |
+
+`queryLivePageList` 的 527 条**全是活动直播**（新闻发布会、记者节、主持人大赛），没有一条是常设电视频道；`liveStatus=live` 的只有 2 条。全量存档 `tools/_jn_live_all.json`，拉取脚本 `tools/_jn_live_scan.js`。
+
+结论：**趣看平台上没有济南广电的常设频道直播**。官网 `/live/` 那个 iframe 传的是 `_id=index.html`，SPA 拿它当 roomId，必然空。
+
+### 二、官网唯一播放域名 quehuamvc.ijntv.cn 已全站拒绝（站点侧，不是本地网络）
+
+移动端 `pages-live-tvLive` chunk 里硬编码的默认源：
+
+```js
+const e = "https://quehuamvc.ijntv.cn/loopvideo/03905444d565e82c4eda566afa18608e.m3u8";
+const t = Math.round(Date.now()/1000);
+const r = md5("24cf03ec5ba91ad4954b6b69d8cba3f5" + t);   // tk=md5(secret+t)
+const a = e + "?tk=" + r + "&t=" + t;
+```
+
+签名算法已复现（`tools/_signed_url.js`），但请求结果：
+
+| 条件 | 结果 |
+|---|---|
+| 深圳公司网 curl，带 tk 签名 | 418 CloudWAF「您的请求疑似攻击行为」 |
+| 深圳公司网 curl，根路径 `/` | 418 |
+| 阿里云北京主机 curl，带签名 | 418 |
+| headless Chromium（真浏览器、真 TLS）直接打开 | 418 |
+| headless Chromium 打开根路径 | 418 |
+| 强制 IPv4（157.255.138.x） | 502 openresty |
+
+三出口 + 真浏览器 + 连根路径都 418 → **WAF 对全网关闭了这个域名**，不是我们这边的问题。签名算法虽然拿到了，域名本身没用了。
+
+### 三、济南市级台的真实流 id 全部挖出来了，卡在广电自己的 CDN 签名
+
+云图/小优平台（`nowtv-new.xiaoyouzb.net`）里济南市级台的 contentId 与解码后的源：
+
+| 台 | tvId | 解出的源 | 最终落点 |
+|---|---|---|---|
+| 济南新闻综合 | 90590 | `v.91kds.com/b7/sdjntv.m3u8?id=sdjnxw&pwd=jsdecode` | dspull **1541.m3u8** |
+| 济南都市 | 90591 | 同上 `id=sdjnds` | dspull **1607.m3u8** |
+| 济南影视 | 90592 | `id=sdjnyshd` + `hoge.m3u8?ip=sdjntv&id=212` | dspull / playUrl error |
+| 济南生活 | 90593 | `id=sdjnsh` | dspull **1615.m3u8** |
+| 济南少儿 | 90594 | `id=sdjnse` | playUrl error |
+| 济南商务 | 90595 | `080880qazwsx.ve5.aihost10.top/jntv.php?id=10` | 域名已无解析（exit 6） |
+| 济南娱乐 | 90596 | `ymsn.mycloudnas.com:18889/udp/239.253.242.250:8000` | 组播转单播，仅内网 |
+
+`/yt?id=905xx` 这条链在本项目里是通的：KDS 专线重写 → `http://121.199.48.54/live1/sdjntv.m3u8?id=<流id>&...&sign=<md5>` → 302 → `https://dspull.ijntv.cn/ijnlive/<n>.m3u8?hwSecret=<64hex>&hwTime=<8hex>`。
+
+**卡在最后一步**：dspull 恒返 403（`Content-Type: application/vnd.apple.mpegurl`、`content-length: 0`、带 CORS 头）。
+
+排查结论 —— 不是过期、不是头、不是出口：
+
+- `hwTime=6b2b9497` 解码 = 1798018199，请求时时间戳 1798018386，**只差 187 秒**，签名是实时新鲜的
+- 四组请求头（无头 / ijntv Referer / m.ijntv Referer / nowtv Referer + okhttp UA）全部 403
+- 无签名、假签名同样 403
+- `hwSecret` 是 64 位 hex（sha256 量级），无密钥无法自行续签
+- 与历史双出口结论一致：CDN 侧签名校验拒绝，换网络不解决
+
+### 四、公开 IPTV 源在深圳全部不可用（实测，不是推断）
+
+全网收集到的济南市级台公开地址，逐个实测（10 秒超时，IPv4 强制）：
+
+| 运营商 | 地址形态 | 深圳实测 |
+|---|---|---|
+| 山东移动 | `ucdn.sd.chinamobile.com:8089/00/SNM/CHANNEL00000061|62|63|4000/index.m3u8` | 000 超时 ×4 |
+| 山东电信 | `221.0.78.198:1681/hls/10279|10280|10281|10285/index.m3u8` | 000 超时 ×4 |
+| 山东联通 | `124.128.73.58:9901/tsfile/live/1003_1.m3u8` | 000 超时 |
+
+运营商内网 CDN，跨省无路由，属预期。
+
+### 五、当前结论
+
+济南市级 5 个台（新闻综合 / 都市 / 文旅体育 / 生活 / 少儿）在深圳公网**暂无可播源**，两道墙：
+
+1. 官方自建 CDN `quehuamvc.ijntv.cn` 被 WAF 全站关闭（网站侧已停播）
+2. 广电 CDN `dspull.ijntv.cn` 需要 hwSecret 签名，云图平台能给出签名但 CDN 判定 403
+
+已入库的只有历城（区县，走 `/xha?o=261`，公司网被 RST，家宽可播）。
+
+### 六、新增/改动文件
+
+- `tools/_jn_live_scan.js` — 全量拉 queryLivePageList（带 userId），存 `_jn_live_all.json`
+- `tools/_jn_dec2.js` — 按 main.js 的 `_ytDec` 规则解码云图 data，列出全部源
+- `tools/_signed_url.js` — quehuamvc 的 md5 签名复现（域名已废，留作记录）
+- `tools/_jn_yt_src.js` / `_jn_yt_decode.js` / `_jn_yt_src_out.txt` — 云图取源与解码中间产物
+
+## 历城播不了的两个原因（2026-12-23 家宽实测，深圳移动 120.231.206.156）
+
+### 一、我们的 bug：litenews 接口参数改名了
+
+`main.js` 里 `XHA_API` 原本写的是 `.../v1/app/play/tv/live?_orgid_=<org>`，平台把参数名改成了 `orgid`（无下划线）。
+
+实测同一时刻、同一台机：
+
+| 请求 | 返回 |
+|---|---|
+| `?_orgid_=261` | `{"code":1,"data":[],...}` → 代码判 no stream → `/xha` 502 |
+| `?_orgid=261` | `{"code":1,"data":[],...}` → 空 |
+| `?orgid=261` | `{"code":1,"data":[{"name":"历城新闻综合","stream":"https://alivealone302..."}]}` → 有数据 |
+
+已改 `main.js:1477`：`_orgid_=` → `orgid=`（备份 `main.js.bak_orgid`）。改后 `/xha?o=261&n=历城` 恢复 302，日志 `[xha] 261/历城 -> ...`。
+
+### 二、上游问题：历城这条流在 CDN 上 404（已停播级别，不是网络）
+
+修好参数后能取到地址，但地址本身 404：
+
+```
+https://alivealone302.litenews.cn/97/59b826d3afef4500aa58511b9e82736c/playlist.m3u8?k=...&t=...
+→ 404（带 k/t）；裸地址 → 403
+```
+
+对照扫描（`tools/_litenews_check.js`，org 200–300，并发 6，同时取了 stream 再请求）：
+
+| 结果 | 数量 | 例子 |
+|---|---|---|
+| 200 可播 | 34 | 221 即墨、257 平阴、259 周村、263 泰山、**295 崂山**、299 五莲 |
+| 404 | 6 | **261 历城**、269、273 嘉祥、277 沾化、285 坊子、289 岚山 |
+| 空 data | 59 | 多为偶数 org（无频道配置） |
+
+所以：同一平台、同一出口、同一分钟，34 个区县台正常，历城 404 —— **是历城自己的流没了**。
+
+再证：历城官方分享页 `https://iapp.ailicheng.cn/share/dHZsLTI2MS0x.html` 里 videojs 挂的地址**和 API 返回的是同一个 404 地址**，官方页自己也播不出来。
+
+补测「目录是不是迁了」：把 hash 换成历城那个、目录分别试 261 / 97 / 221 / 295 —— 除原目录 404 外全是 403（签名绑定路径目录），无法靠改路径自救。
+
+### 三、结论
+
+- `/xha` 的 bug 已修，端点恢复可用；将来上游恢复，历城会自动能播（实时取流，不存死地址）
+- 历城当前无源：litenews 侧地址 404 + 官方 H5 同地址同样 404
+- 青岛崂山 403 消失，与 litenews 侧的 295 实测 200 一致，家宽出口属正常
+
+### 四、产物
+
+- `main.js` 已改并打包：`dist\win-unpacked\NetworkTV.exe` 2026-12-23 19:02:36，188,784,128 字节
+- asar 校验：`play/tv/live?orgid=` 存在、`_orgid_=` 无、济南历城/搜索/NET_BASELINE_HOSTS 均在
+- 新增 `tools/_litenews_check.js`（org 批量可播性对照）、`tools/_litenews_check.json`
+---
+
+## 历城 vs 平阴：同平台同接口对照（2026-12-23 家宽，决定性证据）
+
+同一接口 `https://app.litenews.cn/v1/app/play/tv/live?orgid=<org>`，家宽（深圳移动 120.231.206.156）实测：
+
+| 项目 | 历城 (org=261) | 平阴 (org=257) |
+|---|---|---|
+| 返回 name | 历城新闻综合 | 平阴综合频道 |
+| stream 路径目录段 | **97**（不是自己的 org 号） | 257（等于自己的 org 号） |
+| 条目 state 字段 | **缺失** | `state=1` |
+| stream 直连 | **HTTP 404** | **HTTP 200**，389 B，含 `100ycdn.com` 分片 |
+| 官方分享页挂的地址 | `iapp.ailicheng.cn/share/dHZsLTI2MS0x.html` 页面内**同一个 404 地址** | — |
+
+结论：历城在轻快云平台侧处于**未开播状态**（无 `state=1`），stream 目录段仍是早期遗留的 97；官方自己的分享页挂的也是这个 404 地址，官方页面自身也播不出。
+
+判定链：
+1. `/xha` 端点 bug（`_orgid_` → `orgid`）已修，能正常取到 stream；所以不是我们的代码问题。
+2. 取到的 stream 404；同接口同网络下平阴 200 —— 排除网络、排除签名、排除 UA/Referer。
+3. 官方分享页同址 404 —— 排除"我们的取流姿势不对"。
+4. `/xha` 端点保留：上游一旦恢复配置（补回 state + 正确目录段），历城会自动可播，无需再改代码。
+
+## 济南市级台：三条链路全部实测被拒（2026-12-23 家宽）
+
+前置对照（先证明我们的链路是好的）：CH 里济南区县台走同一个 KDS 主机 `121.199.48.54`，全部 200 ——
+189645 长清 / 191804 济阳 / 90862 平阴 / 189247 商河 / 189202 章丘，host 均为 121.199.48.54，code 全 200。
+
+失败的三个链路：
+
+**链路 A：云图 → KDS → dspull（济南广电自建 CDN）**
+- `/yt?id=90590` → `121.199.48.54/live1/sdjntv.m3u8?id=sdjnxw&...` → 302 →
+  `https://dspull.ijntv.cn/ijnlive/1541.m3u8?hwSecret=<64hex>&hwTime=<8hex>` → **403**
+- 90591(1607) / 90593(1615) 同样 403；90592 / 90594 在 KDS 一跳即返回 14 字节 `playUrl error!`。
+- dspull 4 个节点逐个 `--resolve` 直连：120.233.179.170 / .172、120.241.34.25 / .26 **全部 403**。
+- 变体全 403：http 降级(301→403)、带 ijntv Referer、`index.m3u8`、只留 hwTime、无签名裸路径。
+- 保持 hwSecret 改 hwTime（+0/+600/+3600/+86400）：全 403 —— 说明 hwSecret 与 hwTime 绑定，无法自行续签。
+- dspull 无 AAAA 记录。
+
+**链路 B：官网 CDN `quehuamvc.ijntv.cn`**
+- 签名算法已复现：`tk = md5("24cf03ec5ba91ad4954b6b69d8cba3f5" + 秒级时间戳)`、`t` 同值。
+- 裸地址 / 带签名 / 全套浏览器头 + `--http1.1` / 加 Origin+Referer+sec-fetch 系列：**全部 418**（华为云 WAF「疑似攻击」）。
+- 12 个节点（120.232.238.50/.55/.57/.62/.63/.65/.67/.71/.72/.75/.78/.79）逐个 `--resolve`：**全部 418**。
+- 根路径 502；同 IP 段的接口域名 `quehuamtydazzle.ijntv.cn` 根路径 200 —— 不是整段网络不通。
+- `quehuamvc` **有 AAAA 记录**（2409:8c54:1005:700::36~::50，中国移动 IPv6 段）；本机家宽**无全局 IPv6**（`ipv6.baidu.com` 返回 000，Get-NetIPAddress 无全局 v6 地址），无法走 IPv6 验证。
+
+**链路 C：官方移动端 H5（真浏览器）**
+- 用 electron webview（Chrome 内核）真浏览器打开 `https://m.ijntv.cn/#/pages/live/tvLive`，开启 CDP Network 抓包。
+- H5 自己请求 `https://quehuamvc.ijntv.cn/loopvideo/03905444d565e82c4eda566afa18608e.m3u8?tk=...&t=...`，
+  结果 `net::ERR_FAILED`，**连续重试 4 次全部失败**。
+- 即：济南广电自己的官方 H5 直播页，在这条网络上自己也播不出来。这不是我们取流姿势的问题。
+
+**KDS 第二套后端配置（新发现，未打通）**
+- `http://tvnow-pic.xiaoyouzb.net/00000091host/2.json` 返回：
+  `{"key1":"live","key2":"live","num1":"1","num2":"2","host":"38.75.136.137:82","app":"org.jykds.tvlive","version":"2.2.6","mac":"fu:ck:92:92:ff:ck","ev":"20250805"}`
+- `38.75.136.137:82` TCP 端口可达，但 HTTP 请求（/、/live/sdjntv.m3u8、/live1/...）全部超时 000，签名算法未知，暂未突破。
+
+**当前结论（有实测支撑）**：济南市级 5 个台（新闻综合/都市/文旅体育/生活/少儿）的可播源，在 ijntv 自家体系（dspull、quehuamvc）内对非山东本地网络一律拒绝，且其官方 H5 自身在该网络下 ERR_FAILED。唯一尚未验证的可能通道是 `quehuamvc` 的 IPv6（2409:8c54 移动段）——需要本机具备全局 IPv6 才能测。
+
+按用户规则：**不把当下播不出的台写进 CH**，济南市级台暂不入库；历城条目保留（`/xha` 已修复，上游恢复即自动可播）。
+
+本轮新增脚本：`tools/_grab_h5.js`（早期版本，/json/new 不可用）、`tools/_grab2.js`（抓 REQ/API）、`tools/_grab3.js`（取 m3u8 响应体）、`tools/_grab4.js`（抓 loadingFailed 原因，最终定位 ERR_FAILED 用的是这个）。
+---
+
+## 平阴实机播放验证（2026-12-23 19:21）
+
+平阴早已在 CH：`济南平阴 -> http://127.0.0.1:8321/yt?id=90862`（云图，host 121.199.48.54）。
+CDP 实机 `node tools\_cdp_play.js 济南平阴 14 9222` 结果：**起播 5s，播放 9/14s，卡顿 1，黑屏 0，源#1，错误 0，通过 1/1**。
+截图 `tools\_ui_pingyin.png`（顶栏 nowchip 显示「济南平阴 1920×1080」+ 红点，搜索「济南」命中 9 个频道）。
+注意：`_cdp_play.js` 要用全名「济南平阴」，只传「平阴」会报"找不到频道"。
+
+## 历城第二轮挖源：6 条路实测（2026-12-23 19:2x）
+
+背景：`iapp.ailicheng.cn` 被报"访问不通"，实际情况是**站点通、流不通**。
+
+1. `https://iapp.ailicheng.cn/` → **200**（0 字节）、`/share/dHZsLTI2MS0x.html` → **200 / 7567 B**。站点正常。
+   页面里唯一的视频地址就是 `alivealone302.litenews.cn/97/59b8.../playlist.m3u8` → 404。
+   `www.ailicheng.cn`、`ailicheng.cn` → **无 DNS 记录**。
+2. **换 CDN 域名**（同 path 同 k/t）：`alivealone302.litenews.cn` 404、`tstreamlive302.iqilu.com` 403、`streamlive302.iqilu.com` 403、`jsylivealone302.iqilu.com` 000。
+   对照：平阴同操作 `alivealone302` 200、换 `tstreamlive302` 403 —— 说明签名 `k` 绑定域名+目录，换域名必 403，此路不通。
+3. **iqilu 签名通道**（`/iqilu?c=<cid>&s=<slug>`，走 feiying pulse+exchange）：`c=261` → `{"code":0,"errmsg":"decrypt body fail!"}`；
+   对照 `c=24584` 正常解出 `tstreamlive302.iqilu.com/291/...`。即 iqilu/飞鹰侧**没有 261 这个频道**。
+4. 抽样扫 cid（24560/24570/24575/24608/24611/24614/24700/24800/24900/25000）：全部 decrypt fail，无命中。
+5. `v.iqilu.com/live/licheng/`、`v.iqilu.com/licheng/` → **301 → www.iqilu.com/html/404/index404.shtml**，iqilu 无历城直播页。
+6. **目录串号发现（关键）**：`?orgid=97` 返回的是「**商河综合频道**」，`state=1`，stream 目录段是 **261**；
+   而 `?orgid=261` 返回「历城新闻综合」，stream 目录段是 **97**。
+   → 历城与商河的 CDN 目录配置在平台侧是**错位/互换**的：历城被指向目录 97，而目录 97 下那个 hash 早已不存在（404）；
+   商河指向目录 261 且 state=1，实测可播。这解释了为什么"同平台其它济南台都好、只有历城坏"。
+7. feiying 的 `/api/v1/channel/list`、`/live/list`、`/organization/list` → `{"code":2,"data":"Need Login"}`，需要 App 登录态才能列台。
+
+**结论**：历城在轻快云是"有记录、无流"的僵尸条目，且与商河目录错位；官方分享页、官方 App 站点挂的都是同一个 404。iqilu 侧无此频道。
+唯一未探的方向：历城融媒 App（包名 `com.iqilu.app261`，iqilu 出品）的 App 内登录接口。
+
+新增脚本：`tools\_shot2.js`（CDP 截图存任意路径）、`tools\_jl_ex.js`（feiying pulse+exchange 原始响应打印）。
+## 服务端 bug 修复：ERR_HTTP_HEADERS_SENT（2026-12-23 19:33）
+
+startup.log 里 2026-12-21 两次 [FATAL] uncaughtException: ERR_HTTP_HEADERS_SENT，
+堆栈 ServerResponse.writeHead ← serveYtId 的 next() ← _ytProbe 的 error 回调。
+
+根因两层：
+1. _ytProbe 里 rq.on('timeout') 与 rq.on('error') 会各自回调，重试链被重复触发，next() 被多次调用；
+2. serveYtId 的 next() 本身没有重入保护。
+
+修法：
+- _ytProbe 加 settled 闸门（fin / retry 互斥），rq.destroy() 后再 retry，http.get 外包 try/catch；
+- serveYtId.next 加 sent 标记，flv 分支与成功分支写头前先置 sent；
+- handleRequest 入口加统一 res 守卫：二次 writeHead 只记日志（[http] 忽略二次 writeHead）、end 失败不抛、挂 res.on('error')；
+- server.on('clientError') 兜底，畸形请求只回 400 不影响进程。
+
+验证（19:30 起 dev 实测）：6 个端点回归全正常（平阴/长清 302、历城 502、济南市级 302、iqilu 302），
+40 次混合请求 40/40 正常响应，8321 存活，startup.log 无新 uncaughtException。
+打包 19:33:14 完成，asar 内已确认含 res.__guarded / settled / clientError。
+## 判定标准（唯一口径，2026-12-23 20:20 起强制执行）
+
+`tools/_judge.js` 是唯一判定工具。标准：
+入口 → 跟随全部 3xx → 校验 #EXTM3U → 取首个分片 → **分片最终 200 才算可播**。
+302 是 /yt 跳 /proxy 的内部中转，一律不作为结论；本地包装层的 502 也不算上游状态。
+
+用法：`node tools\_judge.js '<json数组>'`，输出写入 `tools/_judge_out.json`。
+
+2026-12-23 20:10 复检济南 15 条结果：
+- 可播（分片 200）：长清 189645、济阳 191804、济阳影视 191805、平阴 90862、商河 189247、商河影视 189248、章丘 189202、章丘二套 189203、齐鲁 iqilu 24584
+- 历城 xha 261：上游 404
+- 济南新闻综合 90590 / 都市 90591 / 生活 90593：dspull 403
+- 济南影视 90592 / 少儿 90594：KDS 一跳返回 playUrl error
+
+## 济南市级台第三轮挖源（2026-12-23 20:20，全部实测）
+
+1. 山东移动 IPTV 单播（ucdn.sd.chinamobile.com:8089，来自 sumingyd 源表）：
+   济南综合 00004000、济南新闻 00000061/00000312、济南生活 00000063、济南体育文旅 00000064、
+   济南少儿 00000067、济南教育 00000069、济南鲁中 00000244 —— TCP 8089 **全部不可达**（39.134.144.6 / 39.135.159.114 均 False）。
+2. 山东电信 IPTV 单播（150.138.8.143:80）：00000061/62/63/64/69/312 —— TCP 80 **不可达**。
+3. 公开聚合源镜像（jsdelivr / ghproxy.net / ghfast / gitmirror / fanmingming 官方 CDN）：本网络全部 000 或 404，取不到表。
+4. iptv-org cn.m3u：只有山东省级 8 个，无济南市级。
+5. 齐鲁网 v.iqilu.com/live/：页面只有 /live/sdtv/ 一个入口，无地市台。
+6. 济南广电官方移动 H5（m.ijntv.cn/#/pages/live/tvLive）真浏览器实测：
+   - 页面与 toc 接口 200，取流地址为 quehuamvc.ijntv.cn/loopvideo/0390....m3u8?tk=..&t=..
+   - 页面自身 fetch 被 CORS 拦（缺 ACAO），注入 ACAO 后请求真实发出，**WAF 返回 418**
+   - 换 iPhone Safari UA + 全套 sec-fetch 头重测：**仍 418**
+   - 页面 UI 显示「网络错误 请试试刷新」，video readyState=0
+   → 结论：quehuamvc 按 IP/地域拒绝，非 CORS、非 UA、非指纹问题；官方自己的 H5 在深圳也播不出。
+7. 央视频 TV 页：SPA 空壳 9341 字节，SSR 无频道数据；接口为 player-api.yangshipin.cn/v1/player/get_live_info，
+   需频道 pid，未发现「济南」相关条目。
+
+**当前结论**：济南市级 5 个台（新闻综合/都市/文旅体育/生活/少儿）在深圳出口无可用链路；
+所有官方源（dspull / quehuamvc / 山东移动电信 IPTV）均为地域限制。需山东出口或本地网络。
+
+脚本：`tools/_h5test.js`（原始 H5）、`_h5test2.js`（注入 ACAO）、`_h5test3.js`（iPhone UA）、`_ysp.js`（央视频接口抓包）、
+`tools/_judge.js`、`tools/_sd_mobile.m3u` / `_sd_telecom.m3u` / `_sd_unicom.m3u` / `_sd_gitee.txt`（山东运营商源表存档）。
+## 河南地市台按名挖掘（2026-12-23 20:45，郑州/开封/商丘为重点）
+
+突破点：云图有 `get_channel_id_by_name`，之前只按省列表扫，漏了按地名查。
+正确签名：`sign = md5('fungolive' + 秒级nwtime)`，参数 `uid=&s_ver=1.1.5&nwtime=&sign=`（写成 `time=` 会回 sign check error）。
+
+按名查到 27 个河南地市台 tvId（已存 `tools/_hn_city_ids.json`）：
+郑州新闻综合 191240 / 郑州都市 191436 / 开封新闻综合 189053 / 商丘新闻综合 189521 /
+洛阳新闻综合 91956 / 新乡新闻综合 110026 / 许昌综合 189448 / 许昌公共 189450 / 周口新闻综合 189487 /
+周口经济生活 189488 / 信阳综合 189584 / 信阳公共 189585 / 信阳影视 189587 / 驻马店新闻综合 110237 /
+平顶山新闻综合 191435 / 平顶山公共 110251 / 安阳新闻综合 90946 / 安阳公共 110451 / 焦作教育 191362 /
+濮阳新闻综合 91961 / 三门峡新闻综合 189534 / 三门峡公共 189535 / 漯河新闻综合 189052 / 漯河公共 191158 /
+漯河都市 191159 / 漯河民生 191165 / 漯河影视 191160
+
+29 个源全量探测结果：**仅 1 个返回 HLS（漯河公共 pili 云），其分片 404**，其余为 404 / 403 / 端口不可达。
+- 郑州新闻综合：`v.91kds.com/b7/hoge.m3u8?ip=hazztv&id=10` → KDS 签后 `playUrl error!`（后端未接）
+- 郑州都市：`php.52sf.ga/jmstvhg.php?id=hazzds`（DNS/443 不可达）、`218.29.90.216:280`（端口 False）
+- 开封新闻综合：`tvpull.dxhmt.cn:9081/tv/10200-2.m3u8` → 404（未推流）
+- 商丘新闻综合：`p6.vzan.com`（80/443 均不可达）、91kds `vzan.m3u8?id=hasqtv1` → error
+- 洛阳：migucloud 80 端口通但 HTTP 000；周口：125.44.139.18:8081 / 117.159.72.12:8081 端口 False；驻马店 tvlive.zmdtvw.cn:80 False
+- 许昌：wse.s23.net:1939 / wms.rongmeiti.cc:1934 不可达，222.89.181.40:1935 False
+- 平顶山：live.muzhifm.com auth_key 已过期 403；新乡 player2.juyun.tv 404
+
+结论：河南地市台在云图有完整条目，但源全部托管在地方台自建/大象融媒/91kds/vzan/juyun/migu，
+深圳出口要么端口不可达、要么上游未推流、要么签名过期。**未向 CH 添加任何台**（不写播不出的凑数）。
+待有河南出口时，用 `_hn_city_ids.json` 里的 tvId 批量接入即可。
+## 河南地市台挖源 第三轮：官方站 + 大象融媒公网域名（2026-12-23 22:10）
+
+### 本轮新增入库（3 台，均实机通过）
+| 频道 | 地址 | 探测结论 |
+|---|---|---|
+| 商丘新闻综合 | `https://sqtvstation.cn/wp-content/get_sqtv_live.php?action=play` → 302 → `p2hs.vzan.com/slowlive/<id>/live.m3u8` | 分片 200（315KB），实机起播 2s、0 卡顿 |
+| 商丘文体科教 | `https://p2.vzan.com/slowlive/616515129359369331/live.m3u8?zbid=187521&tpid=1380517636` | 分片 200，实机起播 2s、0 卡顿，画面确认 SQTV 文体科教 1280×720 |
+| 安阳新闻综合 | `http://zhpull.dxhmt.cn/anyang/7e3b40563af54e2f9f48e2c67c5d9fab/playlist.m3u8` | 分片 200，实机起播 2s、0 卡顿 |
+
+### 代码改动
+- `main.js` 新增 `isSqLive(u)`（匹配 `get_sqtv_live.php`）：入口是 php、302 后才是 m3u8 且每次续签，必须走播放列表分支；同步在「分片缓存分支」排除。备份 `main.js.bak_sqtv`。
+- 商丘新闻综合的 302 目标每次都变（`tpid` 续签），**不能写死 CDN 地址**，必须让播放端每次走 php 入口。
+
+### 复核（同族对照，证明本网络对这两个域名完全可达）
+- 焦作新闻综合 `zhpull.dxhmt.cn/jiaozuo/b75a92.../playlist.m3u8` → OK（CH 原有）
+- 焦作公共 `.../jiaozuo/29b65b.../playlist.m3u8` → OK（CH 原有）
+- 焦作睛彩 `c5eb91...`、焦作教育 `9c1043...` → 404（聚合表过期，不是网络问题）
+- 安阳文旅（CH 原有 `anyang/24edb371...`）→ OK
+
+### 郑州：仍无解（四条路实测）
+1. `live.zzbrtv.cn`（询价函披露的官方源站）：DNS 42.236.120.16，80/443 TCP 均通、TLS 握手完成（schannel renegotiate 成功），但 HTTP GET 无任何响应（curl 56/000）——源站只对特定 Host/路径应答，无路径字典无法下探。
+2. 河南移动 IPTV 公网 CDN `iptv.cdn.ha.chinamobile.com`（郑州新闻综合 3221226949、商都 3221226955、文体旅游 3221226996、影视戏曲 3221227000）：DNS 得 39.135.168.14 / 111.7.129.7，两 IP `--resolve` 直连全部超时 —— 该 CDN 按省份限制，深圳出口不可达（与山东 8089 同类问题）。
+3. 官网 `www.zzradio.cn` 只有新闻与广播在线收听，无电视直播入口。
+4. 云图按名（tvId 191240）此前已证 KDS `playUrl error`。
+
+### 开封：仍无解（两条路实测）
+1. 官网播放页 `/info/94x` → iframe `admin.kftv.net.cn/broadcastCms?id=<id>` → Vue SPA，`config.js` 的 API base 指向 **内网** `admin.zsvideo-data.com:8085`，公网 000；Electron 真浏览器加载该页 148 个请求中**零 API 响应、零 m3u8**，属架构上依赖内网后台。
+2. `live.dxhmt.cn:9081` / `tvpull.dxhmt.cn:9081`（10200-2 开封新闻综合等）端口超时；`kaifeng.dxhmt.cn` 已无 DNS 解析（webview 聚合表里的 `shiroVideo` 链接失效）。
+- 开封各频道 broadcast id：新闻综合 4576506160452924712、文旅 1373356224162401385、兰考 5571954366091329284、杞县 2301532441185742097、通许 8878719773779641196。
+
+### 方法论增量（可复用到其他省）
+- **地市台"官方站自带播放接口"优先**：商丘 `sqtvstation.cn` 这类自建站把播放地址做成 `get_xxx_live.php?action=play` 302 续签，公网完全可达，是最优路径。判别特征：页面 JS 里出现 `action=play` + `hls.loadSource`。
+- **大象融媒 `zhpull.dxhmt.cn` 是公网域名**（无端口、80 直连），路径 `<城市拼音>/<32位hash>/playlist.m3u8`；`rtmp://zhpull.dxhmt.cn/...` 去掉 rtmp 换成 http + `/playlist.m3u8` 即可（安阳新闻综合就是这样还原的）。hash 无法爆破，只能从公告/聚合表取。
+- 运营商 IPTV 单播 CDN（`*.ha.chinamobile.com`、山东 `:8089`）跨省一律不可达，不要再花轮次。
+
+### 打包
+2026-12-23 22:11:30，`dist\win-unpacked\resources\app.asar` 12,112,539B，asar 内校验到 `商丘新闻综合/商丘文体科教/安阳新闻综合/isSqLive×3/res.__guarded`。

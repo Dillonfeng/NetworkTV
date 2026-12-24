@@ -1,0 +1,2068 @@
+{
+ "detail": [
+  {
+   "name": "汝州新闻",
+   "id": "191288",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10482-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10482-1.m3u8"
+   ]
+  },
+  {
+   "name": "河南都市",
+   "id": "110135",
+   "srcs": [
+    "henan://141",
+    "http://v.91kds.com/b7/hatv.m3u8?id=hatv2&pwd=jsdecode@@User-Agent=Mozilla/5.0@@",
+    "http://123.6.9.146/live/jz-henandushi/live.m3u8",
+    "http://v.91kds.com/b7/hatv.m3u8?id=hatv2&pwd=jsdecode@@User-Agent=Mozilla/5.0@@",
+    "http://123.6.9.146/live/jz-henandushi/live.m3u8"
+   ]
+  },
+  {
+   "name": "河南民生",
+   "id": "110136",
+   "srcs": [
+    "http://123.6.9.146/live/jz-henanminsheng/live.m3u8",
+    "http://v.91kds.com/b7/hatv.m3u8?id=hatv3&pwd=jsdecode@@User-Agent=Mozilla/5.0@@",
+    "henan://146"
+   ]
+  },
+  {
+   "name": "河南法制频道",
+   "id": "110137",
+   "srcs": [
+    "henan://147",
+    "http://v.91kds.com/b7/hatv.m3u8?id=hatv4&pwd=jsdecode@@User-Agent=Mozilla/5.0@@"
+   ]
+  },
+  {
+   "name": "河南电视剧",
+   "id": "110138",
+   "srcs": [
+    "http://v.91kds.com/b7/hatv.m3u8?id=hatv5&pwd=jsdecode@@User-Agent=Mozilla/5.0@@",
+    "henan://148"
+   ]
+  },
+  {
+   "name": "河南欢腾购物",
+   "id": "110140",
+   "srcs": [
+    "henan://150",
+    "http://v.91kds.com/b7/hatv.m3u8?id=hatv7&pwd=jsdecode@@User-Agent=Mozilla/5.0@@"
+   ]
+  },
+  {
+   "name": "河南公共",
+   "id": "110141",
+   "srcs": [
+    "henan://151",
+    "http://v.91kds.com/b7/hatv.m3u8?id=hatv8&pwd=jsdecode@@User-Agent=Mozilla/5.0@@",
+    "http://player.521fanli.cn/1691/henan/henanm3u8.php?id=hntv8"
+   ]
+  },
+  {
+   "name": "河南乡村",
+   "id": "110142",
+   "srcs": [
+    "henan://152",
+    "http://v.91kds.com/b7/hatv.m3u8?id=hatv9&pwd=jsdecode@@User-Agent=Mozilla/5.0@@"
+   ]
+  },
+  {
+   "name": "河南国际",
+   "id": "98143",
+   "srcs": [
+    "henan://153",
+    "http://v.91kds.com/b7/hatv.m3u8?id=hatv10&pwd=jsdecode@@User-Agent=Mozilla/5.0@@"
+   ]
+  },
+  {
+   "name": "睛彩中原",
+   "id": "90953",
+   "srcs": [
+    "henan://157"
+   ]
+  },
+  {
+   "name": "武术世界",
+   "id": "191285",
+   "srcs": [
+    "henan://156",
+    "http://player.521fanli.cn:80/1691/henan/henanm3u8.php?id=wssj"
+   ]
+  },
+  {
+   "name": "梨园频道",
+   "id": "191286",
+   "srcs": [
+    "henan://154",
+    "henan://154"
+   ]
+  },
+  {
+   "name": "文物宝库",
+   "id": "191287",
+   "srcs": [
+    "henan://155",
+    "http://live.dxhmt.cn:9080/19903718786/503136115d714e6796389709a5c74f77.m3u8"
+   ]
+  },
+  {
+   "name": "河南移动戏曲",
+   "id": "191401",
+   "srcs": [
+    "henan://163",
+    "http://v.91kds.com/b7/hatv.m3u8?id=haydxq&pwd=jsdecode@@User-Agent=Mozilla/5.0@@",
+    "http://live.dxhmt.cn:9080/19903718786/a9aab4c5eef74da18d684c75c6dd7e10.m3u8"
+   ]
+  },
+  {
+   "name": "象视界",
+   "id": "191284",
+   "srcs": [
+    "henan://183"
+   ]
+  },
+  {
+   "name": "郑州教育频道",
+   "id": "110503",
+   "srcs": [
+    "https://livezzutv.chinamcache.com/live/zb01.m3u8?auth_key=1677911572-0-0-f4af513ba8c09e7801f4700f1573be2c",
+    "https://livezzutv.chinamcache.com/live/zb01.m3u8?auth_key=1677911572-0-0-f4af513ba8c09e7801f4700f1573be2c"
+   ]
+  },
+  {
+   "name": "安阳新闻综合",
+   "id": "90946",
+   "srcs": [
+    "https://zhpull.dxhmt.cn/anyang/64657120764822045407151844700521/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "安阳公共",
+   "id": "110451",
+   "srcs": [
+    "https://zhpull.dxhmt.cn/anyang/42502443415267658050424260452814/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "安阳科教频道",
+   "id": "110452",
+   "srcs": [
+    "https://zhpull.dxhmt.cn/anyang/87000065463153201610072487761237/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "驻马店新闻综合",
+   "id": "110237",
+   "srcs": [
+    "http://tvlive.zmdtvw.cn/live/106770611978226682/index.m3u8",
+    "rtmp://tvlive.zmdtvw.cn/live/106770611978226682"
+   ]
+  },
+  {
+   "name": "驻马店公共频道",
+   "id": "110238",
+   "srcs": [
+    "http://tvlive.zmdtvw.cn/live/5927138998607870056/index.m3u8",
+    "rtmp://tvlive.zmdtvw.cn/live/5927138998607870056"
+   ]
+  },
+  {
+   "name": "驻马店科教频道",
+   "id": "110243",
+   "srcs": [
+    "http://tvlive.zmdtvw.cn/live/8395198981051753732/index.m3u8",
+    "rtmp://tvlive.zmdtvw.cn/live/8395198981051753732"
+   ]
+  },
+  {
+   "name": "鹤壁综合频道",
+   "id": "110236",
+   "srcs": [
+    "http://pili-live-hls.hebitv.com/hebi/hebi.m3u8"
+   ]
+  },
+  {
+   "name": "洛阳新闻综合",
+   "id": "91956",
+   "srcs": [
+    "http://wshls.live.migucloud.com/live/3GWXF43U_C0/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "洛阳科教频道",
+   "id": "91957",
+   "srcs": [
+    "http://wshls.live.migucloud.com/live/08095QP8_C0/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "洛阳文旅频道",
+   "id": "91958",
+   "srcs": [
+    "http://wshls.live.migucloud.com/live/X5LAHM2S_C0/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "焦作综合频道",
+   "id": "178921",
+   "srcs": [
+    "http://zhpull.dxhmt.cn/jiaozuo/b75a92c9503e47cf9e89f7ff247b65f2/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "焦作公共频道",
+   "id": "178924",
+   "srcs": [
+    "http://zhpull.dxhmt.cn/jiaozuo/29b65b69130c4ef1a3283cc7b913da05/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "焦作教育频道",
+   "id": "191459",
+   "srcs": [
+    "http://zhpull.dxhmt.cn/jiaozuo/9c10435ad24c409baee219ec289e17d0/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "睛彩焦作频道",
+   "id": "191460",
+   "srcs": [
+    "http://zhpull.dxhmt.cn/jiaozuo/c5eb91b47f0e42318f34fc0247c8acaa/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "濮阳新闻综合",
+   "id": "91961",
+   "srcs": [
+    "http://zhpull.dxhmt.cn/puyangxian/0779dbf4086a455fa1f36e3d56740a41/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "开封新闻综合",
+   "id": "189053",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10200-2.m3u8"
+   ]
+  },
+  {
+   "name": "开封文化旅游",
+   "id": "189054",
+   "srcs": [
+    "http://live.dxhmt.cn:9081/tv/10200-3.m3u8",
+    "http://tvpull.dxhmt.cn:9081/tv/10200-3.m3u8"
+   ]
+  },
+  {
+   "name": "南阳新闻频道",
+   "id": "189154",
+   "srcs": [
+    "ny://158",
+    "http://v.91kds.com/b7/hanytv.m3u8?id=hanytv1&pwd=jsdecode@@User-Agent=Mozilla/5.0@@"
+   ]
+  },
+  {
+   "name": "南阳二套",
+   "id": "189155",
+   "srcs": [
+    "ny://159",
+    "http://v.91kds.com/b7/hanytv.m3u8?id=hanytv2&pwd=jsdecode@@User-Agent=Mozilla/5.0@@"
+   ]
+  },
+  {
+   "name": "南阳科教频道",
+   "id": "189156",
+   "srcs": [
+    "ny://160",
+    "http://v.91kds.com/b7/hanytv.m3u8?id=hanytv3&pwd=jsdecode@@User-Agent=Mozilla/5.0@@"
+   ]
+  },
+  {
+   "name": "项城新闻",
+   "id": "189250",
+   "srcs": [
+    "http://p2bj.weizan.cn/978354/245918512363494791/live.m3u8",
+    "http://tvpull.dxhmt.cn:9081/tv/11681-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11681-1.m3u8"
+   ]
+  },
+  {
+   "name": "汤阴综合",
+   "id": "189345",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10523-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10523-1.m3u8"
+   ]
+  },
+  {
+   "name": "新安新闻综合",
+   "id": "189465",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10323-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10323-1.m3u8"
+   ]
+  },
+  {
+   "name": "灵宝新闻综合",
+   "id": "189480",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11282-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11282-1.m3u8"
+   ]
+  },
+  {
+   "name": "周口新闻综合",
+   "id": "189487",
+   "srcs": [
+    "http://125.44.139.18:8081/live/2216261506805201716.m3u8",
+    "http://117.159.72.12:8081/live/2216261506805201716.m3u8"
+   ]
+  },
+  {
+   "name": "周口公共频道",
+   "id": "110233",
+   "srcs": [
+    "http://125.44.139.18:8081/live/8606202505932165833.m3u8",
+    "http://117.159.72.12:8081/live/8606202505932165833.m3u8"
+   ]
+  },
+  {
+   "name": "周口教育频道",
+   "id": "110234",
+   "srcs": [
+    "http://125.44.139.18:8081/live/2548854934748691151.m3u8",
+    "http://117.159.72.12:8081/live/2548854934748691151.m3u8"
+   ]
+  },
+  {
+   "name": "周口川汇频道",
+   "id": "110235",
+   "srcs": [
+    "http://125.44.139.18:8081/live/6520562530090312540.m3u8",
+    "http://117.159.72.12:8081/live/6520562530090312540.m3u8"
+   ]
+  },
+  {
+   "name": "商丘新闻综合",
+   "id": "189521",
+   "srcs": [
+    "http://p6.vzan.com/slowlive/899859453853342538/live.m3u8",
+    "http://v.91kds.com/b7/vzan.m3u8?id=hasqtv1&pwd=jsdecode"
+   ]
+  },
+  {
+   "name": "商丘公共频道",
+   "id": "191033",
+   "srcs": [
+    "http://p6.weizan.cn/slowlive/467670500394272581/live.m3u8",
+    "http://v.91kds.com/b7/vzan.m3u8?id=hasqtv2&pwd=jsdecode"
+   ]
+  },
+  {
+   "name": "商丘文体科教",
+   "id": "189899",
+   "srcs": [
+    "http://p6.weizan.cn/slowlive/616515129359369328/live.m3u8",
+    "http://v.91kds.com/b7/vzan.m3u8?id=hasqtv3&pwd=jsdecode"
+   ]
+  },
+  {
+   "name": "济源一套",
+   "id": "191403",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/19001-1.m3u8"
+   ]
+  },
+  {
+   "name": "平顶山新闻综合",
+   "id": "191435",
+   "srcs": [
+    "http://live.muzhifm.com/shuazhibo/room2980_pc.m3u8?auth_key=1785035772-0-0-320b3c9961718d03cbecc9021bd27580"
+   ]
+  },
+  {
+   "name": "平顶山城市",
+   "id": "189262",
+   "srcs": [
+    "http://live.muzhifm.com/shuazhibo/room2982_pc.m3u8?auth_key=1785035772-0-0-2e1f9c256448a75c1fc656a32a12794d"
+   ]
+  },
+  {
+   "name": "平顶山公共",
+   "id": "110251",
+   "srcs": [
+    "http://live.muzhifm.com/shuazhibo/room2983_pc.m3u8?auth_key=1785035772-0-0-e8ae97c4402a8d3cf8ba7d8c7441f515"
+   ]
+  },
+  {
+   "name": "沈丘新闻综合",
+   "id": "189590",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11624-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11624-1.m3u8"
+   ]
+  },
+  {
+   "name": "鄢陵新闻",
+   "id": "189684",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11024-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11024-1.m3u8"
+   ]
+  },
+  {
+   "name": "巩义新闻综合",
+   "id": "189730",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10181-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10181-1.m3u8"
+   ]
+  },
+  {
+   "name": "郸城新闻综合",
+   "id": "189782",
+   "srcs": [
+    "http://live.dxhmt.cn:9081/tv/11625-1.m3u8"
+   ]
+  },
+  {
+   "name": "登封综合",
+   "id": "189794",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10185-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10185-1.m3u8"
+   ]
+  },
+  {
+   "name": "上街电视台",
+   "id": "110253",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10106-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10106-1.m3u8"
+   ]
+  },
+  {
+   "name": "通许综合",
+   "id": "191111",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10222-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10222-1.m3u8"
+   ]
+  },
+  {
+   "name": "沁阳新闻综合",
+   "id": "191764",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10882-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10882-1.m3u8",
+    "http://live.qinyangtv.com:82/channel1/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "沁阳文化旅游",
+   "id": "191765",
+   "srcs": [
+    "http://live.qinyangtv.com:82/channel2/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "孟津新闻",
+   "id": "191202",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10322-2.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10322-2.m3u8"
+   ]
+  },
+  {
+   "name": "范县新闻综合",
+   "id": "189789",
+   "srcs": [
+    "http://live.dxhmt.cn:9080/13603832636/13abd3089d9c47058fe34c49a6182981.m3u8"
+   ]
+  },
+  {
+   "name": "信阳综合",
+   "id": "189584",
+   "srcs": [
+    "http://v.91kds.com/b7/tianma.m3u8?ip=haxytv&id=11&pwd=jsdecode@@Referer=http://xyrm.tianma3600.com/@@"
+   ]
+  },
+  {
+   "name": "信阳公共",
+   "id": "189585",
+   "srcs": [
+    "http://v.91kds.com/b7/tianma.m3u8?ip=haxytv&id=12&pwd=jsdecode@@Referer=http://xyrm.tianma3600.com/@@"
+   ]
+  },
+  {
+   "name": "信阳平桥电视",
+   "id": "189589",
+   "srcs": [
+    "http://v.91kds.com/b7/tianma.m3u8?ip=haxytv&id=16&pwd=jsdecode@@Referer=http://xyrm.tianma3600.com/@@"
+   ]
+  },
+  {
+   "name": "信阳浉河电视",
+   "id": "189588",
+   "srcs": [
+    "http://v.91kds.com/b7/tianma.m3u8?ip=haxytv&id=14&pwd=jsdecode@@Referer=http://xyrm.tianma3600.com/@@"
+   ]
+  },
+  {
+   "name": "汝阳综合",
+   "id": "110266",
+   "srcs": [
+    "http://wshls.live.migucloud.com/live/U6X3VPCB_C0/playlist.m3u8",
+    "http://tvpull.dxhmt.cn:9081/tv/10326-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10326-1.m3u8"
+   ]
+  },
+  {
+   "name": "嵩县综合",
+   "id": "110267",
+   "srcs": [
+    "http://wshls.live.migucloud.com/live/MZCYG799_C0/playlist.m3u8",
+    "http://tvpull.dxhmt.cn:9081/tv/10325-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10325-1.m3u8"
+   ]
+  },
+  {
+   "name": "伊川电视台",
+   "id": "110268",
+   "srcs": [
+    "http://wshls.live.migucloud.com/live/3MNZMB3O_C0/playlist.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10329-1.m3u8",
+    "http://tvpull.dxhmt.cn:9081/tv/10329-1.m3u8"
+   ]
+  },
+  {
+   "name": "荥阳综合",
+   "id": "189464",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10182-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10182-1.m3u8"
+   ]
+  },
+  {
+   "name": "宜阳综合",
+   "id": "110269",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10327-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10327-1.m3u8"
+   ]
+  },
+  {
+   "name": "睢县新闻综合",
+   "id": "191253",
+   "srcs": [
+    "http://v.91kds.com/b7/hasqsx.m3u8?id=hasqsx1&pwd=jsdecode"
+   ]
+  },
+  {
+   "name": "方城一套",
+   "id": "110270",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11322-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11322-1.m3u8"
+   ]
+  },
+  {
+   "name": "睢县生活频道",
+   "id": "191254",
+   "srcs": [
+    "http://v.91kds.com/b7/hasqsx.m3u8?id=hasqsx2&pwd=jsdecode"
+   ]
+  },
+  {
+   "name": "睢县戏曲影视",
+   "id": "191255",
+   "srcs": [
+    "http://v.91kds.com/b7/hasqsx.m3u8?id=hasqsx3&pwd=jsdecode"
+   ]
+  },
+  {
+   "name": "桐柏综合",
+   "id": "110288",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11330-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11330-1.m3u8"
+   ]
+  },
+  {
+   "name": "叶县一套",
+   "id": "191272",
+   "srcs": [
+    "http://live.dxhmt.cn:9081/tv/10422-1.m3u8"
+   ]
+  },
+  {
+   "name": "淅川综合",
+   "id": "110289",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11326-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11326-1.m3u8"
+   ]
+  },
+  {
+   "name": "孟州综合",
+   "id": "191291",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10883-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10883-1.m3u8"
+   ]
+  },
+  {
+   "name": "新郑综合频道",
+   "id": "110254",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10184-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10184-1.m3u8"
+   ]
+  },
+  {
+   "name": "新野综合",
+   "id": "110290",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11329-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11329-1.m3u8"
+   ]
+  },
+  {
+   "name": "太康综合",
+   "id": "191351",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11627-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11627-1.m3u8"
+   ]
+  },
+  {
+   "name": "宝丰综合频道",
+   "id": "110255",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10421-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10421-1.m3u8"
+   ]
+  },
+  {
+   "name": "扶沟综合",
+   "id": "110292",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11621-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11621-1.m3u8"
+   ]
+  },
+  {
+   "name": "武钢新闻综合",
+   "id": "110259",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10481-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10481-1.m3u8"
+   ]
+  },
+  {
+   "name": "尉氏综合",
+   "id": "110293",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10223-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10223-1.m3u8"
+   ]
+  },
+  {
+   "name": "武钢社会生活",
+   "id": "110261",
+   "srcs": [
+    "http://live.dxhmt.cn:9080/13937510433/163e693acc664e7980b44f105d696a42.m3u8"
+   ]
+  },
+  {
+   "name": "栾川新闻综合",
+   "id": "191277",
+   "srcs": [
+    "http://wshls.live.migucloud.com/live/LVVUJGFD_C0/playlist.m3u8",
+    "http://tvpull.dxhmt.cn:9081/tv/10324-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10324-1.m3u8"
+   ]
+  },
+  {
+   "name": "洛宁综合",
+   "id": "110262",
+   "srcs": [
+    "http://wshls.live.migucloud.com/live/WJ1E4VDQ_C0/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "临颍综合",
+   "id": "110294",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11122-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11122-1.m3u8"
+   ]
+  },
+  {
+   "name": "卢氏综合",
+   "id": "191438",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11224-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11224-1.m3u8"
+   ]
+  },
+  {
+   "name": "舞阳综合",
+   "id": "110296",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11121-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11121-1.m3u8"
+   ]
+  },
+  {
+   "name": "新乡县电视台",
+   "id": "191530",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10721-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10721-1.m3u8"
+   ]
+  },
+  {
+   "name": "泌阳综合",
+   "id": "110300",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11121-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11121-1.m3u8"
+   ]
+  },
+  {
+   "name": "内黄综合",
+   "id": "191487",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10527-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10527-1.m3u8"
+   ]
+  },
+  {
+   "name": "平舆综合",
+   "id": "110301",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11723-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11723-1.m3u8"
+   ]
+  },
+  {
+   "name": "原阳新闻综合",
+   "id": "191528",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10725-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10725-1.m3u8"
+   ]
+  },
+  {
+   "name": "义马新闻综合",
+   "id": "191533",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11281-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11281-1.m3u8"
+   ]
+  },
+  {
+   "name": "渑池新闻综合",
+   "id": "191535",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11221-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11221-1.m3u8"
+   ]
+  },
+  {
+   "name": "郏县综合",
+   "id": "191536",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10425-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10425-1.m3u8"
+   ]
+  },
+  {
+   "name": "辉县新闻综合",
+   "id": "191538",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10782-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10782-1.m3u8"
+   ]
+  },
+  {
+   "name": "延津新闻",
+   "id": "191612",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10726-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10726-1.m3u8"
+   ]
+  },
+  {
+   "name": "永城新闻频道",
+   "id": "189336",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11481-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11481-1.m3u8"
+   ]
+  },
+  {
+   "name": "永城科教文卫",
+   "id": "189337",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11481-2.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11481-2.m3u8"
+   ]
+  },
+  {
+   "name": "确山综合",
+   "id": "110302",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11725-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11725-1.m3u8"
+   ]
+  },
+  {
+   "name": "上蔡综合",
+   "id": "110303",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11722-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11722-1.m3u8"
+   ]
+  },
+  {
+   "name": "新蔡综合",
+   "id": "110305",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11729-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11729-1.m3u8"
+   ]
+  },
+  {
+   "name": "西平综合",
+   "id": "110308",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11721-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11721-1.m3u8"
+   ]
+  },
+  {
+   "name": "长恒综合",
+   "id": "110309",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10728-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10728-1.m3u8"
+   ]
+  },
+  {
+   "name": "滑县新闻",
+   "id": "189342",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10526-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10526-1.m3u8"
+   ]
+  },
+  {
+   "name": "封丘综合",
+   "id": "110323",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10727-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10727-1.m3u8"
+   ]
+  },
+  {
+   "name": "滑县民生",
+   "id": "189343",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10526-2.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10526-2.m3u8"
+   ]
+  },
+  {
+   "name": "获嘉综合",
+   "id": "110324",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10724-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10724-1.m3u8"
+   ]
+  },
+  {
+   "name": "滑县快乐3",
+   "id": "189600",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10526-3.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10526-3.m3u8"
+   ]
+  },
+  {
+   "name": "淇县综合",
+   "id": "110325",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10622-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10622-1.m3u8"
+   ]
+  },
+  {
+   "name": "南乐综合",
+   "id": "110329",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10923-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10923-1.m3u8"
+   ]
+  },
+  {
+   "name": "卫辉一套",
+   "id": "191648",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10781-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10781-1.m3u8"
+   ]
+  },
+  {
+   "name": "光山综合",
+   "id": "110330",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11522-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11522-1.m3u8"
+   ]
+  },
+  {
+   "name": "固始综合",
+   "id": "110337",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11525-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11525-1.m3u8"
+   ]
+  },
+  {
+   "name": "淮滨综合",
+   "id": "110341",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11527-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11527-1.m3u8"
+   ]
+  },
+  {
+   "name": "潢川综合",
+   "id": "110342",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11526-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11526-1.m3u8"
+   ]
+  },
+  {
+   "name": "罗山综合",
+   "id": "110343",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11521-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11521-1.m3u8"
+   ]
+  },
+  {
+   "name": "商城综合",
+   "id": "110349",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11524-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11524-1.m3u8"
+   ]
+  },
+  {
+   "name": "新县综合",
+   "id": "110350",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11523-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11523-1.m3u8"
+   ]
+  },
+  {
+   "name": "建安综合",
+   "id": "110351",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11003-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11003-1.m3u8"
+   ]
+  },
+  {
+   "name": "襄城综合",
+   "id": "110356",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11025-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11025-1.m3u8"
+   ]
+  },
+  {
+   "name": "禹州综合",
+   "id": "110357",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11081-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11081-1.m3u8"
+   ]
+  },
+  {
+   "name": "杞县新闻综合",
+   "id": "191651",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10221-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10221-1.m3u8"
+   ]
+  },
+  {
+   "name": "偃师新闻频道",
+   "id": "191461",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10381-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10381-1.m3u8",
+    "http://wshls.live.migucloud.com/live/K7AFC7J6_C0/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "清丰综合",
+   "id": "191758",
+   "srcs": [
+    "http://live.dxhmt.cn:9081/tv/10922-1.m3u8",
+    "http://tvpull.dxhmt.cn:9081/tv/10922-1.m3u8"
+   ]
+  },
+  {
+   "name": "新密新闻",
+   "id": "191760",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10183-2.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10183-2.m3u8"
+   ]
+  },
+  {
+   "name": "中华特产",
+   "id": "175207",
+   "srcs": [
+    "henan://192",
+    "http://v.91kds.com/b7/hatv.m3u8?id=zhtc&pwd=jsdecode@@User-Agent=Mozilla/5.0@@",
+    "http://play.zhtctv.cn/portal/btv.m3u8"
+   ]
+  },
+  {
+   "name": "息县一套",
+   "id": "191614",
+   "srcs": [
+    "http://120.194.173.75:6060/0.ts"
+   ]
+  },
+  {
+   "name": "遂平一套",
+   "id": "189120",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/11728-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/11728-1.m3u8"
+   ]
+  },
+  {
+   "name": "兰考新闻",
+   "id": "189597",
+   "srcs": [
+    "http://tvpull.dxhmt.cn:9081/tv/10225-1.m3u8",
+    "http://live.dxhmt.cn:9081/tv/10225-1.m3u8"
+   ]
+  }
+ ],
+ "res": [
+  {
+   "name": "汝州新闻",
+   "id": "191288",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10482-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "河南都市",
+   "id": "110135",
+   "src": "http://123.6.9.146/live/jz-henandushi/live.m3u8",
+   "rank": 2,
+   "ok": false,
+   "why": "HTTP 403"
+  },
+  {
+   "name": "河南民生",
+   "id": "110136",
+   "src": "http://123.6.9.146/live/jz-henanminsheng/live.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 403"
+  },
+  {
+   "name": "河南公共",
+   "id": "110141",
+   "src": "http://player.521fanli.cn/1691/henan/henanm3u8.php?id=hntv8",
+   "rank": 2,
+   "ok": false,
+   "why": "HTTP 403"
+  },
+  {
+   "name": "武术世界",
+   "id": "191285",
+   "src": "http://player.521fanli.cn:80/1691/henan/henanm3u8.php?id=wssj",
+   "rank": 1,
+   "ok": false,
+   "why": "HTTP 403"
+  },
+  {
+   "name": "郑州教育频道",
+   "id": "110503",
+   "src": "https://livezzutv.chinamcache.com/live/zb01.m3u8?auth_key=1677911572-0-0-f4af513ba8c09e7801f4700f1573be2c",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "安阳新闻综合",
+   "id": "90946",
+   "src": "https://zhpull.dxhmt.cn/anyang/64657120764822045407151844700521/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN zhpull.dxhmt.cn"
+  },
+  {
+   "name": "安阳公共",
+   "id": "110451",
+   "src": "https://zhpull.dxhmt.cn/anyang/42502443415267658050424260452814/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN zhpull.dxhmt.cn"
+  },
+  {
+   "name": "安阳科教频道",
+   "id": "110452",
+   "src": "https://zhpull.dxhmt.cn/anyang/87000065463153201610072487761237/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN zhpull.dxhmt.cn"
+  },
+  {
+   "name": "驻马店新闻综合",
+   "id": "110237",
+   "src": "http://tvlive.zmdtvw.cn/live/106770611978226682/index.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "驻马店公共频道",
+   "id": "110238",
+   "src": "http://tvlive.zmdtvw.cn/live/5927138998607870056/index.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "驻马店科教频道",
+   "id": "110243",
+   "src": "http://tvlive.zmdtvw.cn/live/8395198981051753732/index.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "鹤壁综合频道",
+   "id": "110236",
+   "src": "http://pili-live-hls.hebitv.com/hebi/hebi.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN pili-live-hls.hebitv.com"
+  },
+  {
+   "name": "洛阳新闻综合",
+   "id": "91956",
+   "src": "http://wshls.live.migucloud.com/live/3GWXF43U_C0/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN wshls.live.migucloud.com"
+  },
+  {
+   "name": "洛阳科教频道",
+   "id": "91957",
+   "src": "http://wshls.live.migucloud.com/live/08095QP8_C0/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN wshls.live.migucloud.com"
+  },
+  {
+   "name": "洛阳文旅频道",
+   "id": "91958",
+   "src": "http://wshls.live.migucloud.com/live/X5LAHM2S_C0/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN wshls.live.migucloud.com"
+  },
+  {
+   "name": "焦作综合频道",
+   "id": "178921",
+   "src": "http://zhpull.dxhmt.cn/jiaozuo/b75a92c9503e47cf9e89f7ff247b65f2/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN zhpull.dxhmt.cn"
+  },
+  {
+   "name": "焦作公共频道",
+   "id": "178924",
+   "src": "http://zhpull.dxhmt.cn/jiaozuo/29b65b69130c4ef1a3283cc7b913da05/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN zhpull.dxhmt.cn"
+  },
+  {
+   "name": "焦作教育频道",
+   "id": "191459",
+   "src": "http://zhpull.dxhmt.cn/jiaozuo/9c10435ad24c409baee219ec289e17d0/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN zhpull.dxhmt.cn"
+  },
+  {
+   "name": "睛彩焦作频道",
+   "id": "191460",
+   "src": "http://zhpull.dxhmt.cn/jiaozuo/c5eb91b47f0e42318f34fc0247c8acaa/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN zhpull.dxhmt.cn"
+  },
+  {
+   "name": "濮阳新闻综合",
+   "id": "91961",
+   "src": "http://zhpull.dxhmt.cn/puyangxian/0779dbf4086a455fa1f36e3d56740a41/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN zhpull.dxhmt.cn"
+  },
+  {
+   "name": "开封新闻综合",
+   "id": "189053",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10200-2.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "开封文化旅游",
+   "id": "189054",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10200-3.m3u8",
+   "rank": 1,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "项城新闻",
+   "id": "189250",
+   "src": "http://p2bj.weizan.cn/978354/245918512363494791/live.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "项城新闻",
+   "id": "189250",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11681-1.m3u8",
+   "rank": 1,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "汤阴综合",
+   "id": "189345",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10523-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "新安新闻综合",
+   "id": "189465",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10323-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "灵宝新闻综合",
+   "id": "189480",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11282-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "周口新闻综合",
+   "id": "189487",
+   "src": "http://125.44.139.18:8081/live/2216261506805201716.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "周口新闻综合",
+   "id": "189487",
+   "src": "http://117.159.72.12:8081/live/2216261506805201716.m3u8",
+   "rank": 1,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "周口公共频道",
+   "id": "110233",
+   "src": "http://125.44.139.18:8081/live/8606202505932165833.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "周口公共频道",
+   "id": "110233",
+   "src": "http://117.159.72.12:8081/live/8606202505932165833.m3u8",
+   "rank": 1,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "周口教育频道",
+   "id": "110234",
+   "src": "http://125.44.139.18:8081/live/2548854934748691151.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "周口教育频道",
+   "id": "110234",
+   "src": "http://117.159.72.12:8081/live/2548854934748691151.m3u8",
+   "rank": 1,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "周口川汇频道",
+   "id": "110235",
+   "src": "http://125.44.139.18:8081/live/6520562530090312540.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "周口川汇频道",
+   "id": "110235",
+   "src": "http://117.159.72.12:8081/live/6520562530090312540.m3u8",
+   "rank": 1,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "商丘新闻综合",
+   "id": "189521",
+   "src": "http://p6.vzan.com/slowlive/899859453853342538/live.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo ENOTFOUND p6.vzan.com"
+  },
+  {
+   "name": "商丘公共频道",
+   "id": "191033",
+   "src": "http://p6.weizan.cn/slowlive/467670500394272581/live.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN p6.weizan.cn"
+  },
+  {
+   "name": "商丘文体科教",
+   "id": "189899",
+   "src": "http://p6.weizan.cn/slowlive/616515129359369328/live.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN p6.weizan.cn"
+  },
+  {
+   "name": "济源一套",
+   "id": "191403",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/19001-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "平顶山新闻综合",
+   "id": "191435",
+   "src": "http://live.muzhifm.com/shuazhibo/room2980_pc.m3u8?auth_key=1785035772-0-0-320b3c9961718d03cbecc9021bd27580",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN live.muzhifm.com"
+  },
+  {
+   "name": "平顶山城市",
+   "id": "189262",
+   "src": "http://live.muzhifm.com/shuazhibo/room2982_pc.m3u8?auth_key=1785035772-0-0-2e1f9c256448a75c1fc656a32a12794d",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN live.muzhifm.com"
+  },
+  {
+   "name": "平顶山公共",
+   "id": "110251",
+   "src": "http://live.muzhifm.com/shuazhibo/room2983_pc.m3u8?auth_key=1785035772-0-0-e8ae97c4402a8d3cf8ba7d8c7441f515",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN live.muzhifm.com"
+  },
+  {
+   "name": "沈丘新闻综合",
+   "id": "189590",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11624-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "鄢陵新闻",
+   "id": "189684",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11024-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "巩义新闻综合",
+   "id": "189730",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10181-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "登封综合",
+   "id": "189794",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10185-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "上街电视台",
+   "id": "110253",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10106-1.m3u8",
+   "rank": 0,
+   "ok": true,
+   "segs": 7,
+   "dur": 10,
+   "bytes": 1478808,
+   "kbps": 1183,
+   "ms": 358,
+   "ts": true
+  },
+  {
+   "name": "通许综合",
+   "id": "191111",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10222-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "沁阳新闻综合",
+   "id": "191764",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10882-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "沁阳新闻综合",
+   "id": "191764",
+   "src": "http://live.qinyangtv.com:82/channel1/sd/live.m3u8",
+   "rank": 2,
+   "ok": false,
+   "why": "getaddrinfo ENOTFOUND live.qinyangtv.com"
+  },
+  {
+   "name": "沁阳文化旅游",
+   "id": "191765",
+   "src": "http://live.qinyangtv.com:82/channel2/sd/live.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo ENOTFOUND live.qinyangtv.com"
+  },
+  {
+   "name": "孟津新闻",
+   "id": "191202",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10322-2.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "汝阳综合",
+   "id": "110266",
+   "src": "http://wshls.live.migucloud.com/live/U6X3VPCB_C0/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "汝阳综合",
+   "id": "110266",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10326-1.m3u8",
+   "rank": 1,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "嵩县综合",
+   "id": "110267",
+   "src": "http://wshls.live.migucloud.com/live/MZCYG799_C0/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "嵩县综合",
+   "id": "110267",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10325-1.m3u8",
+   "rank": 1,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "伊川电视台",
+   "id": "110268",
+   "src": "http://wshls.live.migucloud.com/live/3MNZMB3O_C0/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN wshls.live.migucloud.com"
+  },
+  {
+   "name": "伊川电视台",
+   "id": "110268",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10329-1.m3u8",
+   "rank": 2,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "荥阳综合",
+   "id": "189464",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10182-1.m3u8",
+   "rank": 0,
+   "ok": true,
+   "segs": 7,
+   "dur": 10,
+   "bytes": 1484072,
+   "kbps": 1187,
+   "ms": 484,
+   "ts": true
+  },
+  {
+   "name": "宜阳综合",
+   "id": "110269",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10327-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "方城一套",
+   "id": "110270",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11322-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "桐柏综合",
+   "id": "110288",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11330-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "淅川综合",
+   "id": "110289",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11326-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "孟州综合",
+   "id": "191291",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10883-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "新郑综合频道",
+   "id": "110254",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10184-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "新野综合",
+   "id": "110290",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11329-1.m3u8",
+   "rank": 0,
+   "ok": true,
+   "segs": 7,
+   "dur": 10,
+   "bytes": 1482568,
+   "kbps": 1186,
+   "ms": 376,
+   "ts": true
+  },
+  {
+   "name": "太康综合",
+   "id": "191351",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11627-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "宝丰综合频道",
+   "id": "110255",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10421-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "扶沟综合",
+   "id": "110292",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11621-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "武钢新闻综合",
+   "id": "110259",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10481-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "尉氏综合",
+   "id": "110293",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10223-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "栾川新闻综合",
+   "id": "191277",
+   "src": "http://wshls.live.migucloud.com/live/LVVUJGFD_C0/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN wshls.live.migucloud.com"
+  },
+  {
+   "name": "栾川新闻综合",
+   "id": "191277",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10324-1.m3u8",
+   "rank": 1,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "洛宁综合",
+   "id": "110262",
+   "src": "http://wshls.live.migucloud.com/live/WJ1E4VDQ_C0/playlist.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN wshls.live.migucloud.com"
+  },
+  {
+   "name": "临颍综合",
+   "id": "110294",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11122-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "卢氏综合",
+   "id": "191438",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11224-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "舞阳综合",
+   "id": "110296",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11121-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "新乡县电视台",
+   "id": "191530",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10721-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "泌阳综合",
+   "id": "110300",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11121-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "内黄综合",
+   "id": "191487",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10527-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "平舆综合",
+   "id": "110301",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11723-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "原阳新闻综合",
+   "id": "191528",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10725-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "义马新闻综合",
+   "id": "191533",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11281-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "渑池新闻综合",
+   "id": "191535",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11221-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "郏县综合",
+   "id": "191536",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10425-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "辉县新闻综合",
+   "id": "191538",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10782-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "延津新闻",
+   "id": "191612",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10726-1.m3u8",
+   "rank": 0,
+   "ok": true,
+   "segs": 7,
+   "dur": 10,
+   "bytes": 1488960,
+   "kbps": 1191,
+   "ms": 390,
+   "ts": true
+  },
+  {
+   "name": "永城新闻频道",
+   "id": "189336",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11481-1.m3u8",
+   "rank": 0,
+   "ok": true,
+   "segs": 7,
+   "dur": 10,
+   "bytes": 1482944,
+   "kbps": 1186,
+   "ms": 435,
+   "ts": true
+  },
+  {
+   "name": "永城科教文卫",
+   "id": "189337",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11481-2.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "确山综合",
+   "id": "110302",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11725-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "上蔡综合",
+   "id": "110303",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11722-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "新蔡综合",
+   "id": "110305",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11729-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "西平综合",
+   "id": "110308",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11721-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "长恒综合",
+   "id": "110309",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10728-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "滑县新闻",
+   "id": "189342",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10526-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 504"
+  },
+  {
+   "name": "封丘综合",
+   "id": "110323",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10727-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "滑县民生",
+   "id": "189343",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10526-2.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "获嘉综合",
+   "id": "110324",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10724-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "滑县快乐3",
+   "id": "189600",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10526-3.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "淇县综合",
+   "id": "110325",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10622-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "南乐综合",
+   "id": "110329",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10923-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "卫辉一套",
+   "id": "191648",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10781-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "光山综合",
+   "id": "110330",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11522-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "固始综合",
+   "id": "110337",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11525-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "淮滨综合",
+   "id": "110341",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11527-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "潢川综合",
+   "id": "110342",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11526-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "罗山综合",
+   "id": "110343",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11521-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "商城综合",
+   "id": "110349",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11524-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "新县综合",
+   "id": "110350",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11523-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "建安综合",
+   "id": "110351",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11003-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "襄城综合",
+   "id": "110356",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11025-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "禹州综合",
+   "id": "110357",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11081-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "杞县新闻综合",
+   "id": "191651",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10221-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "偃师新闻频道",
+   "id": "191461",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10381-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "偃师新闻频道",
+   "id": "191461",
+   "src": "http://wshls.live.migucloud.com/live/K7AFC7J6_C0/playlist.m3u8",
+   "rank": 2,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN wshls.live.migucloud.com"
+  },
+  {
+   "name": "清丰综合",
+   "id": "191758",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10922-1.m3u8",
+   "rank": 1,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "新密新闻",
+   "id": "191760",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10183-2.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "中华特产",
+   "id": "175207",
+   "src": "http://play.zhtctv.cn/portal/btv.m3u8",
+   "rank": 2,
+   "ok": false,
+   "why": "getaddrinfo EAI_AGAIN play.zhtctv.cn"
+  },
+  {
+   "name": "息县一套",
+   "id": "191614",
+   "src": "http://120.194.173.75:6060/0.ts",
+   "rank": 0,
+   "ok": false,
+   "why": "timeout"
+  },
+  {
+   "name": "遂平一套",
+   "id": "189120",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/11728-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  },
+  {
+   "name": "兰考新闻",
+   "id": "189597",
+   "src": "http://tvpull.dxhmt.cn:9081/tv/10225-1.m3u8",
+   "rank": 0,
+   "ok": false,
+   "why": "HTTP 404"
+  }
+ ]
+}

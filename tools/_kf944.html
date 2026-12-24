@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <script src="/template/1/开封PC站/_files/js/jquery-3.6.0.js"></script>
+  <!-- 最新版本的 Bootstrap 核心 CSS 文件 -->
+  <link rel="stylesheet" href="/template/1/开封PC站/_files/css/bootstrap.min.css" />
+  <script src="/template/1/开封PC站/_files/js/bootstrap.min.js"></script>
+  <script src="/template/1/开封PC站/_files/js/bootstrap.bundle.min.js"></script>  
+  
+  <!-- 可选的 Bootstrap 主题文件（一般不用引入） -->
+  <!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap-theme.min.css"
+        integrity="sha384-6pzBo3FDv/PJ8r2KRkGHifhEocL+1X2rVCTTkUfGk7/0pbek5mMa1upzvWbrUbOZ" crossorigin="anonymous"> -->
+  <!-- 最新的 Bootstrap 核心 JavaScript 文件 -->
+  <link rel="shortcut icon" type="image/x-icon" href="/template/1/开封PC站/_files/image/favicon.ico" />
+  <title>开封新闻综合频道</title>
+  <link rel="stylesheet" href="/template/1/开封PC站/_files/css/index.css" />
+  <script>
+    var websocketId = `https://admin.kftv.net.cn/broadcast?id=4576506160452924712&tvType=1&originType=cms`
+    var activityOperate = {
+      id: websocketId.substring(websocketId.lastIndexOf('/') + 1),
+    }
+    localStorage.setItem('activityOperate', JSON.stringify(activityOperate))
+    localStorage.setItem('fastcms', 'fastcms')
+    // console.log(websocketId)
+    // window.open(websocketId)
+  </script>
+  <style>
+    #iframe{
+      height:734px
+    }
+  </style>
+</head>
+
+<body  onload="test()">
+  <script>
+    function test() {
+      let src = 'https://admin.kftv.net.cn/broadcast?id=4576506160452924712&tvType=1&originType=cms'
+            var iframe = document.createElement('iframe');
+            iframe.id = 'testframe';
+            iframe.name = 'testframe';
+            iframe.src = src.replace("broadcast","broadcastCms")
+            iframe.style = 'width:100%' + ';height:100%;'+'border:none'
+            if (iframe.attachEvent) {
+              iframe.attachEvent('onload', fn);
+            } else {
+            }
+            document.getElementById('iframe').append(iframe);
+     
+    }
+  </script>
+<div class="header">
+  <div class="nav-bar" style="display:flex;width:1400px">
+    <a class="navbar-brand" href="/" target="_blank" style="width: 154px;padding:0 !important;margin-right: 40px;">
+      <img style="height: 40px;width:154px;vertical-align: middle;display: inline;"  src="/uploads/1/image/public/202209/20220927154746_g2m4kxvw73.png" alt="" /></a>
+    <div class="container">
+    <div class="nav-header-item">
+        <div class="item-title">
+          <a target="_blank" href="/">首页</a>
+        </div>
+      </div>
+      
+      
+      <div class="nav-header-item">
+        <div class="item-title">
+<a href="/node/530" title="国际国内" target="_blank" class="header-link">国际国内</a>        </div>
+      </div>
+      
+      <div class="nav-header-item">
+        <div class="item-title">
+<a href="/node/531" title="全媒体新闻" target="_blank" class="header-link">全媒体新闻</a>        </div>
+      </div>
+      
+      <div class="nav-header-item">
+        <div class="item-title">
+<a href="/node/532" title="区县新闻" target="_blank" class="header-link">区县新闻</a>        </div>
+      </div>
+      
+      <div class="nav-header-item">
+        <div class="item-title">
+<a href="/node/539" title="理论" target="_blank" class="header-link">理论</a>        </div>
+      </div>
+      
+      <div class="nav-header-item">
+        <div class="item-title">
+<a href="/node/533" title="精品栏目" target="_blank" class="header-link">精品栏目</a>        </div>
+      </div>
+      
+      <div class="nav-header-item">
+        <div class="item-title">
+<a href="/node/534" title="短视频" target="_blank" class="header-link">短视频</a>        </div>
+      </div>
+      
+      <div class="nav-header-item">
+        <div class="item-title">
+<a href="/node/536" title="直播" target="_blank" class="header-link">直播</a>        </div>
+      </div>
+      
+      <div class="nav-header-item">
+        <div class="item-title">
+<a href="/node/537" title="公示公告" target="_blank" class="header-link">公示公告</a>        </div>
+      </div>
+      
+      <div class="nav-header-item">
+        <div class="item-title">
+<a href="/node/896" title="部门预、决算公开" target="_blank" class="header-link">部门预、决算公开</a>        </div>
+      </div>
+      
+      <div class="nav-header-item">
+        <div class="item-title">
+<a href="/node/538" title="广电报" target="_blank" class="header-link">广电报</a>        </div>
+      </div>
+      
+
+    </div>
+    <div style="width: 159px;" class="header-logo-item-more">
+      <div class="nav-header-item" style="display:flex;height：100%;    justify-content: space-between;">
+      
+         <div class="user-icon" style="position: relative; ">
+          <div class="item-title " ;">
+            <a href="/search">
+              <img style="width:16px;height:16px" src="/template/1/开封PC站/_files/image/search.png" /></a>
+          </div>
+        </div>
+        <div class="user-icon" style="position: relative; ">
+          <div class="item-title  ">
+            <img id="weibo" style="width:19px;height:15px" src="/template/1/开封PC站/_files/image/liof.png" />
+          </div>
+          <div class="child-coulmn">
+            <div class="child-coulmn">
+              <div class="header-side" style="text-align:center;width: 139px;padding:10px;box-sizing: content-box;">
+                <img style="width:95px;height:95px"
+                  src="/template/1/开封PC站/_files/image/weibo.png" />
+                <div
+                  style="font-size: 12px;color: #8A8C94;width: 100%;height: 20px;text-align: center;line-height: 20px;margin-top: 8px; margin-bottom: 10px;">
+                  微博扫一扫加入我们</div>
+              </div>
+             
+            </div>
+          </div> 
+        </div>
+        <div class="user-icon" style="position: relative;">
+          <div class="item-title " style="padding: 0 10px;">
+            <img id="weixin" style="width:19px;height:15px" src="/template/1/开封PC站/_files/image/whfdfe.png" />
+          </div>
+          <div class="child-coulmn">
+            <div class="header-side" style="text-align:center;width: 139px;;padding:10px;box-sizing: content-box;">
+              <img style="width:95px;height:95px"
+                src="/template/1/开封PC站/_files/image/tv.png" />
+              <div
+                style="font-size: 12px;color: #8A8C94;width: 100%;height: 20px;text-align: center;line-height: 20px;margin-top: 8px; margin-bottom: 10px;">
+                关注开封广播电视台</div>
+                <img style="width:95px;height:95px"
+                src="/template/1/开封PC站/_files/image/juchen.png" />
+              <div
+                style="font-size: 12px;color: #8A8C94;width: 100%;height: 20px;text-align: center;line-height: 20px;margin-top: 8px; margin-bottom: 10px;">
+                扫一扫关注菊城发布</div>
+                <img style="width:95px;height:95px"
+                src="/template/1/开封PC站/_files/image/shipin.png" />
+              <div
+                style="font-size: 12px;color: #8A8C94;width: 100%;height: 20px;text-align: center;line-height: 20px;margin-top: 8px; margin-bottom: 10px;">
+                开封广播电视台视频号</div>
+            </div>
+           
+          </div>
+        </div>
+        <div class="user-icon" style="position: relative;">
+          <div class="item-title "">
+            <img id="douyin" style="width:19px;height:15px" src="/template/1/开封PC站/_files/image/douyinicon.png" />
+          </div>
+          <div class="child-coulmn">
+            <div class="header-side" style="text-align:center;width: 139px;;padding:10px;box-sizing: content-box;">
+              <img style="width:95px;height:95px"
+                src="/template/1/开封PC站/_files/image/douyin.png" />
+              <div
+                style="font-size: 12px;color: #8A8C94;width: 100%;height: 20px;text-align: center;line-height: 20px;margin-top: 8px; margin-bottom: 10px;">
+                抖音扫一扫加入我们</div>
+            </div>
+           
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</div>  <div id="iframe">
+    <!-- <iframe src="https://admin.kftv.net.cn/broadcast?id=4576506160452924712&tvType=1&originType=cms" width="100%" height="100%" frameborder="0"></iframe> -->
+  </div>
+<div class="my-home-footer-box">
+    <p>
+        开封广播电视台主办&nbsp;&nbsp;&nbsp;
+        版权所有：开封广播电视台
+    </p>
+    <p>
+        互联网新闻信息服务许可证编号：41120180201&nbsp;
+        豫ICP备06003989号-1
+    </p>
+    <p> 
+        互联网视听节目服务备案编号：豫网备2014003号
+        </p>
+    <p>
+        地址：开封市宋城路78号
+        </p>
+    <p>
+        举报电话：0371-22629636&nbsp;&nbsp;&nbsp;
+        Email：kfgdstw@163.com
+
+    </p>
+    <div class="footer-logo">
+        <a href="https://bszs.conac.cn/sitename?method=show&id=0A65F89DD0F1783CE053022819ACFD79" target="_blank">
+            <img src="/template/1/开封PC站/_files/image/blue.png"  />
+        </a>
+    </div>
+</div></body>
+
+</html>
