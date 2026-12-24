@@ -133,6 +133,45 @@
 
 ---
 
+## 0.15 2026-12-24 怀柔 App 逆向下钻：天脉平台已停服（附 APK 获取方法）
+
+**APK 怎么拿到的（可复用）**：应用宝老接口仍然服务端渲染、直接给直链，新页面（sj.qq.com/appdetail）只是 JS 壳抓不到：
+
+```bash
+# 详情页 HTML 里能正则出 imtt.dd.qq.com 的 apk 直链
+curl -s "https://a.app.qq.com/o/simple.jsp?pkgname=com.tenma.ventures.bjhrhhhxvl" | grep -o 'https\?://[^"'"'"']*\.apk[^"'"'"']*'
+# → http://imtt.dd.qq.com/sjy.00022/sjy.00004/16891/apk/93422B4E….apk?fsname=com.tenma.ventures.bjhrhhhxvl_2.0.8.apk
+```
+（apkpure / apkcombo 在本网络全部 TLS 超时或 NXDOMAIN；小米商店 4.4KB 空壳；豌豆荚、应用汇、当乐均 404。**应用宝是唯一可用渠道**。）
+
+**逆向结果（怀柔 2.0.8，137MB）**
+- 结构：天脉（Tenma Ventures）cordova 套壳 + **360加固**（`assets/libjiagu_a64.so`、`classes.dex` 28MB）。
+  dex 字符串被加密，全量搜 URL 只出 50 条 SDK 域名（Mob/华为推送/ShareSDK），业务接口一条都搜不到 → **静态搜字符串无效，必须先脱壳**。
+- 但 **assets 里的明文配置直接给出了后端**：
+
+```
+assets/prod_conf.properties   → api.url=http://mp.burst.higgses.com/   api.isRestful=false
+assets/dev_conf.properties    → 同上
+assets/pages/login01/plugins/tm-plugin-login/www/TMLogin.js → cordova 插件 "tm-plugin-login.TMLogin"
+```
+
+- **`mp.burst.higgses.com` 现在无 DNS 记录（ENOTFOUND）**，`higgses.com` 是天脉的旧 API 域名。
+  → **天脉平台已经停服**，这也是云图给怀柔的 `tianma.m3u8?ip=bjhrtv&id=9` 在 91kds 专线上一直回
+  `playUrl error!` 的真正原因：不是 KDS 没配，是上游天脉没了。
+- `tenma.cn` 全子域泛解析到同一个 170.33.12.185 落地页，`www.huairtv.com` 是 Truck 平台 SaaS 宣传站，都与直播无关。
+
+**顺带说明「市区的区」**（东城/西城/朝阳/海淀/丰台/石景山）为什么没有可测的源：
+云图北京 29 条里**根本没有这 6 个区的条目**，按名精确查（`北京东城`/`东城电视台`/`东城融媒` 等 20+ 变体）全部 null；
+它们不是"没查"，而是**北京城区本来就没有独立的公网电视频道**——节目走歌华有线区县专区
+（东城「美丽东城」专区、石景山 804、平谷 66、密云/通州融媒在联通移动 IPTV 组播），官方 App 内才有直播入口。
+所以对这 6 个区，除非逆到各自的 App 后端（而且后端还活着），否则不存在可测地址。
+
+**结论**：怀柔这条线到 App 后端就断了（平台停服）。若后续要再试，顺序应为：
+① 平谷（touchtv/触电，平台还在运营，`touchtv.cn` 虽不解析但 App 后端可能是别的域）；
+② 昌平「北京昌平」；③ 通州「融汇副中心」（DCloud 套壳，包名 `io.dcloud.H5A353B0E`，最容易抓）——都需先按上法拿 APK。
+
+---
+
 更新时间：2026-12-24 19:20
 当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-24 19:15:43 重打包：窗口可见性修复 + 北京区县结论，CH 1199 条）
 
