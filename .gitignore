@@ -32,3 +32,29 @@ h265player/
 _cand.txt
 _new_ok.json
 seg_test.js
+
+# ===== 2026-12-25 追加：一次性逆向抓包产物，不入库 =====
+# 前端大包 / 站点快照（MB 级）
+tools/_kfb_*.js
+tools/_qk_*.js
+tools/_m_*.js
+tools/_jn_*.js
+tools/_cetv_index.js
+tools/_cmc.js
+tools/_kds.js
+tools/_syvod.js
+tools/_cmcplayer.js
+# APK 与解包目录
+1.1.5.apk.1
+tools/_apk115/
+tools/_apk_page.html
+# 根目录临时输出
+_q1.html
+_lc.html
+_vl.html
+_sdtv.html
+_cn.m3u
+_yt_*.txt
+_yth.txt
+_gen_huayu.py
+3

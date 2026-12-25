@@ -1,32 +1,26 @@
-// 通用 CDP 求值：node tools/_cdp_eval.js "<js表达式>" [端口]
-const http = require('http');
-const WebSocket = require('ws');
-const port = process.argv[3] || '9225';
-function tabs() {
-  return new Promise((res, rej) => {
-    http.get('http://127.0.0.1:' + port + '/json', (r) => {
-      let d = '';
-      r.on('data', (c) => d += c);
-      r.on('end', () => { try { res(JSON.parse(d)); } catch (e) { rej(e); } });
-    }).on('error', rej);
-  });
-}
-(async () => {
-  const list = await tabs();
-  const t = list.find((x) => x.type === 'page');
-  if (!t) { console.log('no page'); process.exit(1); }
-  const ws = new WebSocket(t.webSocketDebuggerUrl);
-  ws.on('open', () => {
-    ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: process.argv[2], returnByValue: true, awaitPromise: true } }));
-  });
-  ws.on('message', (m) => {
-    const j = JSON.parse(m);
-    if (j.id === 1) {
-      const r = j.result || {};
-      if (r.exceptionDetails) console.log('EXC ' + JSON.stringify(r.exceptionDetails, null, 1));
-      else console.log(JSON.stringify(r.result ? r.result.value : r, null, 1));
-      ws.close();
-      process.exit(0);
-    }
-  });
-})();
+// tools/_cdp_eval.js  通用 CDP 求值/刷新：node tools/_cdp_eval.js 9222 "reload" | "表达式"
+const PORT=+(process.argv[2]||9222);
+const EXPR=process.argv[3]||'1+1';
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+  const list=await (await fetch('http://127.0.0.1:'+PORT+'/json/list')).json();
+  const page=list.find(t=>t.type==='page'&&/tv_ui/.test(t.url))||list.find(t=>t.type==='page');
+  if(!page) throw new Error('无页面');
+  const ws=new WebSocket(page.webSocketDebuggerUrl);
+  let id=0; const pending=new Map();
+  const send=(m,p)=>new Promise((res,rej)=>{ const mid=++id; pending.set(mid,{res,rej}); ws.send(JSON.stringify({id:mid,method:m,params:p||{}})); });
+  ws.addEventListener('message',ev=>{ let m; try{m=JSON.parse(ev.data);}catch(e){return;} if(m.id&&pending.has(m.id)){ const p=pending.get(m.id); pending.delete(m.id); m.error?p.rej(new Error(m.error.message)):p.res(m.result); } });
+  await new Promise((res,rej)=>{ ws.addEventListener('open',res); ws.addEventListener('error',rej); });
+  await send('Runtime.enable',{}); await send('Page.enable',{});
+  if(EXPR==='reload'){
+    await send('Page.reload',{ignoreCache:true});
+    await sleep(6000);
+    const r=await send('Runtime.evaluate',{expression:'CH.length',returnByValue:true});
+    console.log('reload 完成，CH 条数='+(r&&r.result?r.result.value:'?'));
+  } else {
+    const r=await send('Runtime.evaluate',{expression:EXPR,returnByValue:true});
+    if(r&&r.exceptionDetails) console.log('异常: '+JSON.stringify(r.exceptionDetails).slice(0,300));
+    else console.log(JSON.stringify(r&&r.result?r.result.value:null));
+  }
+  ws.close();
+})().catch(e=>{console.log('ERR '+e.message);process.exit(1)});

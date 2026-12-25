@@ -1,0 +1,1638 @@
+{
+ "prov": "山东",
+ "at": "2026-12-24T09:37:01.309Z",
+ "ok": [
+  {
+   "name": "烟台新闻综合",
+   "id": "110434",
+   "ok": true,
+   "via": "direct",
+   "play": "http://live.yantaitv.cn/live/212803c257394d429606a0815d20e3ce/710c510f5a5441cb8fc062e2dd3e1a76.m3u8",
+   "h": 1,
+   "why": "759KB",
+   "alt": []
+  },
+  {
+   "name": "烟台公共生活",
+   "id": "92426",
+   "ok": true,
+   "via": "direct",
+   "play": "http://live.yantaitv.cn/live/412a6764092149faa58f80a0fd8004e9/22bbe85c960145dc95fc25e699d0fb3a-1.m3u8",
+   "h": 1,
+   "why": "404KB",
+   "alt": []
+  },
+  {
+   "name": "菏泽新闻综合",
+   "id": "92420",
+   "ok": true,
+   "via": "direct",
+   "play": "http://live.hznet.tv:1935/live/live1/500K/tzwj_video.m3u8",
+   "h": 1,
+   "why": "1732KB",
+   "alt": []
+  },
+  {
+   "name": "菏泽经济生活",
+   "id": "92421",
+   "ok": true,
+   "via": "direct",
+   "play": "http://live.hznet.tv:1935/live/live2/500K/tzwj_video.m3u8",
+   "h": 1,
+   "why": "1720KB",
+   "alt": []
+  },
+  {
+   "name": "潍坊新闻综合",
+   "id": "92935",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwftv1&pwd=jsdecode",
+   "h": 1,
+   "why": "758KB",
+   "alt": []
+  },
+  {
+   "name": "潍坊生活",
+   "id": "92936",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwftv2&pwd=jsdecode",
+   "h": 1,
+   "why": "767KB",
+   "alt": []
+  },
+  {
+   "name": "潍坊影视综艺",
+   "id": "110376",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwftv3&pwd=jsdecode",
+   "h": 1,
+   "why": "784KB",
+   "alt": []
+  },
+  {
+   "name": "潍坊科教频道",
+   "id": "92937",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwftv4&pwd=jsdecode",
+   "h": 1,
+   "why": "751KB",
+   "alt": []
+  },
+  {
+   "name": "威海新闻综合",
+   "id": "110417",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwhtv1&pwd=jsdecode",
+   "h": 1,
+   "why": "258KB",
+   "alt": []
+  },
+  {
+   "name": "威海都市频道",
+   "id": "110418",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwhtv2&pwd=jsdecode",
+   "h": 1,
+   "why": "242KB",
+   "alt": []
+  },
+  {
+   "name": "长清新闻",
+   "id": "189645",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjncq1&pwd=jsdecode",
+   "h": 1,
+   "why": "2452KB",
+   "alt": []
+  },
+  {
+   "name": "济阳综合",
+   "id": "191804",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjnjy1&pwd=jsdecode",
+   "h": 1,
+   "why": "304KB",
+   "alt": []
+  },
+  {
+   "name": "济阳影视",
+   "id": "191805",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjnjy2&pwd=jsdecode",
+   "h": 1,
+   "why": "265KB",
+   "alt": []
+  },
+  {
+   "name": "平阴综合",
+   "id": "90862",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjnpy1&pwd=jsdecode",
+   "h": 1,
+   "why": "597KB",
+   "alt": []
+  },
+  {
+   "name": "商河综合",
+   "id": "189247",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjnsh1&pwd=jsdecode",
+   "h": 1,
+   "why": "625KB",
+   "alt": []
+  },
+  {
+   "name": "商河影视",
+   "id": "189248",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjnsh2&pwd=jsdecode",
+   "h": 1,
+   "why": "591KB",
+   "alt": []
+  },
+  {
+   "name": "章丘综合",
+   "id": "189202",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzqtv1&pwd=jsdecode",
+   "h": 1,
+   "why": "351KB",
+   "alt": []
+  },
+  {
+   "name": "章丘二套",
+   "id": "189203",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzqtv2&pwd=jsdecode",
+   "h": 1,
+   "why": "46KB",
+   "alt": []
+  },
+  {
+   "name": "黄岛新闻",
+   "id": "191584",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdhd1&pwd=jsdecode",
+   "h": 1,
+   "why": "2055KB",
+   "alt": []
+  },
+  {
+   "name": "黄岛生活",
+   "id": "191585",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdhd2&pwd=jsdecode",
+   "h": 1,
+   "why": "360KB",
+   "alt": []
+  },
+  {
+   "name": "即墨新闻综合",
+   "id": "189432",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdjm1&pwd=jsdecode",
+   "h": 1,
+   "why": "2006KB",
+   "alt": []
+  },
+  {
+   "name": "即墨生活服务",
+   "id": "189433",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdjm2&pwd=jsdecode",
+   "h": 1,
+   "why": "1933KB",
+   "alt": []
+  },
+  {
+   "name": "胶州新闻频道",
+   "id": "90864",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdjz1&pwd=jsdecode",
+   "h": 1,
+   "why": "1426KB",
+   "alt": []
+  },
+  {
+   "name": "胶州生活频道",
+   "id": "90865",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdjz2&pwd=jsdecode",
+   "h": 1,
+   "why": "581KB",
+   "alt": []
+  },
+  {
+   "name": "崂山电视台",
+   "id": "90858",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdls1&pwd=jsdecode",
+   "h": 1,
+   "why": "1605KB",
+   "alt": []
+  },
+  {
+   "name": "莱西综合",
+   "id": "90868",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdlx1&pwd=jsdecode",
+   "h": 1,
+   "why": "440KB",
+   "alt": []
+  },
+  {
+   "name": "莱西生活",
+   "id": "90869",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdlx2&pwd=jsdecode",
+   "h": 1,
+   "why": "631KB",
+   "alt": []
+  },
+  {
+   "name": "平度新闻",
+   "id": "189483",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdpd1&pwd=jsdecode",
+   "h": 1,
+   "why": "1755KB",
+   "alt": []
+  },
+  {
+   "name": "平度生活",
+   "id": "189484",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdpd2&pwd=jsdecode",
+   "h": 1,
+   "why": "765KB",
+   "alt": []
+  },
+  {
+   "name": "莒县一套",
+   "id": "191235",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdrzjx1&pwd=jsdecode",
+   "h": 1,
+   "why": "316KB",
+   "alt": []
+  },
+  {
+   "name": "五莲新闻综合",
+   "id": "191785",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdrzwl1&pwd=jsdecode",
+   "h": 1,
+   "why": "1656KB",
+   "alt": []
+  },
+  {
+   "name": "五莲文化旅游",
+   "id": "191786",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdrzwl2&pwd=jsdecode",
+   "h": 1,
+   "why": "1689KB",
+   "alt": []
+  },
+  {
+   "name": "长岛综合频道",
+   "id": "191178",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytcd1&pwd=jsdecode",
+   "h": 1,
+   "why": "129KB",
+   "alt": []
+  },
+  {
+   "name": "海阳新闻综合",
+   "id": "110421",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdythy1&pwd=jsdecode",
+   "h": 1,
+   "why": "2060KB",
+   "alt": []
+  },
+  {
+   "name": "龙口综合",
+   "id": "189275",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytlk1&pwd=jsdecode",
+   "h": 1,
+   "why": "1035KB",
+   "alt": []
+  },
+  {
+   "name": "龙口生活",
+   "id": "191691",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytlk3&pwd=jsdecode",
+   "h": 1,
+   "why": "1143KB",
+   "alt": []
+  },
+  {
+   "name": "莱阳新闻综合",
+   "id": "90867",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytly1&pwd=jsdecode",
+   "h": 1,
+   "why": "972KB",
+   "alt": []
+  },
+  {
+   "name": "莱阳民生综艺",
+   "id": "110379",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytly2&pwd=jsdecode",
+   "h": 1,
+   "why": "1285KB",
+   "alt": []
+  },
+  {
+   "name": "莱州综合",
+   "id": "191458",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytlz1&pwd=jsdecode",
+   "h": 1,
+   "why": "449KB",
+   "alt": []
+  },
+  {
+   "name": "蓬莱新闻",
+   "id": "189622",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytpl1&pwd=jsdecode",
+   "h": 1,
+   "why": "448KB",
+   "alt": []
+  },
+  {
+   "name": "蓬莱综合",
+   "id": "189623",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytpl2&pwd=jsdecode",
+   "h": 1,
+   "why": "452KB",
+   "alt": []
+  },
+  {
+   "name": "栖霞市苹果频道",
+   "id": "191832",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytqx2&pwd=jsdecode",
+   "h": 1,
+   "why": "430KB",
+   "alt": []
+  },
+  {
+   "name": "栖霞新闻",
+   "id": "191186",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytqx1&pwd=jsdecode",
+   "h": 1,
+   "why": "499KB",
+   "alt": []
+  },
+  {
+   "name": "招远综合",
+   "id": "191788",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytzy1&pwd=jsdecode",
+   "h": 1,
+   "why": "925KB",
+   "alt": []
+  },
+  {
+   "name": "招远综艺",
+   "id": "191789",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdytzy2&pwd=jsdecode",
+   "h": 1,
+   "why": "893KB",
+   "alt": []
+  },
+  {
+   "name": "河东综合",
+   "id": "191817",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlyhd1&pwd=jsdecode",
+   "h": 1,
+   "why": "509KB",
+   "alt": []
+  },
+  {
+   "name": "河东影视",
+   "id": "191818",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlyhd2&pwd=jsdecode",
+   "h": 1,
+   "why": "583KB",
+   "alt": []
+  },
+  {
+   "name": "莒南综合频道",
+   "id": "90871",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b71/iqilu.m3u8?id=sdlyjn1&pwd=jsdecode",
+   "h": 1,
+   "why": "1054KB",
+   "alt": []
+  },
+  {
+   "name": "莒南影视频道",
+   "id": "90872",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlyjn2&pwd=jsdecode",
+   "h": 1,
+   "why": "1056KB",
+   "alt": []
+  },
+  {
+   "name": "兰山综合频道",
+   "id": "90875",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlyla1&pwd=jsdecode",
+   "h": 1,
+   "why": "505KB",
+   "alt": []
+  },
+  {
+   "name": "临沭新闻频道",
+   "id": "191175",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlyls1&pwd=jsdecode",
+   "h": 1,
+   "why": "2625KB",
+   "alt": []
+  },
+  {
+   "name": "临沭生活频道",
+   "id": "191176",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlyls2&pwd=jsdecode",
+   "h": 1,
+   "why": "2683KB",
+   "alt": []
+  },
+  {
+   "name": "罗庄影视",
+   "id": "110427",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlylz2&pwd=jsdecode",
+   "h": 1,
+   "why": "292KB",
+   "alt": []
+  },
+  {
+   "name": "罗庄新闻综合",
+   "id": "191808",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlylz1&pwd=jsdecode",
+   "h": 1,
+   "why": "377KB",
+   "alt": []
+  },
+  {
+   "name": "平邑新闻",
+   "id": "189869",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlypy1&pwd=jsdecode",
+   "h": 1,
+   "why": "360KB",
+   "alt": []
+  },
+  {
+   "name": "郯城综合",
+   "id": "191783",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlytc1&pwd=jsdecode",
+   "h": 1,
+   "why": "1007KB",
+   "alt": []
+  },
+  {
+   "name": "郯城电视二套",
+   "id": "191813",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlytc2&pwd=jsdecode",
+   "h": 1,
+   "why": "834KB",
+   "alt": []
+  },
+  {
+   "name": "沂南综合",
+   "id": "191812",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlyyn1&pwd=jsdecode",
+   "h": 1,
+   "why": "549KB",
+   "alt": []
+  },
+  {
+   "name": "沂南红色影视",
+   "id": "189204",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlyyn2&pwd=jsdecode",
+   "h": 1,
+   "why": "621KB",
+   "alt": []
+  },
+  {
+   "name": "沂水一套",
+   "id": "189330",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlyys1&pwd=jsdecode",
+   "h": 1,
+   "why": "974KB",
+   "alt": []
+  },
+  {
+   "name": "沂水二套",
+   "id": "189331",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdlyys2&pwd=jsdecode",
+   "h": 1,
+   "why": "1033KB",
+   "alt": []
+  },
+  {
+   "name": "金乡生活",
+   "id": "191583",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjiji2&pwd=jsdecode",
+   "h": 1,
+   "why": "939KB",
+   "alt": []
+  },
+  {
+   "name": "嘉祥生活频道",
+   "id": "189169",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjijx2&pwd=jsdecode",
+   "h": 1,
+   "why": "287KB",
+   "alt": []
+  },
+  {
+   "name": "梁山新闻综合",
+   "id": "90878",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjils1&pwd=jsdecode",
+   "h": 1,
+   "why": "899KB",
+   "alt": []
+  },
+  {
+   "name": "曲阜新闻频道",
+   "id": "191837",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjiqf1&pwd=jsdecode",
+   "h": 1,
+   "why": "753KB",
+   "alt": []
+  },
+  {
+   "name": "任城新闻综合",
+   "id": "189800",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjirc1&pwd=jsdecode",
+   "h": 1,
+   "why": "545KB",
+   "alt": []
+  },
+  {
+   "name": "任城影视娱乐",
+   "id": "189801",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjirc2&pwd=jsdecode",
+   "h": 1,
+   "why": "526KB",
+   "alt": []
+  },
+  {
+   "name": "泗水新闻综合",
+   "id": "189271",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjiss1&pwd=jsdecode",
+   "h": 1,
+   "why": "383KB",
+   "alt": []
+  },
+  {
+   "name": "泗水文化生活",
+   "id": "189272",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjiss2&pwd=jsdecode",
+   "h": 1,
+   "why": "367KB",
+   "alt": []
+  },
+  {
+   "name": "汶上新闻频道",
+   "id": "189177",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjiws1&pwd=jsdecode",
+   "h": 1,
+   "why": "1669KB",
+   "alt": []
+  },
+  {
+   "name": "鱼台综合",
+   "id": "189401",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjiyt1&pwd=jsdecode",
+   "h": 1,
+   "why": "587KB",
+   "alt": []
+  },
+  {
+   "name": "鱼台生活",
+   "id": "189402",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjiyt2&pwd=jsdecode",
+   "h": 1,
+   "why": "531KB",
+   "alt": []
+  },
+  {
+   "name": "兖州生活频道",
+   "id": "191830",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjiyz2&pwd=jsdecode",
+   "h": 1,
+   "why": "468KB",
+   "alt": []
+  },
+  {
+   "name": "兖州新闻",
+   "id": "191831",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjiyz1&pwd=jsdecode",
+   "h": 1,
+   "why": "357KB",
+   "alt": []
+  },
+  {
+   "name": "邹城新闻",
+   "id": "189643",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjizc1&pwd=jsdecode",
+   "h": 1,
+   "why": "1786KB",
+   "alt": []
+  },
+  {
+   "name": "邹城文化生活",
+   "id": "189644",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjizc2&pwd=jsdecode",
+   "h": 1,
+   "why": "1832KB",
+   "alt": []
+  },
+  {
+   "name": "成武综合",
+   "id": "191797",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzcw1&pwd=jsdecode",
+   "h": 1,
+   "why": "890KB",
+   "alt": []
+  },
+  {
+   "name": "成武综艺",
+   "id": "191798",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzcw2&pwd=jsdecode",
+   "h": 1,
+   "why": "917KB",
+   "alt": []
+  },
+  {
+   "name": "曹县新闻综合",
+   "id": "90866",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzcx1&pwd=jsdecode",
+   "h": 1,
+   "why": "635KB",
+   "alt": []
+  },
+  {
+   "name": "定陶新闻综合",
+   "id": "191793",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzdt1&pwd=jsdecode",
+   "h": 1,
+   "why": "905KB",
+   "alt": []
+  },
+  {
+   "name": "东明新闻综合",
+   "id": "191823",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzdm1&pwd=jsdecode",
+   "h": 1,
+   "why": "927KB",
+   "alt": []
+  },
+  {
+   "name": "定陶综艺频道",
+   "id": "191794",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzdt2&pwd=jsdecode",
+   "h": 1,
+   "why": "939KB",
+   "alt": []
+  },
+  {
+   "name": "鄄城综合",
+   "id": "191824",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzjc1&pwd=jsdecode",
+   "h": 1,
+   "why": "2525KB",
+   "alt": []
+  },
+  {
+   "name": "巨野新闻",
+   "id": "191836",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzjy1&pwd=jsdecode",
+   "h": 1,
+   "why": "527KB",
+   "alt": []
+  },
+  {
+   "name": "牡丹新闻",
+   "id": "189596",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzmd1&pwd=jsdecode",
+   "h": 1,
+   "why": "1732KB",
+   "alt": []
+  },
+  {
+   "name": "牡丹综艺",
+   "id": "110422",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzmd2&pwd=jsdecode",
+   "h": 1,
+   "why": "1727KB",
+   "alt": []
+  },
+  {
+   "name": "单县综合",
+   "id": "191811",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzsx1&pwd=jsdecode",
+   "h": 1,
+   "why": "1733KB",
+   "alt": []
+  },
+  {
+   "name": "郓城民生综艺",
+   "id": "191801",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzyc2&pwd=jsdecode",
+   "h": 1,
+   "why": "1722KB",
+   "alt": []
+  },
+  {
+   "name": "山亭综合频道",
+   "id": "191834",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzzst1&pwd=jsdecode",
+   "h": 1,
+   "why": "254KB",
+   "alt": []
+  },
+  {
+   "name": "薛城新闻综合",
+   "id": "90886",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzzxc1&pwd=jsdecode",
+   "h": 1,
+   "why": "1023KB",
+   "alt": []
+  },
+  {
+   "name": "峄城综合",
+   "id": "191826",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzzyc1&pwd=jsdecode",
+   "h": 1,
+   "why": "526KB",
+   "alt": []
+  },
+  {
+   "name": "台儿庄新闻综合",
+   "id": "191807",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzztez1&pwd=jsdecode",
+   "h": 1,
+   "why": "1834KB",
+   "alt": []
+  },
+  {
+   "name": "东营综合频道",
+   "id": "110415",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddydy1&pwd=jsdecode",
+   "h": 1,
+   "why": "331KB",
+   "alt": []
+  },
+  {
+   "name": "东营科教",
+   "id": "110372",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddydy2&pwd=jsdecode",
+   "h": 1,
+   "why": "437KB",
+   "alt": []
+  },
+  {
+   "name": "广饶新闻综合",
+   "id": "191317",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddygr1&pwd=jsdecode",
+   "h": 1,
+   "why": "1724KB",
+   "alt": []
+  },
+  {
+   "name": "广饶科教文艺",
+   "id": "191318",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddygr2&pwd=jsdecode",
+   "h": 1,
+   "why": "2036KB",
+   "alt": []
+  },
+  {
+   "name": "寿光新闻",
+   "id": "189300",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwfsg1&pwd=jsdecode",
+   "h": 1,
+   "why": "893KB",
+   "alt": []
+  },
+  {
+   "name": "利津新闻综合",
+   "id": "90896",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddylj1&pwd=jsdecode",
+   "h": 1,
+   "why": "801KB",
+   "alt": []
+  },
+  {
+   "name": "寿光蔬菜",
+   "id": "189301",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwfsg2&pwd=jsdecode",
+   "h": 1,
+   "why": "990KB",
+   "alt": []
+  },
+  {
+   "name": "利津文化生活",
+   "id": "90897",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddylj2&pwd=jsdecode",
+   "h": 1,
+   "why": "838KB",
+   "alt": []
+  },
+  {
+   "name": "昌乐新闻综合",
+   "id": "92465",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwfcl1&pwd=jsdecode",
+   "h": 1,
+   "why": "999KB",
+   "alt": []
+  },
+  {
+   "name": "潍城综合",
+   "id": "90890",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwfwc1&pwd=jsdecode",
+   "h": 1,
+   "why": "391KB",
+   "alt": []
+  },
+  {
+   "name": "高密新闻",
+   "id": "189396",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwfgm1&pwd=jsdecode",
+   "h": 1,
+   "why": "881KB",
+   "alt": []
+  },
+  {
+   "name": "高密党建农科",
+   "id": "189397",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwfgm2&pwd=jsdecode",
+   "h": 1,
+   "why": "913KB",
+   "alt": []
+  },
+  {
+   "name": "安丘新闻综合",
+   "id": "110112",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdaqtv1&pwd=jsdecode",
+   "h": 1,
+   "why": "397KB",
+   "alt": []
+  },
+  {
+   "name": "潍坊高新区",
+   "id": "189515",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwfgx1&pwd=jsdecode",
+   "h": 1,
+   "why": "894KB",
+   "alt": []
+  },
+  {
+   "name": "陵城新闻",
+   "id": "189652",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzlc1&pwd=jsdecode",
+   "h": 1,
+   "why": "197KB",
+   "alt": []
+  },
+  {
+   "name": "乐陵新闻",
+   "id": "189582",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzll1&pwd=jsdecode",
+   "h": 1,
+   "why": "267KB",
+   "alt": []
+  },
+  {
+   "name": "寒亭综合",
+   "id": "191806",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwfht1&pwd=jsdecode",
+   "h": 1,
+   "why": "1688KB",
+   "alt": []
+  },
+  {
+   "name": "乐陵生活",
+   "id": "189583",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzll2&pwd=jsdecode",
+   "h": 1,
+   "why": "310KB",
+   "alt": []
+  },
+  {
+   "name": "奎文综合",
+   "id": "191829",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwfkw1&pwd=jsdecode",
+   "h": 1,
+   "why": "304KB",
+   "alt": []
+  },
+  {
+   "name": "临朐新闻",
+   "id": "191780",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwflq1&pwd=jsdecode",
+   "h": 1,
+   "why": "2041KB",
+   "alt": []
+  },
+  {
+   "name": "平原新闻",
+   "id": "90894",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzpy1&pwd=jsdecode",
+   "h": 1,
+   "why": "1655KB",
+   "alt": []
+  },
+  {
+   "name": "齐河新闻",
+   "id": "189793",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzqh1&pwd=jsdecode",
+   "h": 1,
+   "why": "1733KB",
+   "alt": []
+  },
+  {
+   "name": "庆云新闻",
+   "id": "189649",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzqy1&pwd=jsdecode",
+   "h": 1,
+   "why": "76KB",
+   "alt": []
+  },
+  {
+   "name": "庆云生活",
+   "id": "189650",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzqy2&pwd=jsdecode",
+   "h": 1,
+   "why": "77KB",
+   "alt": []
+  },
+  {
+   "name": "武城新闻综合",
+   "id": "191791",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzwc1&pwd=jsdecode",
+   "h": 1,
+   "why": "824KB",
+   "alt": []
+  },
+  {
+   "name": "武城综艺影视",
+   "id": "191792",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzwc2&pwd=jsdecode",
+   "h": 1,
+   "why": "230KB",
+   "alt": []
+  },
+  {
+   "name": "夏津综合",
+   "id": "189592",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzxj1&pwd=jsdecode",
+   "h": 1,
+   "why": "383KB",
+   "alt": []
+  },
+  {
+   "name": "夏津公共",
+   "id": "189593",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzxj2&pwd=jsdecode",
+   "h": 1,
+   "why": "720KB",
+   "alt": []
+  },
+  {
+   "name": "禹城新闻",
+   "id": "189648",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzyc1&pwd=jsdecode",
+   "h": 1,
+   "why": "96KB",
+   "alt": []
+  },
+  {
+   "name": "禹城综艺",
+   "id": "90893",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sddzyc2&pwd=jsdecode",
+   "h": 1,
+   "why": "141KB",
+   "alt": []
+  },
+  {
+   "name": "荣成综合",
+   "id": "191686",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwhrc1&pwd=jsdecode",
+   "h": 1,
+   "why": "267KB",
+   "alt": []
+  },
+  {
+   "name": "荣成生活",
+   "id": "191687",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwhrc2&pwd=jsdecode",
+   "h": 1,
+   "why": "361KB",
+   "alt": []
+  },
+  {
+   "name": "乳山新闻综合",
+   "id": "191689",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwhrs1&pwd=jsdecode",
+   "h": 1,
+   "why": "2208KB",
+   "alt": []
+  },
+  {
+   "name": "乳山生活频道",
+   "id": "191690",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwhrs2&pwd=jsdecode",
+   "h": 1,
+   "why": "1996KB",
+   "alt": []
+  },
+  {
+   "name": "文登电视一套",
+   "id": "191795",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwhwd1&pwd=jsdecode",
+   "h": 1,
+   "why": "1692KB",
+   "alt": []
+  },
+  {
+   "name": "文登电视二套",
+   "id": "191796",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdwhwd2&pwd=jsdecode",
+   "h": 1,
+   "why": "1711KB",
+   "alt": []
+  },
+  {
+   "name": "滨城综合",
+   "id": "191482",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdbzbc1&pwd=jsdecode",
+   "h": 1,
+   "why": "1641KB",
+   "alt": []
+  },
+  {
+   "name": "博兴新闻",
+   "id": "189358",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdbzbx1&pwd=jsdecode",
+   "h": 1,
+   "why": "138KB",
+   "alt": []
+  },
+  {
+   "name": "博兴生活",
+   "id": "189359",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdbzbx2&pwd=jsdecode",
+   "h": 1,
+   "why": "132KB",
+   "alt": []
+  },
+  {
+   "name": "惠民综合",
+   "id": "189361",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdbzhm1&pwd=jsdecode",
+   "h": 1,
+   "why": "80KB",
+   "alt": []
+  },
+  {
+   "name": "惠民影视",
+   "id": "189362",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdbzhm1&pwd=jsdecode",
+   "h": 1,
+   "why": "101KB",
+   "alt": []
+  },
+  {
+   "name": "无棣综合",
+   "id": "191258",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdbzwd1&pwd=jsdecode",
+   "h": 1,
+   "why": "1405KB",
+   "alt": []
+  },
+  {
+   "name": "无棣综艺",
+   "id": "191259",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdbzwd2&pwd=jsdecode",
+   "h": 1,
+   "why": "1534KB",
+   "alt": []
+  },
+  {
+   "name": "阳信新闻综合",
+   "id": "189372",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdbzyx1&pwd=jsdecode",
+   "h": 1,
+   "why": "482KB",
+   "alt": []
+  },
+  {
+   "name": "邹平新闻频道",
+   "id": "178825",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdbzzp1&pwd=jsdecode",
+   "h": 1,
+   "why": "314KB",
+   "alt": []
+  },
+  {
+   "name": "邹平民生频道",
+   "id": "92461",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdbzzp2&pwd=jsdecode",
+   "h": 1,
+   "why": "307KB",
+   "alt": []
+  },
+  {
+   "name": "博山新闻",
+   "id": "191275",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbbs1&pwd=jsdecode",
+   "h": 1,
+   "why": "120KB",
+   "alt": []
+  },
+  {
+   "name": "博山图文",
+   "id": "191276",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbbs2&pwd=jsdecode",
+   "h": 1,
+   "why": "306KB",
+   "alt": []
+  },
+  {
+   "name": "高青综合频道",
+   "id": "189137",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbgq1&pwd=jsdecode",
+   "h": 1,
+   "why": "3509KB",
+   "alt": []
+  },
+  {
+   "name": "高青影视频道",
+   "id": "189138",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbgq2&pwd=jsdecode",
+   "h": 1,
+   "why": "2545KB",
+   "alt": []
+  },
+  {
+   "name": "桓台新闻",
+   "id": "189356",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbht1&pwd=jsdecode",
+   "h": 1,
+   "why": "350KB",
+   "alt": []
+  },
+  {
+   "name": "桓台影视",
+   "id": "189357",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbht2&pwd=jsdecode",
+   "h": 1,
+   "why": "396KB",
+   "alt": []
+  },
+  {
+   "name": "临淄新闻综合",
+   "id": "191809",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzblz1&pwd=jsdecode",
+   "h": 1,
+   "why": "850KB",
+   "alt": []
+  },
+  {
+   "name": "临淄生活服务",
+   "id": "189795",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzblz2&pwd=jsdecode",
+   "h": 1,
+   "why": "232KB",
+   "alt": []
+  },
+  {
+   "name": "沂源新闻",
+   "id": "191819",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbyy1&pwd=jsdecode",
+   "h": 1,
+   "why": "1525KB",
+   "alt": []
+  },
+  {
+   "name": "沂源生活",
+   "id": "191820",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbyy1&pwd=jsdecode",
+   "h": 1,
+   "why": "1525KB",
+   "alt": []
+  },
+  {
+   "name": "淄川新闻",
+   "id": "110395",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbzc1&pwd=jsdecode",
+   "h": 1,
+   "why": "421KB",
+   "alt": []
+  },
+  {
+   "name": "淄川生活",
+   "id": "110396",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbzc2&pwd=jsdecode",
+   "h": 1,
+   "why": "3897KB",
+   "alt": []
+  },
+  {
+   "name": "张店综合",
+   "id": "189446",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbzd1&pwd=jsdecode",
+   "h": 1,
+   "why": "1459KB",
+   "alt": []
+  },
+  {
+   "name": "张店图文",
+   "id": "189447",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbzd2&pwd=jsdecode",
+   "h": 1,
+   "why": "126KB",
+   "alt": []
+  },
+  {
+   "name": "周村新闻",
+   "id": "90873",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbzu1&pwd=jsdecode",
+   "h": 1,
+   "why": "935KB",
+   "alt": []
+  },
+  {
+   "name": "周村生活",
+   "id": "90874",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdzbzu2&pwd=jsdecode",
+   "h": 1,
+   "why": "940KB",
+   "alt": []
+  }
+ ],
+ "new": [
+  {
+   "name": "烟台公共生活",
+   "id": "92426",
+   "url": "http://live.yantaitv.cn/live/412a6764092149faa58f80a0fd8004e9/22bbe85c960145dc95fc25e699d0fb3a-1.m3u8"
+  },
+  {
+   "name": "菏泽新闻综合",
+   "id": "92420",
+   "url": "http://live.hznet.tv:1935/live/live1/500K/tzwj_video.m3u8"
+  },
+  {
+   "name": "菏泽经济生活",
+   "id": "92421",
+   "url": "http://live.hznet.tv:1935/live/live2/500K/tzwj_video.m3u8"
+  },
+  {
+   "name": "黄岛新闻",
+   "id": "191584",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "黄岛生活",
+   "id": "191585",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "即墨新闻综合",
+   "id": "189432",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "即墨生活服务",
+   "id": "189433",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "胶州新闻频道",
+   "id": "90864",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "胶州生活频道",
+   "id": "90865",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "崂山电视台",
+   "id": "90858",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "莱西综合",
+   "id": "90868",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "莱西生活",
+   "id": "90869",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "平度新闻",
+   "id": "189483",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "平度生活",
+   "id": "189484",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "海阳新闻综合",
+   "id": "110421",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "邹城新闻",
+   "id": "189643",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "邹城文化生活",
+   "id": "189644",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  },
+  {
+   "name": "鄄城综合",
+   "id": "191824",
+   "url": "http://127.0.0.1:8321/kds?f=iqilu&id="
+  }
+ ]
+}

@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
+const tls = require('tls');
 
 const HOST = 'http://nowtv-new.xiaoyouzb.cn';
 const PORT = 8321;
@@ -134,6 +135,36 @@ function loadBlacklist() {
 // ---- 实测 ----
 // 预判轮播是否有直链：网页型（cj1nym）要靠 Edge 抓取，单条十几秒且串行排他，
 // 批量同步时会让整轮卡住，所以只自动收录有直链的
+// ---- 网络基线守卫（公司/校园网关会按 SNI 对个别域名直接 RST，不能当成「源失效」）----
+// 判定原则：先看对照站是否通；对照不通=整体断网；对照通而目标不通=链路拦截，本轮结果不可用于判死频道
+const NET_BASELINE_HOSTS = [
+  'www.baidu.com',
+  'app.litenews.cn',
+  'alivealone302.litenews.cn',
+  'tstreamlive302.iqilu.com',
+  'stream3.hndt.com'
+];
+function tlsHandshake(host) {
+  return new Promise((resolve) => {
+    const s = tls.connect({ host: host, port: 443, servername: host, timeout: 6000, rejectUnauthorized: false });
+    let settled = false;
+    const done = (v) => { if (settled) return; settled = true; try { s.destroy(); } catch (e) {} resolve(v); };
+    s.on('secureConnect', () => done('ok'));
+    s.on('error', (e) => done(e.code || 'ERR'));
+    s.on('timeout', () => done('TIMEOUT'));
+  });
+}
+async function netBaseline() {
+  const blocked = [];
+  let ok = 0;
+  for (const h of NET_BASELINE_HOSTS) {
+    const r = await tlsHandshake(h);
+    if (r === 'ok') ok++; else blocked.push(h + '(' + r + ')');
+  }
+  if (ok === 0) return { offline: true, blocked: [] };
+  return { offline: false, blocked: blocked };
+}
+
 async function precheckCar(id) {
   try {
     const r = await fetch('http://user.xiaoyouzb.net/p/get_current_carousel?tvId=' + id, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(8000) });
@@ -413,6 +444,9 @@ async function runSync(opt) {
   // ---- 现有条目复核：失败过的必查（便于自动恢复），其余按月轮转抽样 ----
   // 原先只查 state 里 fails>0 的 id，而 state 初始是空的、别处也不写失败计数，
   // 于是「连续两次失败才隐藏」永远触发不了。改成每月轮转实测一批，几个月覆盖全表。
+  const net = await netBaseline();
+  if (net.offline) { log('[sync] 网络不可用，本轮跳过复核'); return { aborted: true, reason: 'offline' }; }
+  if (net.blocked.length) log('[sync] WARN 当前网络疑似按域名拦截：' + net.blocked.join(', ') + ' → 本轮失败不计入失效、不做移除');
   const SAMPLE_PER_RUN = 40;
   const failIds = Object.keys(state).filter((id) => id !== '__cursor' && state[id] && (state[id].fails || 0) > 0 && byId.has(id));
   const restIds = blocks.map((b) => String(b.id)).filter((id) => failIds.indexOf(id) < 0);
@@ -439,6 +473,9 @@ async function runSync(opt) {
       const q = h ? qualityOf(h) : '';
       if (q && q !== b.quality) relabel.push({ id: id, name: b.name, quality: q });
       log('[sync] 复核 ' + id + ' ' + b.name + ' 解析OK ' + (h ? h + 'p' : '（分辨率未取到）'));
+    } else if (net.blocked.length) {
+      // 网络受限时失败不具备判定价值：不改状态，避免公司网关把好源误标死
+      log('[sync] 复核 ' + id + ' ' + b.name + ' 跳过(网络拦截) ' + (v.why || ''));
     } else {
       state[id].fails = (state[id].fails || 0) + 1;
       state[id].checkedAt = new Date().toISOString().slice(0, 10);
@@ -446,7 +483,8 @@ async function runSync(opt) {
     }
     await sleep(400);
   }
-  const removed = Object.keys(state).filter((id) => id !== '__cursor' && state[id] && (state[id].fails || 0) >= 2);
+  const removed = net.blocked.length ? [] : Object.keys(state).filter((id) => id !== '__cursor' && state[id] && (state[id].fails || 0) >= 2);
+  if (net.blocked.length) log('[sync] 因网络拦截，本轮不移除任何频道');
 
   // ---- 写补丁：旧新增按 id 合并，已被判定移除的剔除 ----
   const removedSet = new Set(removed);

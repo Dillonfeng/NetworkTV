@@ -39,6 +39,13 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 #nowchip .nm{font-size:clamp(15px,1.5vw,22px);font-weight:700}
 #nowchip .res{font-size:clamp(12px,1vw,16px);color:var(--txt2)}
 #clock{font-variant-numeric:tabular-nums;font-size:clamp(20px,2.1vw,34px);font-weight:700;letter-spacing:1px;color:#fff}
+#qwrap{position:relative;display:flex;align-items:center;gap:8px;margin-left:auto}
+#q{width:clamp(160px,17vw,280px);height:34px;padding:0 30px 0 32px;border-radius:17px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e8eaf0;font-size:13px;outline:none;transition:.16s}
+#q::placeholder{color:rgba(232,234,240,.36)}
+#q:focus{border-color:#4aa3ff;background:rgba(74,163,255,.10);box-shadow:0 0 0 2px rgba(74,163,255,.16)}
+#qico{position:absolute;left:11px;font-size:13px;opacity:.55;pointer-events:none}
+#qclr{position:absolute;right:8px;width:18px;height:18px;line-height:17px;text-align:center;border-radius:50%;background:rgba(255,255,255,.14);color:#cfd6e4;font-size:12px;cursor:pointer;display:none}
+#qcnt{position:absolute;left:0;top:100%;margin-top:4px;font-size:11px;color:#8a93a6;white-space:nowrap;pointer-events:none}
 #clock small{display:block;font-size:clamp(11px,1vw,14px);color:var(--txt3);font-weight:500;text-align:right;letter-spacing:2px}
 #middle{flex:1;display:flex;min-height:0;gap:clamp(10px,1vw,18px)}
 #cats{width:clamp(172px,15vw,232px);flex-direction:column;gap:6px;padding:4px var(--pad) 20px;overflow-y:auto;scrollbar-width:none;flex:none}
@@ -167,6 +174,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
     <header id="topbar">
       <div class="brand"><div class="dot">◈</div><div><b>NetworkTV</b><small>TV</small></div></div>
       <div id="nowchip"><span class="livedot"></span><span class="nm" id="nc-nm">—</span><span class="res" id="nc-res"></span></div>
+      <div id="qwrap"><span id="qico">🔍</span><input id="q" placeholder="搜索频道…  按 / 聚焦" autocomplete="off" spellcheck="false"><span id="qclr">×</span><span id="qcnt"></span></div>
       <div id="clock"><span id="clk-t">00:00</span><small id="clk-d"></small></div>
     </header>
         <div id="middle">
@@ -495,6 +503,70 @@ var CH=[
   "SD",
   "SD",
   "http://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/playlist.m3u8"
+],
+[
+  "山东齐鲁",
+  "",
+  "山东",
+  "540p",
+  "HD",
+  "http://127.0.0.1:8321/iqilu?c=24584&s=qlpd"
+],
+[
+  "山东新闻",
+  "",
+  "山东",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/iqilu?c=24602&s=ggpd"
+],
+[
+  "山东农科",
+  "",
+  "山东",
+  "540p",
+  "HD",
+  "http://127.0.0.1:8321/iqilu?c=24599&s=nkpd"
+],
+[
+  "山东生活",
+  "",
+  "山东",
+  "540p",
+  "HD",
+  "http://127.0.0.1:8321/iqilu?c=24596&s=shpd"
+],
+[
+  "山东文旅",
+  "",
+  "山东",
+  "540p",
+  "HD",
+  "http://127.0.0.1:8321/iqilu?c=24590&s=yspd"
+],
+[
+  "山东体育休闲",
+  "",
+  "山东",
+  "540p",
+  "HD",
+  "http://127.0.0.1:8321/iqilu?c=24587&s=typd"
+],
+[
+  "山东少儿",
+  "",
+  "山东",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/iqilu?c=24605&s=sepd"
+],
+[
+  "山东综艺",
+  "",
+  "山东",
+  "540p",
+  "HD",
+  "http://127.0.0.1:8321/iqilu?c=24593&s=zypd"
 ],
 [
   "青岛经济生活",
@@ -3688,6 +3760,23 @@ var CH=[
   "HD",
   "https://livezzutv.chinamcache.com/zb02/zb02.m3u8?auth_key=1694413413-0-0-fdccf5824fa42b4a2e285f73e7d2d12b"
 ],
+
+[
+  "商丘新闻综合",
+  "",
+  "河南",
+  "720p",
+  "SD",
+  "http://127.0.0.1:8321/proxy?u=https%3A%2F%2Fsqtvstation.cn%2Fwp-content%2Fget_sqtv_live.php%3Faction%3Dplay"
+],
+[
+  "商丘文体科教",
+  "",
+  "河南",
+  "720p",
+  "SD",
+  "http://127.0.0.1:8321/proxy?u=https%3A%2F%2Fp2.vzan.com%2Fslowlive%2F616515129359369331%2Flive.m3u8%3Fzbid%3D187521%26tpid%3D1380517636"
+],
 [
   "信阳综合频道",
   "",
@@ -3800,6 +3889,15 @@ var CH=[
   "HD",
   "http://zhpull.dxhmt.cn/anyang/24edb37167474b17948c6fbaf09890b8/playlist.m3u8"
 ],
+[
+  "安阳新闻综合",
+  "",
+  "河南",
+  "720p",
+  "SD",
+  "http://zhpull.dxhmt.cn/anyang/7e3b40563af54e2f9f48e2c67c5d9fab/playlist.m3u8|http://127.0.0.1:8321/yt?id=90946",
+],
+
 [
   "广安文旅乡村",
   "",
@@ -6073,7 +6171,15 @@ var CH=[
   "http://127.0.0.1:8321/yt?id=110418"
 ],
 [
-  "长清新闻",
+  "济南历城",
+  "",
+  "山东",
+  "720p",
+  "SD",
+  "http://127.0.0.1:8321/xha?o=261&n=历城"
+],
+[
+  "济南长清",
   "",
   "山东",
   "480p",
@@ -6081,7 +6187,7 @@ var CH=[
   "http://127.0.0.1:8321/yt?id=189645"
 ],
 [
-  "济阳综合",
+  "济南济阳",
   "",
   "山东",
   "480p",
@@ -6089,7 +6195,7 @@ var CH=[
   "http://127.0.0.1:8321/yt?id=191804"
 ],
 [
-  "济阳影视",
+  "济南济阳影视",
   "",
   "山东",
   "480p",
@@ -6097,7 +6203,7 @@ var CH=[
   "http://127.0.0.1:8321/yt?id=191805"
 ],
 [
-  "平阴综合",
+  "济南平阴",
   "",
   "山东",
   "480p",
@@ -6105,7 +6211,7 @@ var CH=[
   "http://127.0.0.1:8321/yt?id=90862"
 ],
 [
-  "商河综合",
+  "济南商河",
   "",
   "山东",
   "480p",
@@ -6113,7 +6219,7 @@ var CH=[
   "http://127.0.0.1:8321/yt?id=189247"
 ],
 [
-  "商河影视",
+  "济南商河影视",
   "",
   "山东",
   "480p",
@@ -6121,7 +6227,7 @@ var CH=[
   "http://127.0.0.1:8321/yt?id=189248"
 ],
 [
-  "章丘综合",
+  "济南章丘",
   "",
   "山东",
   "480p",
@@ -6129,7 +6235,7 @@ var CH=[
   "http://127.0.0.1:8321/yt?id=189202"
 ],
 [
-  "章丘二套",
+  "济南章丘二套",
   "",
   "山东",
   "480p",
@@ -7151,6 +7257,142 @@ var CH=[
   "480p",
   "SD",
   "http://127.0.0.1:8321/yt?id=90874"
+],
+[
+  "烟台公共生活",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://live.yantaitv.cn/live/412a6764092149faa58f80a0fd8004e9/22bbe85c960145dc95fc25e699d0fb3a-1.m3u8"
+],
+[
+  "黄岛新闻",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdhd1"
+],
+[
+  "黄岛生活",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdhd2"
+],
+[
+  "即墨新闻综合",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdjm1"
+],
+[
+  "即墨生活服务",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdjm2"
+],
+[
+  "胶州新闻频道",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdjz1"
+],
+[
+  "胶州生活频道",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdjz2"
+],
+[
+  "崂山电视台",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdls1"
+],
+[
+  "莱西综合",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdlx1"
+],
+[
+  "莱西生活",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdlx2"
+],
+[
+  "平度新闻",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdpd1"
+],
+[
+  "平度生活",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdpd2"
+],
+[
+  "海阳新闻综合",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdythy1"
+],
+[
+  "邹城新闻",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdjizc1"
+],
+[
+  "邹城文化生活",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdjizc2"
+],
+[
+  "鄄城综合",
+  "",
+  "山东",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=iqilu&id=sdhzjc1"
+],
+[
+  "北京体育休闲",
+  "",
+  "北京",
+  "720p",
+  "HD",
+  "http://127.0.0.1:8321/yt?id=178896"
 ],
 [
   "北京文艺",
@@ -9641,20 +9883,28 @@ var CH=[
   "http://127.0.0.1:8321/hntv?c=151"
 ],
 [
-  "河南乡村",
-  "",
-  "河南",
-  "1080p",
-  "HD",
-  "http://127.0.0.1:8321/hntv?c=152"
-],
-[
   "河南电视剧",
   "",
   "河南",
   "1080p",
   "HD",
   "http://127.0.0.1:8321/hntv?c=148"
+],
+[
+  "河南欢腾购物",
+  "",
+  "河南",
+  "720p",
+  "SD",
+  "http://127.0.0.1:8321/kds?f=hatv&id=hatv7"
+],
+[
+  "河南乡村",
+  "",
+  "河南",
+  "720p",
+  "SD",
+  "http://127.0.0.1:8321/kds?f=hatv&id=hatv9"
 ],
 [
   "河南新闻",
@@ -9703,7 +9953,31 @@ var CH=[
   "1080p",
   "HD",
   "http://127.0.0.1:8321/hntv?c=150"
-]
+  ],
+  [
+    "濮阳华龙有线",
+    "",
+    "河南",
+    "1080p",
+    "HD",
+    "http://tvpull.dxhmt.cn:9081/tv/10902-1.m3u8"
+  ],
+  [
+    "南阳新闻频道",
+    "",
+    "河南",
+    "1080p",
+    "HD",
+    "http://127.0.0.1:8321/kds?f=hanytv&id=hanytv1"
+  ],
+  [
+    "南阳科教频道",
+    "",
+    "河南",
+    "1080p",
+    "HD",
+    "http://127.0.0.1:8321/kds?f=hanytv&id=hanytv3"
+  ]
 ];
 var CAMS=[
 ["五四广场","http://video10.qtv.com.cn/aqdwsgc2022/manifest.m3u8","SD"],
@@ -9723,7 +9997,7 @@ var CAMS=[
 
 var $=function(id){return document.getElementById(id)};
 var CATS=[["All","全部"],["央视","央视"],["卫视","卫视"],["轮播","轮播"],["综艺","综艺"],["儿童动画","儿童动画"],["热播剧集","热播剧集"],["央视大剧","央视大剧"],["古装剧情","古装剧情"],["都市生活","都市生活"],["悬疑犯罪","悬疑犯罪"],["年代岁月","年代岁月"],["军旅战争","军旅战争"],["经典IP","经典IP"],["北京","北京"],["上海","上海"],["天津","天津"],["重庆","重庆"],["河北","河北"],["山西","山西"],["内蒙古","内蒙古"],["辽宁","辽宁"],["吉林","吉林"],["黑龙江","黑龙江"],["江苏","江苏"],["浙江","浙江"],["安徽","安徽"],["福建","福建"],["江西","江西"],["山东","山东"],["河南","河南"],["湖北","湖北"],["湖南","湖南"],["广东","广东"],["广西","广西"],["海南","海南"],["四川","四川"],["贵州","贵州"],["云南","云南"],["西藏","西藏"],["陕西","陕西"],["甘肃","甘肃"],["青海","青海"],["新疆","新疆"],["港澳台","港澳台"],["境外","境外"],["其他","其他"]];
-var S={screen:'home',cat:'All',area:'cat',row:0,col:0,cur:-1,catRow:0,camIdx:0,camNum:'',camNumTimer:null,numBuf:'',numTimer:null,hiding:null,stallSince:null,stallTimer:null,trMode:false,trRetry:0,lastPos:0,lastPosAt:null,recovCount:0,lastRecov:0,srcIdx:0};
+var S={screen:'home',cat:'All',q:'',area:'cat',row:0,col:0,cur:-1,catRow:0,camIdx:0,camNum:'',camNumTimer:null,numBuf:'',numTimer:null,hiding:null,stallSince:null,stallTimer:null,trMode:false,trRetry:0,lastPos:0,lastPosAt:null,recovCount:0,lastRecov:0,srcIdx:0};
 var list=[],gridEls=[],catEls=[],cols=1;
 var video=$('video'),hls=null,gp=null,trOrig=null;
 function syncMute(){var b=$('mutebtn');if(b)b.textContent=video.muted?'🔇':'🔊'}
@@ -10339,7 +10613,12 @@ function gpBuild(container,src){
 var GRP={'General':'综合','News':'新闻','Movies':'影视','Sports':'体育','Education':'教育','Culture':'文化','Lifestyle':'生活','Kids':'少儿','Music':'音乐','Documentary':'纪录','Business':'财经','Religious':'宗教','Travel':'旅游','Undefined':'其他','Classic':'经典','Entertainment':'综艺'};
 function qtag(q){return q==='4K'?'q4k':(q==='HD'?'qhd':'qsd')}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function curList(){var c=S.cat;return c==='All'?CH:CH.filter(function(x){return x[2]===c})}
+function curList(){var c=S.cat,q=String(S.q||'').toLowerCase();
+ if(q)return CH.filter(function(x){return String(x[0]).toLowerCase().indexOf(q)>=0||String(x[2]).toLowerCase().indexOf(q)>=0});
+ return c==='All'?CH:CH.filter(function(x){return x[2]===c})}
+function updQCnt(){var el=$('qcnt');if(!el)return;el.textContent=S.q?('命中 '+curList().length+' 个频道'):''}
+function setQuery(v){S.q=v||'';var cl=$('qclr');if(cl)cl.style.display=S.q?'block':'none';
+ S.row=0;S.col=0;renderGrid()}
 function curIdx(i){var L=curList(),r=-1;for(var k=0;k<L.length;k++){if(L[k][5]===CH[i][5]){r=k;break}}return r}
 function pad2(n){return (n<10?'0':'')+n}
 function tickClock(){var d=new Date();$('clk-t').textContent=pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
@@ -10884,7 +11163,7 @@ function renderGrid(){var L=curList(),g=$('grid');g.innerHTML='';gridEls=[];
   g.appendChild(d);gridEls.push(d)});
  cols=Math.max(1,Math.round(g.clientWidth/ (gridEls[0]?gridEls[0].getBoundingClientRect().width+22:180)));
  S.row=Math.min(S.row,Math.max(0,Math.ceil(L.length/cols)-1));S.col=Math.min(S.col,cols-1);
- markFocus();markPlaying()}
+ markFocus();markPlaying();updQCnt()}
 function focusIndex(){return S.row*cols+S.col}
 function markFocus(){gridEls.forEach(function(e,i){e.classList.toggle('foc',S.screen==='home'&&S.area==='grid'&&i===focusIndex())});
  var f=gridEls[focusIndex()];if(f&&S.area==='grid')f.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})}
@@ -10904,6 +11183,11 @@ function enter(){if(S.screen==='home'){
  else if(S.screen==='player'){zap(1)}}
 function selectCam(i){i=Math.max(0,Math.min(CAMS.length-1,i));S.camIdx=i;markCam();camPlayMain(i)}
 function keydown(e){var k=e.key,nav=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' '];
+ var tg=e.target;
+ if(tg&&tg.id==='q'){ if(k==='Escape'){e.preventDefault();var qi0=$('q');if(qi0){qi0.value=''}setQuery('');tg.blur();return}
+   if(k==='Enter'){e.preventDefault();var L0=curList();if(L0.length)play(CH.indexOf(L0[0]));return}
+   return }
+ if(k==='/'&&S.screen==='home'){e.preventDefault();var qi=$('q');if(qi){qi.focus();qi.select()}return}
  if(nav.indexOf(k)>=0||k==='Escape'||k==='Backspace')e.preventDefault();
  if(k==='m'||k==='M'){if(S.screen==='home')openCams();else closeCams();return}
  if(S.screen==='player'){var isFs=S.fs;
@@ -10953,6 +11237,8 @@ function applyChannelPatch(p){
  console.log('[ch] 合并补丁 +'+ins.length+'/-'+removed.length+(relabel.length?' 画质校正'+relabel.length:''));
 }
 function boot(){tickClock();setInterval(tickClock,1000);renderCats();renderGrid();
+ var qi=q;if(qi){qi.value='';qi.addEventListener('input',function(){setQuery(this.value)});}
+ var qc=qclr;if(qc){qc.onclick=function(){var qi2=q;if(qi2){qi2.value='';qi2.focus()}setQuery('')};}
  S.catRow=0;focusCat(0);
  // 播放中每 30 秒上报，后台频道同步看到就推迟，避免抢带宽
  setInterval(function(){if(S.screen==='player'){try{fetch('http://127.0.0.1:8321/sync-busy').catch(function(){})}catch(e){}}},30000);

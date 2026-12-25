@@ -1,0 +1,110 @@
+[
+ {
+  "name": "烟台公共生活",
+  "id": "92426",
+  "url": "http://live.yantaitv.cn/live/412a6764092149faa58f80a0fd8004e9/22bbe85c960145dc95fc25e699d0fb3a-1.m3u8",
+  "play": "http://live.yantaitv.cn/live/412a6764092149faa58f80a0fd8004e9/22bbe85c960145dc95fc25e699d0fb3a-1.m3u8"
+ },
+ {
+  "name": "菏泽新闻综合",
+  "id": "92420",
+  "url": "http://live.hznet.tv:1935/live/live1/500K/tzwj_video.m3u8",
+  "play": "http://live.hznet.tv:1935/live/live1/500K/tzwj_video.m3u8"
+ },
+ {
+  "name": "菏泽经济生活",
+  "id": "92421",
+  "url": "http://live.hznet.tv:1935/live/live2/500K/tzwj_video.m3u8",
+  "play": "http://live.hznet.tv:1935/live/live2/500K/tzwj_video.m3u8"
+ },
+ {
+  "name": "黄岛新闻",
+  "id": "191584",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdhd1",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdhd1&pwd=jsdecode"
+ },
+ {
+  "name": "黄岛生活",
+  "id": "191585",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdhd2",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdhd2&pwd=jsdecode"
+ },
+ {
+  "name": "即墨新闻综合",
+  "id": "189432",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdjm1",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdjm1&pwd=jsdecode"
+ },
+ {
+  "name": "即墨生活服务",
+  "id": "189433",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdjm2",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdjm2&pwd=jsdecode"
+ },
+ {
+  "name": "胶州新闻频道",
+  "id": "90864",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdjz1",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdjz1&pwd=jsdecode"
+ },
+ {
+  "name": "胶州生活频道",
+  "id": "90865",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdjz2",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdjz2&pwd=jsdecode"
+ },
+ {
+  "name": "崂山电视台",
+  "id": "90858",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdls1",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdls1&pwd=jsdecode"
+ },
+ {
+  "name": "莱西综合",
+  "id": "90868",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdlx1",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdlx1&pwd=jsdecode"
+ },
+ {
+  "name": "莱西生活",
+  "id": "90869",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdlx2",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdlx2&pwd=jsdecode"
+ },
+ {
+  "name": "平度新闻",
+  "id": "189483",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdpd1",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdpd1&pwd=jsdecode"
+ },
+ {
+  "name": "平度生活",
+  "id": "189484",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdqdpd2",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdqdpd2&pwd=jsdecode"
+ },
+ {
+  "name": "海阳新闻综合",
+  "id": "110421",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdythy1",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdythy1&pwd=jsdecode"
+ },
+ {
+  "name": "邹城新闻",
+  "id": "189643",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdjizc1",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjizc1&pwd=jsdecode"
+ },
+ {
+  "name": "邹城文化生活",
+  "id": "189644",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdjizc2",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdjizc2&pwd=jsdecode"
+ },
+ {
+  "name": "鄄城综合",
+  "id": "191824",
+  "url": "http://127.0.0.1:8321/kds?f=iqilu&id=sdhzjc1",
+  "play": "http://v.91kds.com/b7/iqilu.m3u8?id=sdhzjc1&pwd=jsdecode"
+ }
+]

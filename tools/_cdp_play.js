@@ -82,18 +82,18 @@ async function findPage() {
     let prevCt = null, playedSec = 0, lastAdvanceAt = Date.now();
     let startedAt = 0, stalls = 0, stallList = [];
     let maxBuf = 0, finalSrc = 0, trSeen = false;
-    let blackSec = 0, lastFr = -1, frAt = Date.now();
+    let blackSec = 0, blackRun = 0;
     try {
       await evalJs('play(' + tg.i + ')');
       for (let t = 0; Date.now() - t0 < DUR * 1000; t += 1000) {
         await sleep(1000);
-        const st = await evalJs('(function(){var v=document.querySelector("video");var b=0;try{if(v.buffered.length)b=v.buffered.end(v.buffered.length-1)-v.currentTime}catch(e){}var f=0;try{if(v.getVideoPlaybackQuality)f=v.getVideoPlaybackQuality().totalVideoFrames}catch(e){}return {ct:+v.currentTime.toFixed(2),p:v.paused,buf:+b.toFixed(2),src:S.srcIdx||0,net:S.netRetry||0,tr:!!S.trMode,rs:v.readyState,err:v.error?v.error.code:0,ns:v.networkState,fr:f}})()');
+        const st = await evalJs('(function(){var v=document.querySelector("video");var b=0;try{if(v.buffered.length)b=v.buffered.end(v.buffered.length-1)-v.currentTime}catch(e){}var f=0;try{if(v.getVideoPlaybackQuality)f=v.getVideoPlaybackQuality().totalVideoFrames}catch(e){}var m=-1,bl=-1;try{if(v.videoWidth){var cc=document.createElement("canvas");cc.width=64;cc.height=36;var gg=cc.getContext("2d");gg.drawImage(v,0,0,64,36);var dd=gg.getImageData(0,0,64,36).data;var ss=0,pp=0,nn=dd.length/4;for(var ii=0;ii<dd.length;ii+=4){var ll=dd[ii]*0.299+dd[ii+1]*0.587+dd[ii+2]*0.114;ss+=ll;if(ll<8)pp++}m=+(ss/nn).toFixed(1);bl=+(pp/nn*100).toFixed(0)}}catch(e){}return {ct:+v.currentTime.toFixed(2),p:v.paused,buf:+b.toFixed(2),src:S.srcIdx||0,net:S.netRetry||0,tr:!!S.trMode,rs:v.readyState,err:v.error?v.error.code:0,ns:v.networkState,fr:f,m:m,bl:bl}})()');
         if (!st) break;
         const el = Math.round((Date.now() - t0) / 1000);
-        // 黑屏判据：时间在走但解码帧数不涨
-        if (!st.p && st.fr > 0) {
-          if (st.fr > lastFr) { lastFr = st.fr; frAt = Date.now(); }
-          else if (Date.now() - frAt > 6000) { blackSec++; frAt = Date.now(); stallList.push(el + 's(黑屏)'); }
+        // 黑屏判据：canvas 实测亮度。帧计数在窗口非前台时会假死，不能当判据
+        if (!st.p && st.m >= 0) {
+          if (st.m < 12 && st.bl > 85) blackRun++; else blackRun = 0;
+          if (blackRun === 2) { blackSec++; blackRun = 0; stallList.push(el + 's(黑屏 m=' + st.m + ')'); }
         }
         if (prevCt !== null && !st.p) {
           const d = st.ct - prevCt;

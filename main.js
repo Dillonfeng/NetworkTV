@@ -345,6 +345,8 @@ function isHls(data) {
   return head.trimStart().startsWith('#EXTM3U') || head.includes('#EXTINF') || head.includes('#EXT-X-');
 }
 function proxyPath(u, lf) { return '/proxy?u=' + encodeURIComponent(u) + (lf ? '&lf=1' : ''); }
+// 商丘网络电视台新闻综合：入口是 php，302 后才是 m3u8（每次续签），需按播放列表处理
+function isSqLive(u){ return /get_sqtv_live\.php/i.test(String(u||'')); }
 
 // 源站同一频道会被负载均衡到多套后端，各自分片编号/时间轴独立。
 // 列表刷新时若"血统"（host+目录+文件名前缀）变化，必须插入 DISCONTINUITY。
@@ -1474,13 +1476,13 @@ function serveCctv(u, res) {
 // ===== 西海岸传媒（黄岛台）官方 App 接口 =====
 // iqilu 302 与 91kds 两个老源现已不可用（91kds 域名被挪作广告页；iqilu 302 是山东移动专属 CDN，跨省访问一律挂起）。
 // App 接口每次签发 litenews/100ycdn 的会话流，才是当前真正在用的地址。
-const XHA_API = 'https://app.litenews.cn/v1/app/play/tv/live?_orgid_=';
+const XHA_API = 'https://app.litenews.cn/v1/app/play/tv/live?orgid=';
 const XHA_CACHE = new Map();   // org:key -> { url, exp }
 function _xhaResolve(org, key, cb) {
   const ck = org + ':' + key;
   const hit = XHA_CACHE.get(ck);
   if (hit && hit.exp > Date.now()) { cb(null, hit.url); return; }
-  https.get(XHA_API + org, { headers: { 'User-Agent': UA, 'Referer': 'http://www.qwmedia.cn/tv.html?tv' } }, r => {
+  const rq = https.get(XHA_API + org, { headers: { 'User-Agent': UA, 'Referer': 'http://www.qwmedia.cn/tv.html?tv' }, timeout: 6000 }, r => {
     let d = ''; r.on('data', c => d += c);
     r.on('end', () => {
       let o = null;
@@ -1498,13 +1500,17 @@ function _xhaResolve(org, key, cb) {
       console.log('[xha] ' + org + '/' + key + ' -> ' + m3u8.slice(0, 84));
       cb(null, m3u8);
     });
-  }).on('error', cb);
+  });
+  rq.on('timeout', () => { rq.destroy(new Error('xha timeout')); });
+  rq.on('error', cb);
 }
 function serveXha(u, res) {
   const org = (u.searchParams.get('o') || '227').trim();
   const c = (u.searchParams.get('n') || u.searchParams.get('c') || '1').trim();
   _xhaResolve(org, c, (e, m3u8) => {
     if (e || !m3u8) {
+      // 公司/校园网关会 RST app.litenews.cn（ECONNRESET）：签名机不可达，不代表台失效
+      console.log('[xha][fail] org=' + org + ' n=' + c + ' : ' + (e && e.message));
       res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
       res.end('xha resolve failed: ' + (e && e.message));
       return;
@@ -1514,6 +1520,97 @@ function serveXha(u, res) {
   });
 }
 
+// ===== 山东广播电视台 齐鲁网直播签名源（/iqilu?c=<cid>&s=<slug>）=====
+// 2026-12-22 打通。v.iqilu.com/live/<slug>/ 的播放器逻辑（time-shifting-local.js 的 b()/D()）：
+//   1) GET pulse → {a: AES key, b: 签名盐}
+//   2) s = md5(_pdCid + 毫秒 + b)
+//   3) POST exchange?t=<毫秒>&s=<s>，body = AES-128-CBC({"channelMark":"<cid>"}, key=a, iv=utf8("0000000000000000")) 的 base64
+//      必须带 Content-Type: text/plain + Content-Length + X-Requested-With: XMLHttpRequest
+//      （缺 Content-Length 走 chunked → "参数类型不正确"；cid 传数字 → "md5 check fail!"）
+//   4) 响应是同一套 AES 加密的 {"code":1,"data":"<带 k/t 签名的 m3u8>"}
+// 实测签名为全国可达（深圳直连 200 + #EXTM3U + 分片正常）；"跨省挂起"只适用于 jsylivealone302 老域。
+// cid 对照：sdtv 24581 / qlpd 24584 / typd 24587 / yspd 24590 / zypd 24593 / shpd 24596 /
+//          nkpd 24599 / ggpd 24602 / sepd 24605
+const IQILU_PULSE = 'https://feiying.litenews.cn/api/v1/auth/pulse';
+const IQILU_EX = 'https://feiying.litenews.cn/api/v1/auth/exchange';
+const IQILU_PAD = '0000000000000000';
+const IQILU_CACHE = new Map();   // cid -> { url, exp }
+function _iqiluPulse(slug, cb) {
+  const rq = https.get(IQILU_PULSE, { headers: { 'User-Agent': UA, 'Referer': 'https://v.iqilu.com/live/' + slug + '/', 'Origin': 'https://v.iqilu.com', 'Accept': '*/*' }, timeout: 8000 }, r => {
+    let d = ''; r.on('data', c => d += c);
+    r.on('end', () => {
+      try {
+        const j = JSON.parse(d);
+        const a = j && j.data && j.data.a, b = j && j.data && j.data.b;
+        if (!a || !b) { cb(new Error('iqilu pulse empty')); return; }
+        cb(null, a, b);
+      } catch (e) { cb(e); }
+    });
+  });
+  rq.on('timeout', () => rq.destroy(new Error('iqilu pulse timeout')));
+  rq.on('error', cb);
+}
+function _iqiluResolve(cid, slug, cb) {
+  const hit = IQILU_CACHE.get(cid);
+  if (hit && hit.exp > Date.now()) { cb(null, hit.url); return; }
+  _iqiluPulse(slug, (e, a, b) => {
+    if (e) { cb(e); return; }
+    const ms = Date.now();
+    const s = crypto.createHash('md5').update(String(cid) + ms + b, 'utf8').digest('hex');
+    let body;
+    try {
+      const c = crypto.createCipheriv('aes-128-cbc', Buffer.from(a, 'utf8'), Buffer.from(IQILU_PAD, 'utf8'));
+      body = Buffer.concat([c.update(JSON.stringify({ channelMark: String(cid) }), 'utf8'), c.final()]).toString('base64');
+    } catch (e2) { cb(e2); return; }
+    const head = {
+      'User-Agent': UA,
+      'Referer': 'https://v.iqilu.com/live/' + slug + '/',
+      'Origin': 'https://v.iqilu.com',
+      'Accept': '*/*, text/plain, */*',
+      'Content-Type': 'text/plain',
+      'Content-Length': Buffer.byteLength(body),
+      'X-Requested-With': 'XMLHttpRequest'
+    };
+    const rq = https.request(IQILU_EX + '?t=' + ms + '&s=' + s, { method: 'POST', headers: head, timeout: 10000 }, r => {
+      let d = ''; r.on('data', x => d += x);
+      r.on('end', () => {
+        let real = null;
+        try {
+          const dec = crypto.createDecipheriv('aes-128-cbc', Buffer.from(a, 'utf8'), Buffer.from(IQILU_PAD, 'utf8'));
+          const plain = Buffer.concat([dec.update(Buffer.from(d.trim(), 'base64')), dec.final()]).toString('utf8');
+          const j = JSON.parse(plain);
+          if (!(j && j.code === 1 && j.data)) { cb(new Error('iqilu exchange code=' + (j && j.code) + ' ' + (j && j.errmsg || ''))); return; }
+          real = j.data;
+        } catch (err) { cb(err); return; }
+        IQILU_CACHE.set(cid, { url: real, exp: Date.now() + 45 * 1000 });   // 实测 streamlive302(21/ 路径) 签名约 20~30s 失效，缓存不能长
+        console.log('[iqilu] ' + cid + '/' + slug + ' -> ' + real.slice(0, 90));
+        cb(null, real);
+      });
+    });
+    rq.on('timeout', () => rq.destroy(new Error('iqilu exchange timeout')));
+    rq.on('error', cb);
+    rq.write(body);
+    rq.end();
+  });
+}
+function serveIqilu(u, res) {
+  const cid = (u.searchParams.get('c') || '').trim();
+  const slug = (u.searchParams.get('s') || 'qlpd').trim();
+  if (!/^\d+$/.test(cid) || !/^[a-z]{4}$/.test(slug)) {
+    res.writeHead(400, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+    res.end('iqilu bad c/s');
+    return;
+  }
+  _iqiluResolve(cid, slug, (e, m3u8) => {
+    if (e || !m3u8) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('iqilu resolve failed: ' + (e && e.message));
+      return;
+    }
+    res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(m3u8) }));
+    res.end();
+  });
+}
 // ===== 海南网络广播电视台官方签名源（/hn?c=<channelCode>）====
 const HN_API = 'https://ps.hnntv.cn/ps/livePlayUrl?appCode=&token=&channelCode=';
 const HN_CACHE = new Map();
@@ -1912,16 +2009,29 @@ function _kdsBuild(cfg, origin, forceH) {
   return lurl + '&app=' + cfg.app + '&version=' + cfg.version + '&mac=' + cfg.mac + '&nwtime=' + nwtime + '&sign=' + sign + '&ev=' + cfg.ev;
 }
 // 91专线偶发 302 不带 Location（并发/时间边界），必须探测确认后再交给 /proxy
+// [fix 2026-12-23] timeout 与 error 各自回调会让重试链重复触发，导致 serveYtId 的 next() 二次 writeHead
+// → ERR_HTTP_HEADERS_SENT 抛 uncaughtException（startup.log 2026-12-21 两次实锤）。
+// 这里加"本条只结算一次"的闸门：成功 / 失败 / 进入重试 三者互斥。
 function _ytProbe(u, tries, cb) {
-  http.get(u, { headers: { 'User-Agent': UA }, timeout: 7000 }, r => {
-    const code = r.statusCode;
-    if (code >= 300 && code < 400 && r.headers.location) { r.resume(); cb(null, true); return; }
-    r.resume();
-    if (code === 200) { cb(null, true); return; }
+  let settled = false;
+  const fin = (e, ok) => { if (settled) return; settled = true; cb(e, ok); };
+  const retry = (why) => {
+    if (settled) return;
+    settled = true;
     if (tries > 1) setTimeout(() => _ytProbe(u, tries - 1, cb), 300);
-    else cb(new Error('probe ' + code));
-  }).on('timeout', () => { if (tries > 1) setTimeout(() => _ytProbe(u, tries - 1, cb), 300); else cb(new Error('probe timeout')); })
-    .on('error', () => { if (tries > 1) setTimeout(() => _ytProbe(u, tries - 1, cb), 300); else cb(new Error('probe error')); });
+    else cb(new Error('probe ' + why));
+  };
+  let rq;
+  try {
+    rq = http.get(u, { headers: { 'User-Agent': UA }, timeout: 7000 }, r => {
+      const code = r.statusCode;
+      r.resume();
+      if (code === 200 || (code >= 300 && code < 400)) { fin(null, true); return; }
+      retry(code);
+    });
+  } catch (e) { fin(e); return; }
+  rq.on('timeout', () => { try { rq.destroy(); } catch (e) {} retry('timeout'); });
+  rq.on('error', () => retry('error'));
 }
 // 频道名 → tvId：云图 PC/App 的频道搜索接口（和山东地市台 /xha?n=<频道名> 一个套路，
 // 这样 CH 里可以写台名而不是记一串会变动的数字 id）
@@ -1982,8 +2092,9 @@ function serveYtId(id, u, res) {
         res.end('yt no playable source for ' + id);
         return;
       }
-      let k = 0;
+      let k = 0, sent = false;
       const next = () => {
+        if (sent) return;
         if (k >= cands.length) {
           res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
           res.end('yt probe failed for ' + id);
@@ -1992,13 +2103,16 @@ function serveYtId(id, u, res) {
         const play = cands[k++];
         if (/\.flv(\?|$)/i.test(play)) {
           console.log('[yt] ' + id + ' -> tr ' + play.slice(0, 90));
+          sent = true;
           res.writeHead(302, Object.assign({}, CORS, { location: '/tr?u=' + encodeURIComponent(play) }));
           res.end();
           return;
         }
         _ytProbe(play, 3, (err) => {
+          if (sent) return;
           if (err) { next(); return; }
           console.log('[yt] ' + id + ' -> ' + play.slice(0, 90));
+          sent = true;
           res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(play) }));
           res.end();
         });
@@ -2246,6 +2360,7 @@ function serveProxy(req, res) {
   if (u.pathname === '/sz') { serveSz(u, res); return; }
   if (u.pathname === '/cctv') { serveCctv(u, res); return; }
   if (u.pathname === '/xha') { serveXha(u, res); return; }
+  if (u.pathname === '/iqilu') { serveIqilu(u, res); return; }
   if (u.pathname === '/hn') { serveHn(u, res); return; }
   if (u.pathname === '/car') { serveCar(u, res); return; }
   if (u.pathname === '/cntv') { serveCntv(u, res); return; }
@@ -2268,7 +2383,7 @@ function serveProxy(req, res) {
     return;
   }
   // 预取泵正在拉同一分片 → 复用这次下载，避免重复占上游带宽（低带宽源关键）
-  if (!/\.m3u8(\?|$)/i.test(target) && !isQtv(target)) {
+  if (!/\.m3u8(\?|$)/i.test(target) && !isQtv(target) && !isSqLive(target)) {
     const inflight = SEG_INFLIGHT.get(target);
     if (inflight) {
       inflight.then((buf) => {
@@ -2291,7 +2406,7 @@ function serveProxy(req, res) {
     });
     return;
   }
-  if (/\.m3u8(\?|$)/i.test(target)) {
+  if (/\.m3u8(\?|$)/i.test(target) || isSqLive(target)) {
     // lf=1：ffmpeg 输入。不走播放列表缓存、不预取，只给最新 2 片，避免从过期分片起播
     const isLavf = u.searchParams.get('lf') === '1';
     const plP = isLavf ? fetchPlaylistText(target, 2, 9000, 0) : getPlaylistCached(target, cut > 0 ? 1048576 : 0);
@@ -2311,7 +2426,13 @@ function serveProxy(req, res) {
       const mm = /HTTP (\d{3})/.exec(String((e && e.message) || ''));
       const code = mm && +mm[1] >= 400 && +mm[1] < 500 ? +mm[1] : 502;
       res.writeHead(code, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
-      res.end('playlist unavailable: ' + (e && e.message));
+      // 归因分层：源侧 4xx（拿到了 HTTP 响应）= 源失效；ECONNRESET/超时/EAI_AGAIN（没拿到响应）= 链路侧拦截。
+      // 公司/校园网关会按域名直接 RST（app.litenews.cn、v.91kds.com、stream3.hndt.com 实测），
+      // 这类失败打 net-block? 前缀，便于日志与调试脚本区分，不要据此判源死。
+      const em = String((e && e.message) || '');
+      const netBlocked = !mm && /ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|socket hang up|socket disconnected|Client network socket|TLS|EPIPE/i.test(em);
+      if (netBlocked) console.log('[proxy][net-block?] ' + em.slice(0, 80) + '  <- ' + String(target).slice(0, 110));
+      res.end((netBlocked ? 'net-block? ' : '') + 'playlist unavailable: ' + em);
     });
     return;
   }
@@ -2404,9 +2525,47 @@ function serveProxy(req, res) {
 }
 
 // ---- 鍚姩 ----
+// ---- 网络基线自检：识别「网关按域名拦截」，避免把链路问题当成源失效 ----
+// 公司/校园网关会按 SNI 对个别域名直接 RST（实测 app.litenews.cn、v.91kds.com、stream3.hndt.com），
+// 表现为 ECONNRESET / TLS 超时而非 HTTP 403，排查时极易把好源判成死源。
+// v.91kds.com 不进清单：云主机实测同样不可达（code=000），属域名侧失效，不代表网关拦截，留在清单里会天天误报
+const NET_BASELINE_HOSTS = ['www.baidu.com', 'app.litenews.cn', 'alivealone302.litenews.cn', 'tstreamlive302.iqilu.com', 'stream3.hndt.com'];
+function tlsHandshake(host) {
+  return new Promise((resolve) => {
+    const s = require('tls').connect({ host: host, port: 443, servername: host, timeout: 6000, rejectUnauthorized: false });
+    let settled = false;
+    const done = (v) => { if (settled) return; settled = true; try { s.destroy(); } catch (e) {} resolve(v); };
+    s.on('secureConnect', () => done('ok'));
+    s.on('error', (e) => done(e.code || 'ERR'));
+    s.on('timeout', () => done('TIMEOUT'));
+  });
+}
+async function netSelfCheck() {
+  const rs = await Promise.all(NET_BASELINE_HOSTS.map(async (h) => ({ h: h, r: await tlsHandshake(h) })));
+  const blocked = rs.filter((x) => x.r !== 'ok').map((x) => x.h + '(' + x.r + ')');
+  if (blocked.length === rs.length) { log('[net] 网络不可用：基线域名全部不通'); return; }
+  if (blocked.length) log('[net] 警告 当前网络疑似按域名拦截 -> ' + blocked.join(', ') + ' ；这些域名下的频道会失败，属链路问题，不是源失效');
+  else log('[net] 基线自检正常（' + rs.length + ' 个域名全部可达）');
+}
+
 function startProxy() {
   return new Promise((resolve, reject) => {
     function handleRequest(req,res){
+  // [fix 2026-12-23] 统一守卫：任何 handler 二次 writeHead、或对已断开连接写数据，
+  // 只记日志、不再抛 ERR_HTTP_HEADERS_SENT（该异常会冒到 uncaughtException，导致请求无响应）。
+  if (!res.__guarded) {
+    res.__guarded = true;
+    const _wh = res.writeHead.bind(res);
+    res.writeHead = function () {
+      if (res.headersSent) { log("[http] 忽略二次 writeHead " + (req.url || "")); return res; }
+      try { return _wh.apply(res, arguments); } catch (e) { log("[http] writeHead 失败 " + (e && e.message) + " " + (req.url || "")); return res; }
+    };
+    const _end = res.end.bind(res);
+    res.end = function () {
+      try { return _end.apply(res, arguments); } catch (e) { log("[http] end 失败 " + (e && e.message) + " " + (req.url || "")); return res; }
+    };
+    res.on("error", function (e) { log("[http] res error " + (e && e.message) + " " + (req.url || "")); });
+  }
       if(req.url&&req.url.indexOf("/tr")===0)return serveTr(req,res);
       // 频道增量补丁：打包后 asar 只读，界面启动时从这里合并
       if(req.url&&req.url.indexOf("/channels")===0){
@@ -2424,9 +2583,14 @@ function startProxy() {
       serveProxy(req,res);
     }
 const server = http.createServer(handleRequest);
+    server.on("clientError", function (err, socket) {
+      // [fix 2026-12-23] 客户端半开/畸形请求不该影响进程
+      try { if (socket.writable) socket.end("HTTP/1.1 400 Bad Request\r\n\r\n"); } catch (e) {}
+    });
     server.on('error', reject);
     server.listen(PORT, '127.0.0.1', () => {
       console.log('[proxy] listening on http://127.0.0.1:' + PORT);
+  setTimeout(() => { netSelfCheck().catch(() => {}); }, 4000);
       resolve(server);
     });
   });
