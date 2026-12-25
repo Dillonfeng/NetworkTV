@@ -1,0 +1,240 @@
+{
+ "prov": "河北",
+ "at": "2026-12-25T05:30:29.257Z",
+ "ok": [
+  {
+   "name": "河北都市",
+   "id": "110216",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/hetv.m3u8?id=heds&pwd=jsdecode",
+   "h": 1,
+   "why": "591KB",
+   "alt": []
+  },
+  {
+   "name": "河北经济",
+   "id": "110215",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/hetv.m3u8?id=hejj&pwd=jsdecode",
+   "h": 1,
+   "why": "763KB",
+   "alt": []
+  },
+  {
+   "name": "河北影视",
+   "id": "110217",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/hetv.m3u8?id=heys&pwd=jsdecode",
+   "h": 1,
+   "why": "609KB",
+   "alt": []
+  },
+  {
+   "name": "河北少儿",
+   "id": "110218",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/hetv.m3u8?id=hese&pwd=jsdecode",
+   "h": 1,
+   "why": "1491KB",
+   "alt": []
+  },
+  {
+   "name": "河北购物",
+   "id": "110310",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/hetv.m3u8?id=hegw&pwd=jsdecode",
+   "h": 1,
+   "why": "583KB",
+   "alt": []
+  },
+  {
+   "name": "河北农民",
+   "id": "90106",
+   "ok": true,
+   "via": "kds",
+   "play": "http://v.91kds.com/b7/hetv.m3u8?id=henm&pwd=jsdecode",
+   "h": 1,
+   "why": "579KB",
+   "alt": []
+  },
+  {
+   "name": "邯郸新闻综合",
+   "id": "110480",
+   "ok": true,
+   "via": "direct",
+   "play": "https://jwcdnqx.hebyun.com.cn/live/hdxwzh/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "518KB",
+   "alt": [
+    "直连:码404 "
+   ]
+  },
+  {
+   "name": "邯郸公共",
+   "id": "110489",
+   "ok": true,
+   "via": "direct",
+   "play": "https://jwcdnqx.hebyun.com.cn/live/hdgg/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "2397KB",
+   "alt": []
+  },
+  {
+   "name": "邯郸科技教育",
+   "id": "110490",
+   "ok": true,
+   "via": "direct",
+   "play": "https://jwcdnqx.hebyun.com.cn/live/hdkj/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "1536KB",
+   "alt": []
+  },
+  {
+   "name": "南宫电视一套",
+   "id": "110176",
+   "ok": true,
+   "via": "direct",
+   "play": "https://jwcdnqx.hebyun.com.cn/live/ngtv1/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "1984KB",
+   "alt": []
+  },
+  {
+   "name": "涞源综合频道",
+   "id": "110177",
+   "ok": true,
+   "via": "direct",
+   "play": "http://jwcdnqx.hebyun.com.cn/live/jiyunlaiyuan/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "3619KB",
+   "alt": []
+  },
+  {
+   "name": "清宛综合频道",
+   "id": "110178",
+   "ok": true,
+   "via": "direct",
+   "play": "https://jwcdnqx.hebyun.com.cn/live/qyxwpd/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "2767KB",
+   "alt": []
+  },
+  {
+   "name": "邢台综合频道",
+   "id": "189039",
+   "ok": true,
+   "via": "direct",
+   "play": "https://jwplay.hebyun.com.cn/live/xtsrmtzs/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "2445KB",
+   "alt": []
+  },
+  {
+   "name": "昌黎综合",
+   "id": "192546",
+   "ok": true,
+   "via": "direct",
+   "play": "https://jwcdnqx.hebyun.com.cn/live/clzhpd/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "3448KB",
+   "alt": []
+  },
+  {
+   "name": "张家口一套",
+   "id": "189409",
+   "ok": true,
+   "via": "direct",
+   "play": "https://nlive.zjkgdcs.com:8572/live/xwzhpd.m3u8",
+   "h": 1,
+   "why": "1577KB",
+   "alt": []
+  },
+  {
+   "name": "张家口二套",
+   "id": "189410",
+   "ok": true,
+   "via": "direct",
+   "play": "https://nlive.zjkgdcs.com:8572/live/zjktv2.m3u8",
+   "h": 1,
+   "why": "1581KB",
+   "alt": []
+  },
+  {
+   "name": "枣强综合",
+   "id": "189854",
+   "ok": true,
+   "via": "direct",
+   "play": "http://hbzqdb.chinashadt.com:1937/live/zqzh.stream_360p/playlist.m3u8",
+   "h": 1,
+   "why": "507KB",
+   "alt": []
+  },
+  {
+   "name": "任丘新闻综合",
+   "id": "191137",
+   "ok": true,
+   "via": "direct",
+   "play": "https://jwcdnqx.hebyun.com.cn/live/rqtv1/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "2022KB",
+   "alt": []
+  },
+  {
+   "name": "丰宁综合",
+   "id": "189790",
+   "ok": true,
+   "via": "direct",
+   "play": "https://jwcdnqx.hebyun.com.cn/live/fengningzonghe/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "9036KB",
+   "alt": []
+  },
+  {
+   "name": "双滦新闻频道",
+   "id": "189724",
+   "ok": true,
+   "via": "direct",
+   "play": "https://jwcdnqx.hebyun.com.cn/live/slxw/1500k/tzwj_video.m3u8",
+   "h": 1,
+   "why": "8275KB",
+   "alt": []
+  }
+ ],
+ "new": [
+  {
+   "name": "河北都市",
+   "id": "110216",
+   "url": "http://127.0.0.1:8321/kds?f=hetv&id=heds"
+  },
+  {
+   "name": "河北经济",
+   "id": "110215",
+   "url": "http://127.0.0.1:8321/kds?f=hetv&id=hejj"
+  },
+  {
+   "name": "河北影视",
+   "id": "110217",
+   "url": "http://127.0.0.1:8321/kds?f=hetv&id=heys"
+  },
+  {
+   "name": "河北少儿",
+   "id": "110218",
+   "url": "http://127.0.0.1:8321/kds?f=hetv&id=hese"
+  },
+  {
+   "name": "河北购物",
+   "id": "110310",
+   "url": "http://127.0.0.1:8321/kds?f=hetv&id=hegw"
+  },
+  {
+   "name": "河北农民",
+   "id": "90106",
+   "url": "http://127.0.0.1:8321/kds?f=hetv&id=henm"
+  }
+ ]
+}

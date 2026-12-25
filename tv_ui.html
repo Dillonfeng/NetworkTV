@@ -982,7 +982,7 @@ var CH=[
   "河北",
   "4K",
   "4K",
-  "http://tv.pull.hebtv.com/jishi/shaoerkejiao.m3u8?t=1893427200&k=d4a455b288ebbc0f53903f4750372b0f"
+  "http://127.0.0.1:8321/kds?f=hetv&id=hese"
 ],
 [
   "河北都市",
@@ -990,7 +990,7 @@ var CH=[
   "河北",
   "4K",
   "4K",
-  "http://tv.pull.hebtv.com/jishi/dushipindao.m3u8?t=1893427200&k=49867ab5d80a7564abaf8ee18868992f"
+  "http://127.0.0.1:8321/kds?f=hetv&id=heds"
 ],
 [
   "湖南爱晚",
@@ -9962,6 +9962,86 @@ var CH=[
     "HD",
     "http://127.0.0.1:8321/kds?f=hanytv&id=hanytv1"
   ],
+[
+  "河北经济",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=hetv&id=hejj"
+],
+[
+  "河北影视",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=hetv&id=heys"
+],
+[
+  "河北购物",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=hetv&id=hegw"
+],
+[
+  "河北农民",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "http://127.0.0.1:8321/kds?f=hetv&id=henm"
+],
+[
+  "邢台生活频道",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://jwcdnqx.hebyun.com.cn/live/xtcsshpd/1500k/tzwj_video.m3u8"
+],
+[
+  "平泉综合",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://jwcdnqx.hebyun.com.cn/live/pqzh/1500k/tzwj_video.m3u8"
+],
+[
+  "平泉影视",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://jwcdnqx.hebyun.com.cn/live/pqys/1500k/tzwj_video.m3u8"
+],
+[
+  "徐水",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://jwcdnqx.hebyun.com.cn/live/jiyunxushui123/1500k/tzwj_video.m3u8"
+],
+[
+  "兴隆综合",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://jwcdnqx.hebyun.com.cn/live/xlzh/1500k/tzwj_video.m3u8"
+],
+[
+  "清河经济综艺",
+  "",
+  "河北",
+  "1080p",
+  "HD",
+  "https://jwcdnqx.hebyun.com.cn/live/qinghe1/1500k/tzwj_video.m3u8"
+],
   [
     "南阳科教频道",
     "",
@@ -10424,7 +10504,7 @@ function forceTrAdd(u){try{if(!u)return;
   if(/^http:\/\/127\.0\.0\.1:8321\//.test(u))return;
   var b=JSON.parse(localStorage.getItem('ntv_forcetr')||'[]')||[];b=b.filter(function(x){return x&&x.u!==u});b.push({u:u,t:Date.now()});if(b.length>300)b=b.slice(-300);localStorage.setItem('ntv_forcetr',JSON.stringify(b))}catch(e){}}
 var TR_HOSTS=["ldncctvwbcd","ldocctvwbcd","8.137.121.66:20241","mgtv.com","122.55.252.134","183.11.239.36:808","mobile.ccdntech.com","112.46.105.20","221.7.175.154:8445","120.198.95.220:9901","8.137.121.66:20241","video.epaper.pybtv.cn","tvdrs.luzhoubs.com","cnpull.sccnfb.com","tv.drs.ganzitv.com","play.jinnantv.top","www.wxhcgbds.com","222.179.155.21","hwapi.yntv.net","175.178.86.156","live.hnxttv.com","124.165.251.82","live.rong-lixin.com","yypull.cbg.cn","bl.zjtvrm.cn","lmt.scqstv.cn","lbplay.lbxww.gov.cn","125.65.94.91","srs.txdst.cn","tvfile.lasatv.cn","ltech.0471tv.org.cn","rmplive.hljtv.com","27.128.190.231","dassby.qqff.top","167.88.62.43","38.64.72.148","183.239.108.37","live.264788.xyz","123.207.224.130:123","1.94.31.214"];
-var TR_URLS=["http://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/playlist.m3u8","http://183.11.239.36:808/hls/72/index.m3u8","http://183.250.156.180:9999/newlive/live/hls/19/live.m3u8","http://183.11.239.36:808/hls/26/index.m3u8","http://111.59.24.227:8181/tsfile/live/1001_1.m3u8?authid=0&key=txiptv&playlive=1","https://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/chunklist_w1177047531.m3u8","http://122.55.252.134:8443/live/bba5b536faeacb9b56a3239f1ee8e3b3/1.m3u8","http://220.180.124.18:888/live/ch2.m3u8","http://112.46.85.60:8009/hls/18/index.m3u8","http://183.11.239.36:808/hls/141/index.m3u8","http://183.11.239.36:808/hls/80/index.m3u8","http://jwplay.hebyun.com.cn/live/LPTV001/1500k/tzwj_video.m3u8","http://218.13.138.139:59901/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0","http://218.13.138.139:59901/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0","http://120.198.84.146:9901/tsfile/live/1013_1.m3u8","http://183.239.248.218:8181/tsfile/live/1048_1.m3u8?key=txiptv&playlive=1&authid=0","http://120.196.235.42:9901/tsfile/live/1105_1.m3u8?key=txiptv&playlive=1&authid=0","http://applive.iebrmt.cn/live/ls1.m3u8?txSecret=c9d94de7720d19569051c533a7ec43a9&txTime=8375D652","http://112.92.129.96:9898/hls/3/index.m3u8","http://pili-live-hls.189.i2863.com/i2863-189/live_189_170656.m3u8","https://rmplive.hljtv.com/live/huma.m3u8","http://play.kankanlive.com/live/1683944827526991.m3u8"];
+var TR_URLS=["http://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/playlist.m3u8","http://183.11.239.36:808/hls/72/index.m3u8","http://183.250.156.180:9999/newlive/live/hls/19/live.m3u8","http://183.11.239.36:808/hls/26/index.m3u8","http://111.59.24.227:8181/tsfile/live/1001_1.m3u8?authid=0&key=txiptv&playlive=1","https://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/chunklist_w1177047531.m3u8","http://122.55.252.134:8443/live/bba5b536faeacb9b56a3239f1ee8e3b3/1.m3u8","http://220.180.124.18:888/live/ch2.m3u8","http://112.46.85.60:8009/hls/18/index.m3u8","http://183.11.239.36:808/hls/141/index.m3u8","http://183.11.239.36:808/hls/80/index.m3u8","http://218.13.138.139:59901/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0","http://218.13.138.139:59901/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0","http://120.198.84.146:9901/tsfile/live/1013_1.m3u8","http://183.239.248.218:8181/tsfile/live/1048_1.m3u8?key=txiptv&playlive=1&authid=0","http://120.196.235.42:9901/tsfile/live/1105_1.m3u8?key=txiptv&playlive=1&authid=0","http://applive.iebrmt.cn/live/ls1.m3u8?txSecret=c9d94de7720d19569051c533a7ec43a9&txTime=8375D652","http://112.92.129.96:9898/hls/3/index.m3u8","http://pili-live-hls.189.i2863.com/i2863-189/live_189_170656.m3u8","https://rmplive.hljtv.com/live/huma.m3u8","http://play.kankanlive.com/live/1683944827526991.m3u8"];
 function needTranscode(u){if(u&&/\/car\?tvId=/.test(u))return false;if(u&&/120\.198\.84\.146:9901\/tsfile\/live\/1013_1/.test(u))return false;return !!u&&(forceTrHas(u)||trLearned(u)||TR_HOSTS.some(function(h){return u.indexOf(h)>=0})||TR_URLS.indexOf(u)>=0||/\.flv(\?|$)/i.test(u)||/1\.94\.31\.214\/php\/qilu\.php|110\.72\.84\.(44|64):808\/hls\/(3|6|7|8|12|16|17|18|20|24|25|26|29|31|33|34|35|41|42|44|45|46|47|48|49|50|53|54|55|56|57|58|59|97|98|99|100|101|102|105|106|113|114|115|116|117|118)\/|183\.239\.248\.218:8181\/tsfile\/live\/(0003|0005|0006|0008|0011|0013|0014|0110|0121|0141)_1/.test(u))}
 function attachTr(url){
   _deepCfg=/183\.239\.248\.218|218\.13\.138\.139|112\.27\.5\.218|110\.72\.84\./.test(url);
