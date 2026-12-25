@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta content="text/html;charset=utf-8" http-equiv="Content-Type">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<link rel="shortcut icon" href="/static/img/favicon.ico"/>
+<link rel="bookmark" href="/static/img/favicon.ico"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link href="/static/style/deyao.css" type="text/css" rel="stylesheet">
+<link href="/static/style/video_style.css" type="text/css" rel="stylesheet">
+<link href="/static/style/swiper.min.css" type="text/css" rel="stylesheet">
+<link rel="stylesheet" type="text/css" href="/static/style/webfont/iconfont.css">
+<title>电视 - 顺义新闻网 - 北京市顺义区融媒体中心</title>
+<script src="/static/js/jquery-3.7.1.min.js"></script>
+<script src="/static/js/mustache.js"></script>
+</head>
+<body class="deyao-body">
+<div class="new-home pt190">
+	<script src="https://media.sydst.chinamcloud.com/sydst/media/playerJson/newvod/9cbb39a8bf30479fa6721410d9e6ad57.js"></script>
+	<script src="https://vmsplayer.sydst.chinamcloud.com/cmcMediaPlayer.js"></script>
+	
+	<div style="height:25px"></div>
+	<div class="h158 bgFFF w1200">
+		<div class="pull-left" style="margin-top: 20px">
+			<div class="">
+				<img src="/static/img/new-logo-2-4.png" class="new-home-logo pull-left"/>
+				<div class="pull-right">
+					<img src="/static/img/ser.png" onclick="search()" class="ser-nac pull-right" style="cursor: pointer"/>
+					<div class="index-input-box pull-right mt43" style="width:190px">
+						<input placeholder="请输入关键字" id="keyword" class="index-input-put pull-right"
+								 value=""/>
+						<div class="clear"></div>
+					</div>
+
+					<div class="clear"></div>
+				</div>
+				<div class="clear"></div>
+			</div>
+			<div class="h50 new-home-nav">
+				<ul>
+					<li style="margin-left: 30px;"><a href="/">首页</a></li>
+					<li style="margin-left: 30px;"><a href="/station/index" class="hover-box text-center">顺义电视台</a></li>
+					<li style="margin-left: 30px;"><a href="/radio/index">顺义广播电台</a></li>
+					<li style="margin-left: 30px;"><a href="https://bz.bjsytv.cn" target="_blank">顺义时讯报社</a></li>
+					<li style="margin-left: 30px;"><a href="/retrieval">新闻</a></li>
+					<li style="margin-left: 30px; position: relative">
+						<a href="/information/list">政务公开</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+		<div class="pull-right" style=" width: 330px; height: 138px">
+			<div class="pull-left" style="margin: 0 10px 0 20px">
+				<div class="fontsize16 margin-top5">随时随地了解顺义大小事</div>
+				<div class="new-home-weimabox pull-left">
+					<img src="/static/img/weixin.jpg" class="new-home-weima margin-top5"/>
+					<div class=" margin-top5 fontsize12" style="margin-left: 2px">北京顺义微信</div>
+				</div>
+				<div class="new-home-weimabox pull-left">
+					<img src="/static/img/app.jpg" class="new-home-weima margin-top5"/>
+					<div class="margin-top5 fontsize12" style="margin-left: 2px">北京顺义APP</div>
+				</div>
+				<div style="color: #a40001; margin-top: 25px" class="fontsize16 pull-left">
+					<div>扫码</div>
+					<div>关注</div>
+				</div>
+				<div class="clear"></div>
+			</div>
+			<div class="pull-left">
+				<img src="/static/img/new-sao.png" style="width: 60px; margin-top: 10px"/>
+			</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+	</div>
+	<div class="clear"></div>
+	<script>
+		function search() {
+			var keyword = document.getElementById('keyword').value;
+			var base = "\/retrieval.index.phtml";
+			window.location.href = base + '?keyWords='+ keyword +'&type=all&time=@NULL&tags=pfpc&sort=@NULL';
+		}
+	</script>
+
+	<div class="video-home">
+		<div class="margin-top10">
+			<div class="pull-left">
+				<div class="video-width">
+					<div class="player2">
+						<div id="9cbb39a8bf30479fa6721410d9e6ad57"></div><script type="text/javascript">var vmsPlayer_callback = function () {createPlayer("video://vid:a73e3b002cc141ebb41aaf8448107cfb","%3Fguid%3Da73e3b002cc141ebb41aaf8448107cfb%26siteId%3D959","2026-12-23","700px","440px","new")};</script><script type="text/javascript" src="https://vmsplayer.sydst.chinamcloud.com/cmcMediaPlayer.js"></script><script type="text/javascript" src="https://media.sydst.chinamcloud.com/sydst/media/playerJson/vod/9cbb39a8bf30479fa6721410d9e6ad57.js"></script>
+					</div>
+				</div>
+			</div>
+			<div class="pull-left " style="width: 300px;height:440px;overflow: hidden;background-color:#292929">
+				<div class="height50 light-border-bottom fontsize20 bg-292929 "
+					  style="padding-left:15px;padding-top:10px;">
+					<i class="iconfont bq-icon-dianshi fontsize24 color999"></i>
+					<span class="color999 margin-left10 font-MicrosoftYaHei">往期节目</span>
+				</div>
+				
+				<div class="pull-left bg-292929 gundongtiao stylescrollbar" style="width: 295px;height:388px;"
+					  id="addScheduleVideo">
+					<a href="/station.detail.phtml?id=26098" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/23/a73e3b002cc141ebb41aaf8448107cfb/a73e3b002cc141ebb41aaf8448107cfb.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26098" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-23顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26098" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-23 19:10</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a><a href="/station.detail.phtml?id=26091" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/22/9c0f08a9d8784e63b561112d5a75554f/9c0f08a9d8784e63b561112d5a75554f.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26091" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-22顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26091" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-22 19:16</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a><a href="/station.detail.phtml?id=26082" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/21/020e1887e0254fbbbd44e92d5bd00c8a/020e1887e0254fbbbd44e92d5bd00c8a.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26082" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-21顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26082" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-21 19:20</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a><a href="/station.detail.phtml?id=26081" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/20/a01ae4c09406479a9c9d31463ddf09a0/a01ae4c09406479a9c9d31463ddf09a0.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26081" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-20顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26081" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-20 19:52</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a><a href="/station.detail.phtml?id=26075" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/19/c6e14c45ce594e50949b5fb4289d831d/c6e14c45ce594e50949b5fb4289d831d.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26075" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-19顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26075" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-19 19:58</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a><a href="/station.detail.phtml?id=26074" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/19/824aa5d372aa401dab66e24775558fd3/9_640_400.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26074" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-18顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26074" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-18 19:05</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a><a href="/station.detail.phtml?id=26053" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/17/772ce8a2f9c14a95906ed7f7914a4f57/9_640_400.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26053" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-17顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26053" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-17 19:11</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a><a href="/station.detail.phtml?id=26042" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/16/2dbfe18e0b534682959ef910718e36bc/2dbfe18e0b534682959ef910718e36bc.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26042" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-16顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26042" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-16 19:18</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a><a href="/station.detail.phtml?id=26033" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/15/658add18ec5c470da961a2bac59dd5be/658add18ec5c470da961a2bac59dd5be.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26033" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-15顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26033" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-15 19:31</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a><a href="/station.detail.phtml?id=26034" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/14/e02cef7f46994316911fd03452b954e8/e02cef7f46994316911fd03452b954e8.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26034" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-14顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26034" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-14 19:46</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a><a href="/station.detail.phtml?id=26019" style="width:295px;">
+						<div class="video-home-block-right-img margin-top18 pull-left" style="margin-left:15px;">
+							<img src="https://image.sydst.chinamcloud.com/sydst/upload/Image/default/2026/12/13/83d0cb70e8b84f33bd396558909f0ec8/83d0cb70e8b84f33bd396558909f0ec8.jpg"/>
+						</div>
+						<div class="margin-left10 pull-left  margin-top18" style=" width: 130px; overflow: hidden">
+							<div>
+								<a href="/station.detail.phtml?id=26019" class="index-rr" style="">
+									<div class="retrieval-title-liu1 line-height20 color999 fontsize14 font-MicrosoftYaHei"
+										  style=" padding: 0; ">2026-12-13顺义新闻</div>
+								</a>
+								<a href="/station.detail.phtml?id=26019" class="index-rr">
+									<div class="fontsize12 color999  retrieval-title-liu2-ui whtie60  font-MicrosoftYaHei"></div>
+								</a>
+							</div>
+							<div class="margin-top5">
+								<span class=" fontsize12 fff-fff font-MicrosoftYaHei">2026-12-13 19:53</span>
+							</div>
+						</div>
+						<div class="clear"></div>
+					</a>
+				</div>
+				<div class="clear"></div>
+			</div>
+			<div class="clear"></div>
+			<div class="margin-top40 " style="margin-bottom: 80px;">
+				<div class="pull-left">
+					<img src="/static/img/efe.png"/>
+				</div>
+				<div class="fontsize18 pull-left line-height30px margin-left10 gray-color">精彩点播</div>
+				<div class="color-c00808 wangqi pull-right">
+					<a class="color-i font-MicrosoftYaHei" href="/station/list">往期</a>
+				</div>
+				<div class="clear"></div>
+			</div>
+
+			<div class="margin-bottom10">
+				<div class="pull-left" style="width: 142px;margin-top:-60px;cursor:pointer"
+					  onclick="onloadVideo(this, 1797523200)">
+					<div class="week border-color-bfbfbf bgFFF color-bfbfbf"
+						  style="margin-bottom:26px; margin-left: 25px">周五</div>
+					<div style="border-bottom: 3px solid #d8d8d8;"></div>
+					<div class="weeknav text-center iconfont bq-icon-radioboxfill color999 fontsize30 margtop15"></div>
+					<div class="baise"></div>
+				</div>
+				<div class="pull-left" style="width: 142px;margin-top:-60px;cursor:pointer"
+					  onclick="onloadVideo(this, 1797609600)">
+					<div class="week border-color-bfbfbf bgFFF color-bfbfbf"
+						  style="margin-bottom:26px; margin-left: 25px">周六</div>
+					<div style="border-bottom: 3px solid #d8d8d8;"></div>
+					<div class="weeknav text-center iconfont bq-icon-radioboxfill color999 fontsize30 margtop15"></div>
+					<div class="baise"></div>
+				</div>
+				<div class="pull-left" style="width: 142px;margin-top:-60px;cursor:pointer"
+					  onclick="onloadVideo(this, 1797696000)">
+					<div class="week border-color-bfbfbf bgFFF color-bfbfbf"
+						  style="margin-bottom:26px; margin-left: 25px">周日</div>
+					<div style="border-bottom: 3px solid #d8d8d8;"></div>
+					<div class="weeknav text-center iconfont bq-icon-radioboxfill color999 fontsize30 margtop15"></div>
+					<div class="baise"></div>
+				</div>
+				<div class="pull-left" style="width: 142px;margin-top:-60px;cursor:pointer"
+					  onclick="onloadVideo(this, 1797782400)">
+					<div class="week border-color-bfbfbf bgFFF color-bfbfbf"
+						  style="margin-bottom:26px; margin-left: 25px">周一</div>
+					<div style="border-bottom: 3px solid #d8d8d8;"></div>
+					<div class="weeknav text-center iconfont bq-icon-radioboxfill color999 fontsize30 margtop15"></div>
+					<div class="baise"></div>
+				</div>
+				<div class="pull-left" style="width: 142px;margin-top:-60px;cursor:pointer"
+					  onclick="onloadVideo(this, 1797868800)">
+					<div class="week border-color-bfbfbf bgFFF color-bfbfbf"
+						  style="margin-bottom:26px; margin-left: 25px">周二</div>
+					<div style="border-bottom: 3px solid #d8d8d8;"></div>
+					<div class="weeknav text-center iconfont bq-icon-radioboxfill color999 fontsize30 margtop15"></div>
+					<div class="baise"></div>
+				</div>
+				<div class="pull-left" style="width: 142px;margin-top:-60px;cursor:pointer"
+					  onclick="onloadVideo(this, 1797955200)">
+					<div class="week bgFFF marginH40 color-3399ff"
+						  style="margin-bottom:26px; margin-left: 25px">周三</div>
+					<div style="border-bottom: 3px solid #d8d8d8;"></div>
+					<div class="weeknav text-center iconfont bq-icon-locationfill color-3399ff fontsize38 margtop21"></div>
+					<div class="baise"></div>
+				</div>
+				<div class="pull-left" style="width: 142px;margin-top:-60px;cursor:pointer"
+					  onclick="onloadVideo(this, 1798041600)">
+					<div class="week border-color-bfbfbf bgFFF color-bfbfbf"
+						  style="margin-bottom:26px; margin-left: 25px">周四</div>
+					<div style="border-bottom: 3px solid #d8d8d8;"></div>
+					<div class="weeknav text-center iconfont bq-icon-radioboxfill color999 fontsize30 margtop15"></div>
+					<div class="baise  margintop-50"></div>
+				</div>
+				<div class="clear"></div>
+			</div>
+
+			<div id="addVideoList" style="width: 1020px;margin-top: 30px"></div>
+
+			<div class="clear"></div>
+		</div>
+	</div>
+	
+	<div style="height:50px ;background-color:#f6f6f6; width: 100%"></div>
+	<div class="video-foot-bg blue-border-top">
+		<div class="video-home">
+			<div class="fontsize14 light-color  text-center line-height20 padding-bottom45 margin-top10">
+				Copyright @2002-2020 Beijingshunyirongmeitizhongxin All Rights Reserved. 版权所有:北京市顺义区融媒体中心
+				<div class="margin-top15">
+					技术支持:<a class="light-color fontsize14">北京世卓互联科技有限公司</a>
+				</div>
+				<div class="margin-top15">
+					《广播电视播出机构许可证》编号：3401008
+				</div>
+				<div class="margin-top15">
+					《互联网新闻信息服务许可证》编号：11120210005
+				</div>
+				<div class="margin-top15">
+					<a target="_blank" href="https://www.beian.miit.gov.cn" style="display:inline-block;text-decoration:none;height:20px;line-height:20px;">
+						<p style="float:left;height:20px;line-height:20px;margin: 0px 0px 0px 5px; color:#939393;">京ICP备18041592号</p>
+					</a>
+				</div>
+				<div class="margin-top15">
+					<a target="_blank" href="https://beian.miit.gov.cn/#/Integrated/index" style="display:inline-block;text-decoration:none;height:20px;line-height:20px;">
+						<p style="float:left;height:20px;line-height:20px;margin: 0px 0px 0px 5px; color:#939393;">工信部备案管理系统</p>
+					</a>
+				</div>
+				<div style="width:300px;margin:0 auto; padding:20px 0;">
+					<a target="_blank" href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11011302001360" style="display:inline-block;text-decoration:none;height:20px;line-height:20px;">
+						<img src="/static/img/gonganbeiantubiao.png" style="width:20px;height:20px;float:left;"/>
+						<p style="float:left;height:20px;line-height:20px;margin: 0px 0px 0px 5px; color:#939393;">
+							京公网安备11011302001360号</p>
+						<p style="float:left;height:20px;line-height:20px;margin: 0px 0px 0px 5px; color:#939393;">
+
+					</a>
+				</div>
+				<div class="footer-baojing">
+					<a href="">
+						<img src="/static/img/baojing110-o.png" style="width: 33px;height: 33px"/>
+					</a>
+				</div>
+
+				<div class="shiyedanwei" style="width: 40px;">
+					<script type="text/javascript">
+						document.write(unescape("%3Cspan id='_ideConac' %3E%3C/span%3E%3Cscript  src='https://dcs.conac.cn/js/nis/11/01/10/c6584dfd05192a99e060e5fd38402b96/12110110743327397C-20005601.js' type='text/javascript'%3E%3C/script%3E"));
+					</script>
+				</div>
+				<div class="margin-top15">
+					违法和不良信息举报电话：010-69466677    举报邮箱：gdzx@bjshy.gov.cn
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+</div>
+
+<script type="text/tpl" id="main_content">
+	{{#list}}
+		<a href="/station.detail.phtml?id={{id}}">
+			<div class="video-width-img marginB20 pull-left bgFFF">
+				<div class="live_tele-mask-box font-MicrosoftYaHei">
+					<div class="{{style}}">{{content}}</div>
+					<img src="{{imgPath}}" style="width:235px; height:145px"/>
+				</div>
+				<div class="radio-time">
+				<a href="/station.detail.phtml?id={{id}}" class="index-rr"><div class="live-ol1 retrieval-title-liu1 font-MicrosoftYaHei gray-color">{{title}}</div></a>
+					<div class="fontsize12 marginT10px light-color">{{playStartTime}}</div>
+				</div>
+			</div>
+		</a>
+	{{/list}}
+</script>
+
+<script type="text/tpl" id="main_content_null">
+	<div class="flex-center margin-top20" style=" width: 100%">
+		<div style="width: 250px; text-align: center">
+			<p class="fontsize16 light-color margin-top20 font-MicrosoftYaHei">空空如也,去别处看看吧!</p>
+		</div>
+	</div>
+</script>
+
+<script>
+	function onloadVideo(obj, time) {
+		$(obj).parent().find('.bq-icon-locationfill').attr('class', 'weeknav text-center iconfont bq-icon-radioboxfill color999 fontsize30 margtop15');
+		$(obj).parent().find('.baise').attr('class', 'baise');
+		$(obj).parent().find('.week').attr('class', 'week border-color-bfbfbf bgFFF marginH40 color-bfbfbf');
+
+		$(obj).find('.weeknav').attr('class', 'weeknav text-center iconfont bq-icon-locationfill color-3399ff fontsize38 margtop21');
+		$(obj).find('.baise').attr('class', 'baise margintop-50');
+		$(obj).find('.week').attr('class', 'week bgFFF marginH40 color-3399ff');
+
+		$.getJSON("\/station.ajax_video_list.phtml", {time: time}, function (data) {
+			addVideoList(data);
+		})
+	}
+
+	function addVideoList(data) {
+		if (data.list == 'null') {
+			$('#addVideoList').html('')
+			$('#addVideoList').append($('#main_content_null').html());
+		} else {
+			data = data || {};
+			$('#addVideoList').html('');
+			var html = Mustache.render($('#main_content').html(), data);
+			$('#addVideoList').append(html);
+		}
+	}
+
+	$(function () {
+		$.getJSON("\/station.ajax_video_list.phtml", function (data) {
+			addVideoList(data);
+		});
+		var container = $('.gundongtiao');
+		container.scrollTop(0)
+	});
+
+	function govideo(id) {
+		if (id) {
+			location.href = "\/station.detail.phtml";
+		} else {
+			alert('当前节目下暂无视频')
+		}
+	}
+
+	var options = {};
+	options.width = 700;
+	options.height = 440;
+	
+	
+	options.guid = "a73e3b002cc141ebb41aaf8448107cfb";
+	options.mediaTime = "2026-12-23";
+	createVideoPlayer(options);
+	
+
+	function alertInfo () {
+		alert('当前节目不支持点播')
+	}
+
+	var id = 0;
+	var dateinfo = "[]";
+	var myDate = Date.parse(new Date());
+	var time = parseInt(myDate/1000);
+	$(function () {
+		setInterval('intfunc()',5000);
+	});
+
+	function intfunc() {
+		time = time+5;
+		var flagInSchedule = false;
+		for (var k = 0, length = dateinfo.length; k < length; k++) {
+			if (time >= dateinfo[k].startTime && time <= dateinfo[k].endTime) {
+				flagInSchedule = true;
+			}
+		}
+		if(id==0){
+			if(flagInSchedule){
+				window.location.href = "\/station.index.phtml";
+			}
+		}else{
+			if(!flagInSchedule){
+				window.location.href = "\/station.index.phtml";
+			}
+		}
+	}
+</script>
+</body>
+</html>

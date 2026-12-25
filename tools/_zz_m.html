@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="renderer" content="webkit" />
+    <meta name="force-rendering" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <title>会面</title>
+    <meta name="keywords" content="会面" />
+    <meta name="description" content="会面" />
+
+    <!-- <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests"> -->
+
+    <!--<meta name="viewport" content="width=375"/>-->
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"
+    />
+    <!-- <link rel="icon" href="/favicon.ico"> -->
+
+    <!-- 第三方图片不发送referrer -->
+    <!-- <meta name="referrer" content="same-origin" /> -->
+
+    <!--禁止浏览器自动放大字体-->
+    <meta name="wap-font-scale" content="no" />
+    <!-- UC应用模式 -->
+    <!-- <meta name="browsermode" content="application"> -->
+    <!-- UC强制全屏 -->
+    <!-- <meta name="full-screen" content="yes"> -->
+    <!-- uc强制竖屏 -->
+    <meta name="screen-orientation" content="portrait" />
+    <!-- QQ强制全屏 -->
+    <meta name="x5-fullscreen" content="true" />
+    <meta name="x5-orientation" content="portrait" />
+    <!-- QQ强制竖屏 -->
+    <!-- QQ应用模式 -->
+    <meta name="x5-page-mode" content="app" />
+
+    <!-- iOS应用模式 -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script type="text/javascript" src="https://o.alicdn.com/captcha-frontend/aliyunCaptcha/AliyunCaptcha.js"></script>
+
+    <!-- <script src="https://cdn.bootcdn.net/ajax/libs/vConsole/3.3.4/vconsole.min.js"></script>
+    <script>var vConsole = new VConsole();</script> -->
+
+    <!-- <script src="https://cdn.logrocket.io/LogRocket.min.js" crossorigin="anonymous"></script> -->
+    <!-- <script>window.LogRocket && window.LogRocket.init('w0hm5e/baview20');</script> -->
+
+    <script>
+      // window.__BaViewMobileSiteConfig__ = { apiServer: '/v2' };
+      // window.__SiteConfig__ = {};
+    </script>
+    <script>window.__BaViewMobileServerConfig__ = { apiServer: 'https://api.zzbrtv.cn' }</script>
+
+    <style>
+      html {
+        background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzc1IiBoZWlnaHQ9IjY2NyIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSIjZjNmM2YzIiBzdHJva2Utd2lkdGg9IjAiPjxyZWN0IGhlaWdodD0iNDAiIHdpZHRoPSIzNzUiIHk9IjAiIHg9IjAiIC8+PHJlY3QgaGVpZ2h0PSIyMCIgd2lkdGg9IjIwMCIgeT0iNjAiIHg9IjEzIiAvPjxyZWN0IGhlaWdodD0iMjAiIHdpZHRoPSIxNjAiIHk9IjEwMCIgeD0iMTMiIC8+PHJlY3QgaGVpZ2h0PSIyMCIgd2lkdGg9IjM0OSIgeT0iMTQwIiB4PSIxMyIgLz48cmVjdCBoZWlnaHQ9IjIwIiB3aWR0aD0iMzQwIiB5PSIxODAiIHg9IjEzIiAvPjxyZWN0IGhlaWdodD0iMjAiIHdpZHRoPSIzNDkiIHk9IjIyMCIgeD0iMTMiIC8+PHJlY3QgaGVpZ2h0PSI2MCIgd2lkdGg9IjM0OSIgeT0iMjYwIiB4PSIxMyIgLz48cmVjdCBoZWlnaHQ9IjEyMCIgd2lkdGg9IjM0OSIgeT0iMzQwIiB4PSIxMyIgLz48cmVjdCBoZWlnaHQ9IjI0MCIgd2lkdGg9IjM0OSIgeT0iNDgwIiB4PSIxMyIgLz48L2c+PC9zdmc+);
+        background-size: cover;
+        background-position: top center;
+      }
+    </style>
+    <script>
+      (function () {
+        var start = Date.now(),
+          logs = [],
+          KEY = '_logs_' + new Date().toLocaleString();
+        function log(str) {
+          logs.push([Date.now() - start, str].join(':'));
+          sessionStorage.setItem(KEY, logs.join('\n'));
+        }
+        log('document ' + document.readyState);
+        document.addEventListener('readystatechange', function () {
+          log('document ' + document.readyState);
+        });
+        document.addEventListener('DOMContentLoaded', function (e) {
+          log('DOMContentLoaded');
+        });
+
+        window.addEventListener('load', function () {
+          log('window load');
+          try {
+            var scripts = performance.getEntriesByType('resource').filter(function (v) {
+              return v.initiatorType == 'script';
+            });
+            var errorScripts = scripts
+              .filter(function (v) {
+                return v.duration == 0;
+              })
+              .map(function (v) {
+                return v.name;
+              });
+
+            log('script count X' + scripts.length);
+            if (errorScripts.length) {
+              log('error script: ' + errorScripts);
+            }
+          } catch (error) {}
+        });
+        window.addEventListener('pageshow', function (event) {
+          // console.log(sessionStorage.getItem(KEY));
+          log('window pageshow ' + event.persisted);
+        });
+      })();
+    </script>
+  <script defer src="/static/js/lib-polyfill.af96fb2c.js"></script><script defer src="/static/js/lib-axios.a1d712b9.js"></script><script defer src="/static/js/lib-vue.68522b6e.js"></script><script defer src="/static/js/184.0197b12b.js"></script><script defer src="/static/js/index.c665549c.js"></script><link href="/static/css/184.174011c3.css" rel="stylesheet"><link href="/static/css/index.5e7242a4.css" rel="stylesheet"></head>
+
+  <body>
+    <div id="transhint" class="transhint"></div>
+    <!-- 替换QQ云转码提示 -->
+    <div id="app"></div>
+    <!-- built files will be auto injected -->
+  </body>
+</html>

@@ -1,0 +1,109 @@
+[
+ {
+  "name": "天津卫视",
+  "tvId": "57",
+  "idx": 0,
+  "url": "fymb://8//天津卫视//0",
+  "verdict": "ERR",
+  "note": "Protocol \"fymb:\" not supported. Expected \"http:\""
+ },
+ {
+  "name": "天津卫视",
+  "tvId": "57",
+  "idx": 1,
+  "url": "ytulivea://YT0031",
+  "verdict": "ERR",
+  "note": "Protocol \"ytulivea:\" not supported. Expected \"http:\""
+ },
+ {
+  "name": "天津新闻",
+  "tvId": "110482",
+  "idx": 0,
+  "url": "http://live-bd.wisetv.com.cn/TJIPTV/TJXW.m3u8?secret=&timestamp=",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 403,
+  "segCode": null,
+  "final": "http://live-bd.wisetv.com.cn/TJIPTV/TJXW.m3u8?secret=&timestamp=",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "天津文艺",
+  "tvId": "112083",
+  "idx": 0,
+  "url": "http://live-bd.wisetv.com.cn/TJIPTV/TJWY.m3u8?secret=&timestamp=",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 403,
+  "segCode": null,
+  "final": "http://live-bd.wisetv.com.cn/TJIPTV/TJWY.m3u8?secret=&timestamp=",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "天津影视",
+  "tvId": "112011",
+  "idx": 0,
+  "url": "http://live-bd.wisetv.com.cn/TJIPTV/TJYS.m3u8?secret=&timestamp=",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 403,
+  "segCode": null,
+  "final": "http://live-bd.wisetv.com.cn/TJIPTV/TJYS.m3u8?secret=&timestamp=",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "天津体育",
+  "tvId": "112013",
+  "idx": 0,
+  "url": "http://live-bd.wisetv.com.cn/TJIPTV/TJTY.m3u8?secret=&timestamp=",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 403,
+  "segCode": null,
+  "final": "http://live-bd.wisetv.com.cn/TJIPTV/TJTY.m3u8?secret=&timestamp=",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "天津科教",
+  "tvId": "112014",
+  "idx": 0,
+  "url": "http://live-bd.wisetv.com.cn/TJIPTV/TJKJ.m3u8?secret=&timestamp=",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 403,
+  "segCode": null,
+  "final": "http://live-bd.wisetv.com.cn/TJIPTV/TJKJ.m3u8?secret=&timestamp=",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "天津都市",
+  "tvId": "112012",
+  "idx": 0,
+  "url": "http://live-bd.wisetv.com.cn/TJIPTV/TJDS.m3u8?secret=&timestamp=",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 403,
+  "segCode": null,
+  "final": "http://live-bd.wisetv.com.cn/TJIPTV/TJDS.m3u8?secret=&timestamp=",
+  "seg": "",
+  "body": ""
+ },
+ {
+  "name": "天津购物",
+  "tvId": "110481",
+  "idx": 0,
+  "url": "http://live-bd.wisetv.com.cn/TJIPTV/TJSJ.m3u8?secret=&timestamp=",
+  "verdict": "DEAD",
+  "hops": 0,
+  "code": 403,
+  "segCode": null,
+  "final": "http://live-bd.wisetv.com.cn/TJIPTV/TJSJ.m3u8?secret=&timestamp=",
+  "seg": "",
+  "body": ""
+ }
+]

@@ -1,0 +1,288 @@
+[
+ {
+  "update_id": 499946,
+  "image": "/anonymous/2020/9/18/1306760236945772544.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/bac95de7017f10003b15149a00000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=d8C7KxbI_yjA4kFvWfXpKc21USVCWeYZ4ujHjeeT8ryizRec_5oPodpLzESqqvpY&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://tvcdn.stream3.hndt.com/tv/65c4a6d5017e1000b2b6ea2500000000_transios/playlist.m3u8?wsSecret=7755b47178605e6b033965d70b11cf05&wsTime=1797942850"
+  ],
+  "article_id": "1171598733381603328",
+  "compere_str": "",
+  "name": "河南卫视",
+  "logo": "",
+  "time": "16:15-17:01",
+  "live": "阳光剧场西游记续",
+  "cid": 145
+ },
+ {
+  "update_id": 499950,
+  "image": "/anonymous/2022/11/1/XRTVCgCFAA_700_700.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/badd9458017f10006224bb8100000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=gWEalKJrzaClyr9kKPug5ES8JsDq582OtNqeRO4wCPGC2TADAVhsTEOlvFXMjkwe&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://tvcdn.stream3.hndt.com/tv/65bb6966017e100059b75a8500000000_transios/playlist.m3u8?wsSecret=2bcc11b1b9e003b12cf7b62638aa7671&wsTime=1797942850"
+  ],
+  "article_id": "1171600967817367552",
+  "compere_str": "",
+  "name": "新闻频道",
+  "logo": "",
+  "time": "16:20-17:05",
+  "live": "大象谜境剧场明总夫人只是把你当替身",
+  "cid": 149
+ },
+ {
+  "update_id": 499945,
+  "image": "/anonymous/2020/9/18/1306759701870022656.png",
+  "hotline": "0371-65732233",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/bacab67f017f1000a711b6f000000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=Ad0KQvT1wsa0Nxbb2vQa6pilNuPgzdrNP2NczIf_hs5q5D4CmtX2MOyaOoe73aXl&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://tvcdn.stream3.hndt.com/tv/65c3fbc5017e1000fde13faa00000000_transios/playlist.m3u8?wsSecret=dcde466ee6719e75664939d45a57dfc5&wsTime=1797942850"
+  ],
+  "article_id": "1165831199944478720",
+  "compere_str": "",
+  "name": "都市频道",
+  "logo": "",
+  "time": "15:40-16:50",
+  "live": "精选剧场叛逆者",
+  "cid": 141
+ },
+ {
+  "update_id": 499947,
+  "image": "/anonymous/2020/9/18/1306760601510481920.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/bad2ac12017f1000a71b1ba300000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=w9o8W0_I4Mu4yhIJYGYiOxgzzZLbaMjwuyA1BY1WGkHcVY4KXC0d8-NsSGkXHkxf&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://tvcdn.stream3.hndt.com/tv/65bef28a017e10009c49d5f900000000_transios/playlist.m3u8?wsSecret=a86875558edf3bc18793208604007d57&wsTime=1797942850"
+  ],
+  "article_id": "1171600806525407232",
+  "compere_str": "",
+  "name": "民生频道",
+  "logo": "",
+  "time": "16:19-16:54",
+  "live": "双升英雄会重播下",
+  "cid": 146
+ },
+ {
+  "update_id": 499948,
+  "image": "/anonymous/2020/9/18/1306759939515092992.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/bad89dde017f10009e72dbcb00000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=0nMyQPUmjLjAFpGF59YFQJ2W5UXxt0Kkig0XtLQlKt0bDP0p8TF2Yhm5-uSvsUSY&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://tvcdn.stream3.hndt.com/tv/65be54a9017e1000af59fb4800000000_transios/playlist.m3u8?wsSecret=6e7398fe64df3e7df36a243af0610564&wsTime=1797942850"
+  ],
+  "article_id": "1171600859029704704",
+  "compere_str": "",
+  "name": "法治频道",
+  "logo": "",
+  "time": "16:15-17:15",
+  "live": "法治经典剧场霞光",
+  "cid": 147
+ },
+ {
+  "update_id": 499952,
+  "image": "/anonymous/2020/9/18/1306760042200043520.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/badf76ba017f10004a0aa5d800000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=qsJQ_Sy5SIc00iv64yJ9jb45_09zzxI2HrLiPWTMVCvIfbRaq0vePcaPdkDg12Jp&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://tvcdn.stream3.hndt.com/tv/65b93894017e10000ae6b07d00000000_transios/playlist.m3u8?wsSecret=fcb62f32857d3334780050f981451386&wsTime=1797942850"
+  ],
+  "article_id": "1171601390351552512",
+  "compere_str": "",
+  "name": "公共频道",
+  "logo": "",
+  "time": "16:20-16:40",
+  "live": "幸福密码下午版",
+  "cid": 151
+ },
+ {
+  "update_id": 499953,
+  "image": "/anonymous/2020/9/30/1311234137226612736.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/bae03b36017f100063d6eeb200000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=KHvuXn4SPSpnMfL3GQcUNycc2c_ApSIunK70IWeTPfta4yf5WUN5G-HpdavTPgEp&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://tvcdn.stream3.hndt.com/tv/65b8302b017e100019dc540f00000000_transios/playlist.m3u8?wsSecret=0f646e0ce9129d4e43b258fe7028aa84&wsTime=1797942850"
+  ],
+  "article_id": "1171601494357708800",
+  "compere_str": "",
+  "name": "河南乡村频道",
+  "logo": "",
+  "time": "16:10-16:35",
+  "live": "乡村大舞台",
+  "cid": 152
+ },
+ {
+  "update_id": 499949,
+  "image": "/anonymous/2020/9/18/1306759592302219264.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/badc7b7d017f1000e68a815300000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=vYElbDK7Bwlvu5kabByThjVub8R1E6d4E_EfyMv11uvCEw1rSyFBV-pvheRC6CS_&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://tvcdn.stream3.hndt.com/tv/65bd329b017e1000648cd2ed00000000_transios/playlist.m3u8?wsSecret=9f36a3bd57ed98e3f8e408203ec1464f&wsTime=1797942850"
+  ],
+  "article_id": "1171600916399394816",
+  "compere_str": "",
+  "name": "电视剧频道",
+  "logo": "",
+  "time": "16:30-17:00",
+  "live": "五套都市大医生",
+  "cid": 148
+ },
+ {
+  "update_id": 499954,
+  "image": "/anonymous/2020/9/18/1306760520484917248.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A?tokenendtime=1797942850&tokenhash=nnDGCMjCdCziOJdC3oMDRetzIJQfQEcvVuiFkIrkoh0oENW7UoOQELbvllRgVsaM&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=303b6ebf557417f2aa701a46b51ed012&wsTime=1797942850"
+  ],
+  "article_id": "1171601638192975872",
+  "compere_str": "",
+  "name": "梨园频道",
+  "logo": "",
+  "time": "16:27:00-18:42:00",
+  "live": "南腔北调",
+  "cid": 154
+ },
+ {
+  "update_id": 499955,
+  "image": "/anonymous/2020/9/18/1306760698860277760.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/bae2d2f3017f100029903c9600000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=HRlQ1qppIRtRkVVsj5ZqJ-0MB30tc_bZCYCF3EC3-q00ZoionoW1lathLiTtiqi1&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "https://dxtx.hntv.tv/live/wwbk.m3u8?txSecret=317b89626134fd6bea6e129455b5ff18&txTime=7C4C635C&wsSecret=de2f826a5aba642e4a7f955ae4650725&wsTime=1797942850"
+  ],
+  "article_id": "1171601747098079232",
+  "compere_str": "",
+  "name": "文物宝库",
+  "logo": "",
+  "time": "16:30-18:00",
+  "live": "国家宝藏",
+  "cid": 155
+ },
+ {
+  "update_id": 499956,
+  "image": "/anonymous/2020/9/18/1306760784541519872.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "https://dxtx.hntv.tv/live/wssj.m3u8?txSecret=c38b4d31ba4c45c6babb5c47132123e3&txTime=7ABB976A?tokenendtime=1797942850&tokenhash=K894BbjqOuo_VTUMLNQzBuYy6Y3xjcMVUfsu_mOb7sYHoMhw1h6bcw64l9IqoFz4&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "https://dxtx.hntv.tv/live/wssj.m3u8?txSecret=c38b4d31ba4c45c6babb5c47132123e3&txTime=7ABB976A&wsSecret=7d222f224fd4ca296357788a2bcfa462&wsTime=1797942850"
+  ],
+  "article_id": "1171601802953625600",
+  "compere_str": "",
+  "name": "武术频道",
+  "logo": "",
+  "time": "15:44-18:25",
+  "live": "巅峰擂台",
+  "cid": 156
+ },
+ {
+  "update_id": 499958,
+  "image": "/anonymous/2022/11/1/FD07F2E3-2B22-4397-B1DE-3CD12C54B915.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/6570db4d018410000abeea6500000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=4f6blp8XDAe1eaTJ3UPvU_buMju-z-mfwEUJd6SeOl5su9VVVdf8ZiHuIbwhsaQu&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://tvcdn.stream3.hndt.com/tv/647f9277018410008cf925e200000000_transios/playlist.m3u8?wsSecret=67fd307ce3e55661e665db19c64d0958&wsTime=1797942850"
+  ],
+  "article_id": "",
+  "compere_str": "",
+  "name": "国学频道",
+  "logo": "",
+  "time": "16:24-16:42",
+  "live": "二十四节气冬至",
+  "cid": 194
+ },
+ {
+  "update_id": 499951,
+  "image": "/anonymous/2020/9/18/1306760340201148416.png",
+  "hotline": "",
+  "FM": "",
+  "streams": [
+   "http://tv4b.hndt.com/tv/bade96d6017f1000f32f147d00000000_transios/playlist.m3u8?tokenendtime=1797942850&tokenhash=G36v9o6HXXE9X8L85V1Dfp_6LYVYCkpBg3C6EFp-LJg8fNJwwwfqq4-Tzr8cQjwc&tokenstarttime=1797928450"
+  ],
+  "isprograms": 1,
+  "description": "",
+  "interact": "0",
+  "video_streams": [
+   "http://tvcdn.stream3.hndt.com/tv/65ba653b017e1000d4ee41c700000000_transios/playlist.m3u8?wsSecret=affd483967e48e32aa7b28f0be0bbd3e&wsTime=1797942850"
+  ],
+  "article_id": "1171601038256508928",
+  "compere_str": "",
+  "name": "欢腾购物",
+  "logo": "",
+  "time": "16:20-16:40",
+  "live": "欢腾购物",
+  "cid": 150
+ }
+]

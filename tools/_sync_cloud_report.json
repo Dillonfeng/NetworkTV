@@ -1,0 +1,715 @@
+{
+ "at": "2026-12-05T02:27:29.323Z",
+ "minQ": 480,
+ "ch": 1146,
+ "cloud": 1740,
+ "enrich": [
+  {
+   "name": "中国国际教育1",
+   "cat": "北京",
+   "add": [
+    "http:http://play.cec-tv.com.cn/channel/cec-tv1.m3u8"
+   ]
+  },
+  {
+   "name": "中国国际教育2",
+   "cat": "北京",
+   "add": [
+    "http:http://play.cec-tv.com.cn/channel/cec-tv2.m3u8"
+   ]
+  },
+  {
+   "name": "中国国际教育3",
+   "cat": "北京",
+   "add": [
+    "http:http://play.cec-tv.com.cn/channel/cec-tv3.m3u8"
+   ]
+  },
+  {
+   "name": "中国国际教育4",
+   "cat": "北京",
+   "add": [
+    "http:http://play.cec-tv.com.cn/channel/cec-tv4.m3u8"
+   ]
+  },
+  {
+   "name": "邯郸新闻综合",
+   "cat": "河北",
+   "add": [
+    "http:https://jwcdnqx.hebyun.com.cn/live/hdxwzh/1500k/tzwj_video.m3u8"
+   ]
+  },
+  {
+   "name": "邯郸公共",
+   "cat": "河北",
+   "add": [
+    "http:https://jwcdnqx.hebyun.com.cn/live/hdgg/1500k/tzwj_video.m3u8"
+   ]
+  },
+  {
+   "name": "邯郸科技教育",
+   "cat": "河北",
+   "add": [
+    "http:https://jwcdnqx.hebyun.com.cn/live/hdkj/1500k/tzwj_video.m3u8"
+   ]
+  },
+  {
+   "name": "衡水新闻综合",
+   "cat": "河北",
+   "add": [
+    "http:http://hls.hsrtv.cn/live/hshstv1.m3u8"
+   ]
+  },
+  {
+   "name": "衡水公共频道",
+   "cat": "河北",
+   "add": [
+    "http:http://hls.hsrtv.cn/live/hshstv2.m3u8"
+   ]
+  },
+  {
+   "name": "南宫电视一套",
+   "cat": "河北",
+   "add": [
+    "http:https://jwcdnqx.hebyun.com.cn/live/ngtv1/1500k/tzwj_video.m3u8"
+   ]
+  },
+  {
+   "name": "清宛综合频道",
+   "cat": "河北",
+   "add": [
+    "http:https://jwcdnqx.hebyun.com.cn/live/qyxwpd/1500k/tzwj_video.m3u8"
+   ]
+  },
+  {
+   "name": "丰宁综合",
+   "cat": "河北",
+   "add": [
+    "http:https://jwcdnqx.hebyun.com.cn/live/fengningzonghe/1500k/tzwj_video.m3u8"
+   ]
+  },
+  {
+   "name": "双滦新闻频道",
+   "cat": "河北",
+   "add": [
+    "http:https://jwcdnqx.hebyun.com.cn/live/slxw/1500k/tzwj_video.m3u8"
+   ]
+  },
+  {
+   "name": "闻喜综合",
+   "cat": "山西",
+   "add": [
+    "http:https://www.wxhcgbds.com:8081/channelTv/WXTV_1.m3u8"
+   ]
+  },
+  {
+   "name": "晋城公共",
+   "cat": "山西",
+   "add": [
+    "http:http://live.jinnews.com.cn/ggpd/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "赤峰综合",
+   "cat": "内蒙古",
+   "add": [
+    "http:http://play1-qk.nmtv.cn/live/1735546697341033.m3u8"
+   ]
+  },
+  {
+   "name": "乌海综合",
+   "cat": "内蒙古",
+   "add": [
+    "http:http://play1-qk.nmtv.cn/live/1735546358166026.m3u8"
+   ]
+  },
+  {
+   "name": "长春综合",
+   "cat": "吉林",
+   "add": [
+    "http:http://stream2.jlntv.cn/jlcc/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "通化新闻",
+   "cat": "吉林",
+   "add": [
+    "http:http://stream2.jlntv.cn/tonghua1/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "吉林市新闻综合",
+   "cat": "吉林",
+   "add": [
+    "http:http://stream2.jlntv.cn/jilin1/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "四平新闻综合",
+   "cat": "吉林",
+   "add": [
+    "http:http://stream2.jlntv.cn/sptv/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "辽源新闻综合",
+   "cat": "吉林",
+   "add": [
+    "http:http://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "松原新闻综合",
+   "cat": "吉林",
+   "add": [
+    "http:http://stream2.jlntv.cn/sytv/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "榆树综合",
+   "cat": "吉林",
+   "add": [
+    "http:http://stream11.jlntv.cn/yushuds/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "农安新闻综合",
+   "cat": "吉林",
+   "add": [
+    "http:http://stream2.jlntv.cn/naxw/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "东辽综合",
+   "cat": "吉林",
+   "add": [
+    "http:http://stream5.jlntv.cn/df/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "黑龙江新闻",
+   "cat": "黑龙江",
+   "add": [
+    "http:https://idclive.hljtv.com:4430/live/hljxw_hd.m3u8"
+   ]
+  },
+  {
+   "name": "黑龙江少儿",
+   "cat": "黑龙江",
+   "add": [
+    "http:https://idclive.hljtv.com:4430/live/hljse_hd.m3u8"
+   ]
+  },
+  {
+   "name": "黑龙江农业科教",
+   "cat": "黑龙江",
+   "add": [
+    "http:https://idclive.hljtv.com:4430/live/hljgg_hd.m3u8"
+   ]
+  },
+  {
+   "name": "哈尔滨新闻",
+   "cat": "黑龙江",
+   "add": [
+    "http:http://stream.hrbtv.net/xwzh/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "鸡西新闻综合",
+   "cat": "黑龙江",
+   "add": [
+    "http:https://masterpull.hljtv.com/live/uqFwlQDH.m3u8"
+   ]
+  },
+  {
+   "name": "鹤岗新闻综合",
+   "cat": "黑龙江",
+   "add": [
+    "http:https://masterpull.hljtv.com/live/rApKWXbX.m3u8"
+   ]
+  },
+  {
+   "name": "佳木斯新闻综合",
+   "cat": "黑龙江",
+   "add": [
+    "http:https://masterpull.hljtv.com/live/l9wQtsVs.m3u8"
+   ]
+  },
+  {
+   "name": "苏州4K",
+   "cat": "江苏",
+   "add": [
+    "http:https://tylive.kan0512.com/norecord/csztv4k_fhd.m3u8"
+   ]
+  },
+  {
+   "name": "泰州影视娱乐",
+   "cat": "江苏",
+   "add": [
+    "http:http://live.mytaizhou.net/ysyl/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "镇江新闻综合",
+   "cat": "江苏",
+   "add": [
+    "http:http://zjtv-wshls.homecdn.com/live/2aa50.m3u8"
+   ]
+  },
+  {
+   "name": "镇江民生频道",
+   "cat": "江苏",
+   "add": [
+    "http:http://zjtv-wshls.homecdn.com/live/2aa16.m3u8"
+   ]
+  },
+  {
+   "name": "张家港民生",
+   "cat": "江苏",
+   "add": [
+    "http:http://3gvod.zjgonline.com.cn:1935/live/_definst_/shehuishenghuo_app/chunklist.m3u8"
+   ]
+  },
+  {
+   "name": "武进新闻频道",
+   "cat": "江苏",
+   "add": [
+    "http:http://live.wjyanghu.com/live/CH1.m3u8"
+   ]
+  },
+  {
+   "name": "武进生活频道",
+   "cat": "江苏",
+   "add": [
+    "http:http://live.wjyanghu.com/live/CH2.m3u8"
+   ]
+  },
+  {
+   "name": "浙江钱江都市",
+   "cat": "浙江",
+   "add": [
+    "http:http://ali-m-l.cztv.com/channels/lantian/channel002/1080p.m3u8"
+   ]
+  },
+  {
+   "name": "浙江国际",
+   "cat": "浙江",
+   "add": [
+    "http:http://ali-m-l.cztv.com/channels/lantian/channel10/360p.m3u8"
+   ]
+  },
+  {
+   "name": "松阳综合频道",
+   "cat": "浙江",
+   "add": [
+    "http:http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8?zzhed"
+   ]
+  },
+  {
+   "name": "萧山新闻综合",
+   "cat": "浙江",
+   "add": [
+    "http:http://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8"
+   ]
+  },
+  {
+   "name": "青田电视台",
+   "cat": "浙江",
+   "add": [
+    "http:http://l.cztvcloud.com/channels/lantian/SXqingtian1/720p.m3u8?zzhed"
+   ]
+  },
+  {
+   "name": "涡阳新闻综合",
+   "cat": "安徽",
+   "add": [
+    "http:http://220.180.124.18:888/live/ch0.m3u8"
+   ]
+  },
+  {
+   "name": "福州综合",
+   "cat": "福建",
+   "add": [
+    "http:http://live.zohi.tv/video/s10001-fztv-1/index.m3u8"
+   ]
+  },
+  {
+   "name": "福州少儿",
+   "cat": "福建",
+   "add": [
+    "http:http://live.zohi.tv/video/s10001-fztv-4/index.m3u8"
+   ]
+  },
+  {
+   "name": "福州生活",
+   "cat": "福建",
+   "add": [
+    "http:http://live.zohi.tv/video/s10001-fztv-3/index.m3u8"
+   ]
+  },
+  {
+   "name": "泉州德化",
+   "cat": "福建",
+   "add": [
+    "http:https://play.cmptp.fjgdwl.com/live/63a563ec75764af588f3215b0afa2588.m3u8"
+   ]
+  },
+  {
+   "name": "晋江电视台",
+   "cat": "福建",
+   "add": [
+    "http:https://live.ijjnews.com/jjtv/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "延津新闻",
+   "cat": "河南",
+   "add": [
+    "http:http://tvpull.dxhmt.cn:9081/tv/10726-1.m3u8"
+   ]
+  },
+  {
+   "name": "永城新闻频道",
+   "cat": "河南",
+   "add": [
+    "http:http://tvpull.dxhmt.cn:9081/tv/11481-1.m3u8"
+   ]
+  },
+  {
+   "name": "荆门教育频道",
+   "cat": "湖北",
+   "add": [
+    "http:http://stream.jmtv.com.cn/ggsh/sd/live.m3u8"
+   ]
+  },
+  {
+   "name": "湘潭新闻综合",
+   "cat": "湖南",
+   "add": [
+    "http:http://live.hnxttv.com:9601/live/xwzh/800K/tzwj_video.m3u8"
+   ]
+  },
+  {
+   "name": "凌云综合",
+   "cat": "广西",
+   "add": [
+    "http:https://lives.myun.tv/live/lnp683z5.m3u8"
+   ]
+  },
+  {
+   "name": "那坡综合",
+   "cat": "广西",
+   "add": [
+    "http:https://rtmp.gdlive.gdmain.com/live/ljkp2890.m3u8"
+   ]
+  },
+  {
+   "name": "都安综合",
+   "cat": "广西",
+   "add": [
+    "http:https://lives.myun.tv/live/lgo97185.m3u8"
+   ]
+  },
+  {
+   "name": "横州新闻综合",
+   "cat": "广西",
+   "add": [
+    "http:http://live.nnnews.net/video/s10004-hzstv-hd/index.m3u8"
+   ]
+  },
+  {
+   "name": "天全新闻频道",
+   "cat": "四川",
+   "add": [
+    "http:https://m3u8channel-tq.yunxya.com/nmip-media/channellive/channel100634/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "广安新闻综合",
+   "cat": "河北",
+   "add": [
+    "http:http://live1.gatv.com.cn:85/live/XWZH_HD.m3u8"
+   ]
+  },
+  {
+   "name": "广安新闻综合",
+   "cat": "四川",
+   "add": [
+    "http:http://live1.gatv.com.cn:85/live/XWZH.m3u8"
+   ]
+  },
+  {
+   "name": "广安公共频道",
+   "cat": "四川",
+   "add": [
+    "http:http://live1.gatv.com.cn:85/live/GGPD_ggpdzm.m3u8"
+   ]
+  },
+  {
+   "name": "雅安公共频道",
+   "cat": "四川",
+   "add": [
+    "http:https://m3u8channel.yunxya.com/nmip-media/channellive/channel100028/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "雅安经视频道",
+   "cat": "四川",
+   "add": [
+    "http:https://m3u8channel.yunxya.com/nmip-media/channellive/channel100819/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "德阳新闻频道",
+   "cat": "四川",
+   "add": [
+    "http:https://zb.dywang.cn/live/xwpd.m3u8"
+   ]
+  },
+  {
+   "name": "汶川新闻综合",
+   "cat": "四川",
+   "add": [
+    "http:http://live.iwcmt.cn:90/live/zhxw.m3u8?zsicd"
+   ]
+  },
+  {
+   "name": "营山综合",
+   "cat": "四川",
+   "add": [
+    "http:https://file.ysxtv.cn/nmip-media/channellive/channel101492/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "松潘新闻综合",
+   "cat": "四川",
+   "add": [
+    "http:http://live.spccmc.com:90/live/spxwzh.m3u8?zsicd"
+   ]
+  },
+  {
+   "name": "泸县新闻综合",
+   "cat": "四川",
+   "add": [
+    "http:http://lxfile.lxxcb.cn/nmip-media/channellive/channel103799/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "金川综合频道",
+   "cat": "甘肃",
+   "add": [
+    "http:http://live.jinchuanrmt.com:90/live/zhxw.m3u8"
+   ]
+  },
+  {
+   "name": "临夏综合频道",
+   "cat": "甘肃",
+   "add": [
+    "http:http://124.152.34.102:8030/wCMq71/wCMq71_0.m3u8"
+   ]
+  },
+  {
+   "name": "双河影视",
+   "cat": "新疆",
+   "add": [
+    "http:https://liveout.btzx.com.cn/62ds9e/6o77s4.m3u8"
+   ]
+  },
+  {
+   "name": "奎屯汉语综合",
+   "cat": "新疆",
+   "add": [
+    "http:http://218.84.12.186:8001/hls/main/playlist.m3u8"
+   ]
+  },
+  {
+   "name": "吉木萨尔一套",
+   "cat": "新疆",
+   "add": [
+    "http:http://218.31.201.189:9000/api/material/local/mnt/shiping1/prog_index.m3u8"
+   ]
+  }
+ ],
+ "added": [
+  {
+   "name": "苍南新闻综合",
+   "id": "91840",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXcangnan1/720p.m3u8?zzhed",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "浙江"
+  },
+  {
+   "name": "庆元综合频道",
+   "id": "91849",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXqingyuan1/720p.m3u8?zzhed",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "浙江"
+  },
+  {
+   "name": "文山综合",
+   "id": "189017",
+   "kind": "http",
+   "value": "http://m3u8.channel.wsrtv.com.cn/cms/videos/nmip-media/channellive/channel7/playlist.m3u8",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "云南"
+  },
+  {
+   "name": "永嘉新闻综合",
+   "id": "189678",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXyongjia1/720p.m3u8?zzhed",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "浙江"
+  },
+  {
+   "name": "余杭未来E",
+   "id": "191495",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXyuhang3/720p.m3u8?zzhed",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "浙江"
+  },
+  {
+   "name": "余姚新闻综合",
+   "id": "98065",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "浙江"
+  },
+  {
+   "name": "余姚姚江文化",
+   "id": "98066",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXyuyao2/720p.m3u8",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "浙江"
+  },
+  {
+   "name": "浙江教育科技",
+   "id": "90151",
+   "kind": "http",
+   "value": "http://ali-m-l.cztv.com/channels/lantian/channel004/1080p.m3u8",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "浙江"
+  },
+  {
+   "name": "浙江经济生活",
+   "id": "90150",
+   "kind": "http",
+   "value": "http://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "浙江"
+  },
+  {
+   "name": "之江记录",
+   "id": "192515",
+   "kind": "http",
+   "value": "http://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "浙江"
+  },
+  {
+   "name": "中国蓝TV",
+   "id": "192511",
+   "kind": "http",
+   "value": "http://ali-m-l.cztv.com/channels/lantian/channel06/1080p.m3u8",
+   "h": 1080,
+   "q": "1080p",
+   "cat": "浙江"
+  },
+  {
+   "name": "开化国家公园",
+   "id": "91844",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXkaihua2/720p.m3u8?zzhed",
+   "h": 720,
+   "q": "720p",
+   "cat": "浙江"
+  },
+  {
+   "name": "开化新闻综合",
+   "id": "91843",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXkaihua1/720p.m3u8?zzhed",
+   "h": 720,
+   "q": "720p",
+   "cat": "浙江"
+  },
+  {
+   "name": "兰溪新闻综合",
+   "id": "189031",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXlanxi1/720p.m3u8",
+   "h": 720,
+   "q": "720p",
+   "cat": "浙江"
+  },
+  {
+   "name": "临平新闻",
+   "id": "192512",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXyuhang2/720p.m3u8",
+   "h": 720,
+   "q": "720p",
+   "cat": "浙江"
+  },
+  {
+   "name": "南方卫视",
+   "id": "68",
+   "kind": "migu",
+   "value": "608917627",
+   "h": 720,
+   "q": "720p",
+   "cat": "卫视"
+  },
+  {
+   "name": "文成综合频道",
+   "id": "91841",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXwencheng1/720p.m3u8?zzhed",
+   "h": 720,
+   "q": "720p",
+   "cat": "浙江"
+  },
+  {
+   "name": "武义新闻综合",
+   "id": "191122",
+   "kind": "http",
+   "value": "http://l.cztvcloud.com/channels/lantian/SXwuyi1/720p.m3u8",
+   "h": 576,
+   "q": "480p",
+   "cat": "浙江"
+  },
+  {
+   "name": "灵璧新闻综合",
+   "id": "192633",
+   "kind": "http",
+   "value": "http://live.cms.anhuinews.com/video/s10003-lbtv/index.m3u8",
+   "h": 480,
+   "q": "480p",
+   "cat": "安徽"
+  },
+  {
+   "name": "宿迁新闻综合",
+   "id": "92111",
+   "kind": "migu",
+   "value": "639731832",
+   "h": 480,
+   "q": "480p",
+   "cat": "江苏"
+  }
+ ]
+}

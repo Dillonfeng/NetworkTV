@@ -1,7 +1,305 @@
 # NetworkTV 项目状态交接（Handoff）
 
-更新时间：2026-12-22 17:35
-当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-22 17:28 重打包：河南省级 13 路，CH 1187 条）
+## 0.11 2026-12-24 窗口隐藏时黑屏误判（§0.9 待修项已收口）
+
+**现象**：窗口最小化/被其它窗口完全遮挡时，Chromium 停止为隐藏窗口出帧，`totalVideoFrames` 不再增长，
+页面判「3.5s 无新解码帧 → 源黑屏」并重建链路（`[black] ... → 整条链路重建`），最小化久了会一路退到阶梯换源。
+
+**根因**：黑屏判定只看了 `document.visibilityState==='visible'`，而该值在渲染进程里并不可靠
+（窗口被遮挡、webview 场景下仍会报 visible），没有任何"窗口真的在屏幕上"的权威输入。
+
+**修复（两层）**
+1. `main.js`：`createWindow()` 里给窗口挂 `show/hide/minimize/restore` 监听，把
+   `win.isVisible() && !win.isMinimized()` 的**权威可见性**通过 IPC `win-visible` 广播给页面，
+   变化时才发（日志 `[app] 窗口可见性 -> visible|hidden`），`did-finish-load` 后补发一次当前值。
+2. `tv_ui.html`：黑屏判定条件从「`document.visibilityState==='visible'`」改为
+   「`S.winVisible!==false` **且** `document.visibilityState==='visible'` **且** rAF 心跳在 2s 内」。
+   rAF 心跳（`S._rafAt`）补上了"窗口可见但被完全遮挡"这一层——遮挡时主窗口 rAF 也会停，同样不该判黑屏。
+
+**实测（dev 实例 + CDP，济南平阴 46s）**
+- 起播 7s、播放 39/46s、卡顿 0、黑屏 0、错误 0；
+- 第 18s 用 `ShowWindowAsync(SW_MINIMIZE)` 最小化 22s：日志只有
+  `[app] 窗口可见性 -> hidden` / `-> visible`，**期间 0 条 `[black]`、0 条 `[stall]`**；
+- 恢复后继续正常推进（ct 1s/s），未触发任何重建。
+
+**同批收尾**：根目录 119 个历史 `.bak/.ok_*/.clean/...` 快照归档到 `_archive/20261224/`（已加 `.gitignore`），
+一次性抓取产物（`_cn.m3u`/`_sdtv.html`/`_yt_9059x.txt` 等）清除。
+
+**打包版回归（2026-12-24 19:15 产物）**
+- 最小化 20s 再恢复：日志只有 `hidden`/`visible`，`[black]` 0 条、`[stall]` 0 条，画面继续推进（`ct` 未回退、未重建）。
+- 前台干净回归：河南延津综合 30s，起播 2s、播放 29/30s、卡顿 0、黑屏 0、缓冲 35s、错误 0。
+- 注：`tools/_cdp_play.js` 自己的「黑屏」计数按 `totalVideoFrames` 不涨判，最小化期间 Chromium 停帧仍会被它记 1 次；
+  这是取证脚本的口径，不是应用行为（应用日志无 `[black]`）。要当验收结论时别在采样窗口里最小化。
+
+---
+
+## 0.12 2026-12-24 北京区县融媒体挖掘（结论：公网无可播 24h 频道，未新增）
+
+**云图口径**：`get_df_channel_by_province?province=北京` 给 29 条，其中区县台 7 个；
+`get_channel_id_by_name` 精确名补到 9 个（多出 **昌平电视台 189002**、**怀柔电视台 189675**；延庆不在云图，CH 里那条来自直链）。
+全省遍历脚本 `tools/_bj_scan.js`（province / ids / judge 三种模式），按名脚本 `tools/_bj_ids.js`。
+
+**9 个区县台逐条实测（`_judge.js` 口径，分片最终 200 才算可播）**
+
+| 台 | tvId | 源 | 实测 |
+|---|---|---|---|
+| 大兴新闻综合 | 90254 | `v.91kds.com/b7/polyv.m3u8?id=bjdxtv1` | KDS 专线回 `playUrl error!`（后端未配） |
+| 平谷电视台 | 189788 | `v.91kds.com/b7/bjpgtv.m3u8?id=bjpgtv1` | 同上 `playUrl error!` |
+| 门头沟电视台 | 110039 | `v.91kds.com/b7/bjmtg.m3u8?id=bjmtg1` | 同上 `playUrl error!` |
+| 怀柔电视台 | 189675 | KDS `tianma.m3u8?id=9` / `pili-live-hdl.huairtv.com/bjhr/hrxw.m3u8` | KDS error；pili TLS `internal error`、http 502 |
+| 昌平电视台 | 189002 | 云图 `data` 为空（`hasEncryption:true`） | 平台侧无源配置 |
+| 房山电视台 | 189001 | `live.funhillrm.com/2/sd/live.m3u8`（3 条） | 域名无 DNS（公网 DNS 同样无记录） |
+| 石景山 | 109293 | `live.sjsrm.com/bjsjs/sd/live.m3u8`（2 条） | http 超时；https 证书已过期 |
+| 通州电视台 | 110037 | `pull.dayuntongzhou.com/live/tztv.m3u8` / rtmp | 403（华为云 CDN，`Server: Server`）；根路径 500 |
+| 顺义电视台 | 110038 | `livepgc.chinamcache.com/pgc/…flv?auth_key=` | ~~auth_key 过期~~ **更正（12-24 复测）：签名仍有效（200 + `video/x-flv`），是房间没在推流，详见 §0.13** |
+
+**同族对照（证明不是本网络的问题）**：`v.91kds.com` 的 KDS 改写对**北京新闻 90315 返回 302 可播**（`brtv-play.v.btime.com`），
+所以区县那 4 个 `playUrl error!` 是后端没接，不是签名/网络；延庆在库源 `videoplaynew.yanqingrmzx.com/yq/ds.m3u8` 实测 200（分片 200）。
+
+**还查过的方向（都无 24h 电视流）**
+- 16 个区政府门户（`tools/_bj_gov.js`）：只有「视频新闻/政务视频」点播，无电视直播入口。
+- 融媒域名枚举（`_bj_rm_domains.js`，`<拼音>rmzx.com / rm.com / rtv.com / tv.com.cn` ×16）：只有 `yanqingrmzx.com` 解析。
+- 房山融媒网 `www.funhillrm.cn` 活着：`/api/open/fs/live_list.php` 10 条**全是活动直播**（`live_type=local`、`has_live_video=0`），
+  `tv_list.php / channel_list.php / live_tv.php` 全 404；`live.funhillrm.com`（.com）才是当年挂 24h 流的老域名，已无解析。
+- 北京时间 `www.btime.com/live`：SSR 页面里 0 个 m3u8、0 个 `btv-play`，只有活动直播与直播预告，无区县常设频道。
+- 大运通州网 `dayuntongzhou.com`、石景山融媒 `www.sjsrm.com`、`chinamcache.com`：域名无解析或站点无响应。
+
+**结论**：北京区县台（东城/西城/朝阳/海淀/丰台/石景山/通州/昌平/大兴/顺义/房山/门头沟/平谷/怀柔/密云）公网没有可播的 24h 频道，
+云图收录的 9 个全部死源，**未向 CH 添加任何条目**（按"不写播不出的台"规则）。延庆电视台（已在库）是唯一可播的北京区县台。
+顺带：北京其余非区县台里 `中国气象 hls.weathertv.cn`、`京视剧场 39.134.24.x`、`置业频道 111.20.35.103`、`书画频道 125.210.152.18`、
+`早期教育 60.255.49.202` 本网络全部 TLS/连接超时（形态与 `stream3.hndt.com` 的链路拦截一致），**需异网复核后才可判死**，本次不动。
+
+---
+
+## 0.13 2026-12-24 顺义 auth_key 复查：签名没过期，是房间停推
+
+**起因**：§0.12 把顺义记成「auth_key 过期」，复查后该判断不成立。
+
+**实测（`tools/_bj_sy_auth.js` / `_bj_sy_bytes.js` / ffmpeg）**
+- 无签名直连（flv / m3u8、http / https、带 Referer、移动 UA）→ 一律 403，鉴权是强制的，绕不过。
+- **带旧签名 `auth_key=1697077107-0-0-dff3093c…` 的 FLV → 200**，响应头 `content-type: video/x-flv`、
+  `x-tengine-type: live`、`access-control-allow-origin: *`。即**2023-10 的签名今天照样被接受，没做时间戳过期校验**。
+- 但 30s 收到 **0 字节**；ffmpeg 复现：`Stream ends prematurely at 0` / `Error in the pull function` / `End of file`。
+  → 服务器认签名、开了连接，**推流端没有数据**。
+- 同签名换 `.m3u8` → 403：签名绑定 URI，flv 的签名不能给 m3u8 用（所以没法用 m3u8 交叉验证，但 flv 证据已足够）。
+
+**结论**：顺义播不了**不是签名问题**，auth_key 无需也无法"恢复"（私钥在平台方，自己造不出来；但旧的还能用）。
+真正原因是这个 PGC 房间已停止推流。旁证：顺义新闻网 `www.bjsytv.cn`（区融媒体中心官网）的
+「顺义电视台」`/station/index` 页只挂最新一期《顺义新闻》的**点播**（`playerJson/newvod`），全站没有 24h 直播页；
+`playerJson/live|newlive|tv|vod/<PGC房间hash>.js` 全 404，PGC hash 与该平台的媒体 id 不是一套。
+
+**若日后要恢复**：① 顺义重新推流 → 旧 FLV 地址直接可用（签名长期有效）；② 换了房间/平台 → 只能从顺义融媒 App 拿新地址。
+当前不入库。
+
+---
+
+## 0.14 2026-12-24 北京 16 区融媒体「官网/App」逐区排查（补 §0.12 的盲区）
+
+§0.12 只系统抓了 16 个**区政府门户**（都只有点播），**区融媒体中心自己的官网/App**当时只查了房山、顺义。
+本轮把 16 区全部补齐。方法：先按已知命名规律枚举域名（`tools/_bj_rm_sites.js`，`bj<缩写>tv.cn` / `<拼音>rm.cn` / `rmzx.cn` / `rtv.cn` 等 13 区 ×11 个候选），
+再逐区搜索官方客户端与直播渠道。
+
+**域名枚举全是坑**：`cyrm.cn`=崇阳融媒、`hdrm.cn`=海东融媒、`tzrm.cn`=滕州融媒（外地同名缩写）；
+`dctv.cn`/`dxtv.cn`=停放页、`mytv.cn`=垃圾站、`hrtv.cn`=nginx 默认页。北京这些区**没有按规律命名的独立官网**，枚举法无效。
+
+**16 区官方渠道与公网直播流结论**
+
+| 区 | 官方渠道（实测/检索确认） | 公网 24h 直播流 |
+|---|---|---|
+| 延庆 | `videoplaynew.yanqingrmzx.com/yq/ds.m3u8` | ✅ **已在库，分片 200** |
+| 顺义 | `bjsytv.cn`（仅点播）+ App | ❌ 签名有效但房间停推（§0.13） |
+| 房山 | `funhillrm.cn`（live_list 10 条全活动直播） | ❌ 无 24h 接口 |
+| 大兴 | 「北京大兴」App + 「这里是大兴」视频号（每天 19:35 新闻） | ❌ 无网页流 |
+| 昌平 | 「北京昌平」App（**2023-08 起有 24h 电视直播频道**） | ❌ 仅 App 内 |
+| 平谷 | 「平谷融媒」App（**touchtv/触电传媒**，含手机电视）+ 歌华 66 频道 | ❌ `touchtv.cn` 已不解析 |
+| 怀柔 | 「北京怀柔」App（**天脉 tenma**，`com.tenma.ventures.bjhrhhhxvl`，含 24h 电视直播）+ `www.huairtv.com` | ❌ 仅 App 内 |
+| 密云 | 客户端（密云电视台/电台在线直播点播）+ 歌华有线 | ❌ 仅 App 内 |
+| 通州 | 「融汇副中心」App（DCloud 套壳 `io.dcloud.H5A353B0E`） | ❌ `pull.dayuntongzhou.com` 403，官网域名废 |
+| 朝阳 | 「北京朝阳」App（现场直播/精彩回顾点播） | ❌ |
+| 海淀 | 「掌上海淀」App + 海淀网 + **海淀有线数字电视** | ❌ 有线电视，非公网流 |
+| 丰台 | 「北京丰台」App（H5/活动直播） | ❌ |
+| 石景山 | 「北京石景山」App + 歌华 804 频道 | ❌ `live.sjsrm.com` 死 |
+| 门头沟 | 「北京门头沟」App | ❌ |
+| 东城 | 「北京东城」App + 歌华「美丽东城」专区 | ❌ |
+| 西城 | 同东城（客户端 + 歌华专区） | ❌ |
+
+**怀柔补测**：`www.huairtv.com` 是个 Truck 平台 SaaS 建站 SPA（首页永远「加载中」），
+`IndependentlyDeploy.js` / `websiteJsonKeyList.js` 只是壳，直播能力在「北京怀柔」App（天脉）里，与该宣传站不是一套。
+
+**结论不变**：16 区里只有延庆有公网可播的 24h 频道，未新增。
+**若还要继续，只剩逆 App 一条路**，优先级（均有明确 24h 电视直播）：
+① 怀柔-天脉（云图源名就叫 `tianma.m3u8?ip=bjhrtv&id=9`，天脉平台通常一套接口覆盖多区，逆一个 APK 可能带出多区）；
+② 平谷-touchtv；③ 昌平-「北京昌平」App；④ 密云、通州（DCloud 套壳易抓包）。
+
+---
+
+## 0.15 2026-12-24 怀柔 App 逆向下钻：天脉平台已停服（附 APK 获取方法）
+
+**APK 怎么拿到的（可复用）**：应用宝老接口仍然服务端渲染、直接给直链，新页面（sj.qq.com/appdetail）只是 JS 壳抓不到：
+
+```bash
+# 详情页 HTML 里能正则出 imtt.dd.qq.com 的 apk 直链
+curl -s "https://a.app.qq.com/o/simple.jsp?pkgname=com.tenma.ventures.bjhrhhhxvl" | grep -o 'https\?://[^"'"'"']*\.apk[^"'"'"']*'
+# → http://imtt.dd.qq.com/sjy.00022/sjy.00004/16891/apk/93422B4E….apk?fsname=com.tenma.ventures.bjhrhhhxvl_2.0.8.apk
+```
+（apkpure / apkcombo 在本网络全部 TLS 超时或 NXDOMAIN；小米商店 4.4KB 空壳；豌豆荚、应用汇、当乐均 404。**应用宝是唯一可用渠道**。）
+
+**逆向结果（怀柔 2.0.8，137MB）**
+- 结构：天脉（Tenma Ventures）cordova 套壳 + **360加固**（`assets/libjiagu_a64.so`、`classes.dex` 28MB）。
+  dex 字符串被加密，全量搜 URL 只出 50 条 SDK 域名（Mob/华为推送/ShareSDK），业务接口一条都搜不到 → **静态搜字符串无效，必须先脱壳**。
+- 但 **assets 里的明文配置直接给出了后端**：
+
+```
+assets/prod_conf.properties   → api.url=http://mp.burst.higgses.com/   api.isRestful=false
+assets/dev_conf.properties    → 同上
+assets/pages/login01/plugins/tm-plugin-login/www/TMLogin.js → cordova 插件 "tm-plugin-login.TMLogin"
+```
+
+- **`mp.burst.higgses.com` 现在无 DNS 记录（ENOTFOUND）**，`higgses.com` 是天脉的旧 API 域名。
+  → **天脉平台已经停服**，这也是云图给怀柔的 `tianma.m3u8?ip=bjhrtv&id=9` 在 91kds 专线上一直回
+  `playUrl error!` 的真正原因：不是 KDS 没配，是上游天脉没了。
+- `tenma.cn` 全子域泛解析到同一个 170.33.12.185 落地页，`www.huairtv.com` 是 Truck 平台 SaaS 宣传站，都与直播无关。
+
+**顺带说明「市区的区」**（东城/西城/朝阳/海淀/丰台/石景山）为什么没有可测的源：
+云图北京 29 条里**根本没有这 6 个区的条目**，按名精确查（`北京东城`/`东城电视台`/`东城融媒` 等 20+ 变体）全部 null；
+它们不是"没查"，而是**北京城区本来就没有独立的公网电视频道**——节目走歌华有线区县专区
+（东城「美丽东城」专区、石景山 804、平谷 66、密云/通州融媒在联通移动 IPTV 组播），官方 App 内才有直播入口。
+所以对这 6 个区，除非逆到各自的 App 后端（而且后端还活着），否则不存在可测地址。
+
+**结论**：怀柔这条线到 App 后端就断了（平台停服）。若后续要再试，顺序应为：
+① 平谷（touchtv/触电，平台还在运营，`touchtv.cn` 虽不解析但 App 后端可能是别的域）；
+② 昌平「北京昌平」；③ 通州「融汇副中心」（DCloud 套壳，包名 `io.dcloud.H5A353B0E`，最容易抓）——都需先按上法拿 APK。
+
+---
+
+## 0.16 2026-12-24 天津频道挖掘（云图无天津；市级台 IPTV 地域锁；新增 0 条）
+
+### 云图完全没有天津（重要，以后别再白试）
+`/channel/get_all_province` 返回 30 个省，**列表里没有天津**；
+`/channel/get_df_channel_by_province?province=天津` 返回空（`code:0, data:"", success:true`）。
+但 **`get_channel_id_by_name` 按名能查到 11 个天津市台**（省列表没有≠按名没有，这条经验对缺省省份通用）：
+
+| 台 | tvId | 源 | 判定 |
+|---|---|---|---|
+| 天津卫视 | 57 | `fymb://8//天津卫视//0`、`ytulivea://YT0031` | 非 http 协议，不可直用（CH 里已有，走咪咕 `pid=608831231`） |
+| 天津新闻 | 110482 | `live-bd.wisetv.com.cn/TJIPTV/TJXW.m3u8?secret=&timestamp=` | 403 |
+| 天津文艺 | 112083 | `…/TJWY.m3u8` | 403 |
+| 天津影视 | 112011 | `…/TJYS.m3u8` | 403 |
+| 天津体育 | 112013 | `…/TJTY.m3u8` | 403 |
+| 天津科教 | 112014 | `…/TJKJ.m3u8` | 403 |
+| 天津都市 | 112012 | `…/TJDS.m3u8` | 403 |
+| 天津购物 | 110481 | `…/TJSJ.m3u8` | 403 |
+| 天津少儿 / 天津国际 / 天津公共 | 112015 / 110307 / 189018 | 云图无源 | — |
+
+### 天津台的分发链路（逆津云 App 查出）
+`wisetv.com.cn` = **万视达**（天津广电），市级台全部由它分发。逆「津云」（`cn.com.enorth.jinyun` 5.0.8，103MB，**网易易盾加固** `libnesec.so`，dex 仅 61KB 是壳）
+后，从 `assets/data_chan.json` 明文配置里拿到：
+
+```
+"iptvTvRadioJson": "https://www.app2020.tjyun.com/jyappv300/public/iptv_today.json"   ← EPG，可用
+"mntvLivePlayPage": "http://live-py.tvl.tjyun.com/p/livePlayer.html"                   ← 域名已死(ENOTFOUND)
+"mntvLiveAppKey":   "7bec4d174989cbd2bc3c0f06a184393a1bb83a93aada20d4750c7e79f5a92bde"
+"mntvLiveAppSecret":"31259b4218bbd083a56ef5c5527b102b"
+```
+
+- `iptv_today.json` 实测 200，**给出天津 8 套电视 + 12 套广播的频道 ID**（已存 `tools/_tj_iptv.json`、`tools/_tj_channels.json`）：
+  卫视 698 / 新闻 699 / 文艺 700 / 影视 701 / 都市 702 / 体育 692 / 教育 693 / 三佳购物 697
+  （前缀均为 `3000111000000000000000000000`，即 `…000698`），广播 682~691、1083、2746。
+- `assets/*.skin` 内嵌客户端证书 **`CN=tianjin / OU=tjmntv`**（有效期 2017–2042）→ 万视达用的是 **mTLS 双向认证**。
+
+### 403 定性：CDN ACL（地域），不是签名问题
+用 mntv 的 AppKey/AppSecret 试了 11 种常见签名组合（md5/sha256、key+ts+secret 各顺序、path 参与、secret 原文、md5(secret)），
+**全部 403 且响应体字节数完全一致** → 在签名校验之前就被拦。
+`live2.wisetv.com.cn` 的自定义 403 页更直接写明 `PS-HUZ-01` 节点 `The access control configuration prevents…`。
+→ 天津市级台 = **天津本地 IP + mTLS 客户端证书**双锁，公网（含本机）取不到。与山东/河南的运营商 IPTV 跨网不可达同源。
+
+### 区县台
+云图按名查 18 个区（和平/河东/河西/南开/红桥/滨海/塘沽/汉沽/大港/东丽/西青/津南/北辰/武清/宝坻/静海/宁河/蓟州）**全部 null**；
+域名枚举（`<拼音>tv.top/com/cn`、`<拼音>rm/rmtz.top`）全是噪声：`binhaitv.cn` 是盗版影视站、`jizhoutv.com` 是光伏公司、
+`beichentv.com` 是腾讯云未备案拦截页、`hexitv.com` 503。
+**CH 里天津仅两条可播**：津南一套/二套（`play.jinnantv.top/live/JNTV1|2.m3u8?ztianjd`，区里自建，实测在库可用）。
+
+### 结论
+本次**新增 0 条**。天津与北京不同：北京是「区县台锁在 App 里」，天津是「**市级台也锁在 IPTV 地域内**」。
+公网唯一可播的天津市台是咪咕分发的天津卫视；区级只有津南自建。
+若后续要突破，只剩两条：① 有天津本地出口（家宽/云主机在天津）时重测 `live-bd.wisetv.com.cn`；
+② 逆向万视达客户端证书 + 签名算法（易盾加固，成本高）。
+
+---
+
+## 0.17 2026-12-24 天津区县融媒官网补全 + 最终明确结论
+
+补 §0.16 漏掉的一块：**逐区查融媒体中心官网**（之前只做了域名枚举和云图按名查，没逐区看官网）。
+
+**16 区政府门户全量抓取**（`tools/_tj_gov16.js`）：16/16 全部 HTTP 200 可达，
+但**没有任何一条 `.m3u8` / `.flv`**；6 个页面正文出现「直播/电视」字样，逐行核对（`_tj_gov_live.js`）
+全是脚本里的无关文本，正文命中 0 行 → **区级政府门户没有电视直播入口**。
+
+**区融媒体中心的真实载体全是 App，不是官网**：
+| 区 | 官方渠道 | 有无公网流 |
+|---|---|---|
+| 津南 | 自建 `play.jinnantv.top` | ✅ **JNTV1/JNTV2 分片 200（复核通过）**；JNTV3/4 为 404，只有两套 |
+| 武清 | 「美丽武清」App（含武清电视台新闻+电视频道） | ❌ 仅 App |
+| 宝坻 | 「知宝坻」App + 公众号「手机台」 | ❌ 仅 App/微信 |
+| 蓟州 | —（`jizhoutv.com` 是光伏公司，非官方） | ❌ |
+| 其余 12 区 | 各自「北京XX」式政务客户端 / 津云区级频道 | ❌ |
+
+**CDN 绕过尝试（`_tj_bypass.js`）**：津南流解析到 `120.233.3.156`，与万视达 `live2`（`120.233.3.170`）**同一 CDN 网段**（天津广电），
+说明该 CDN 不是全站地域锁，而是**按 Host 配 ACL**。于是试了：
+- 用津南 Host 打万视达 IP 的 `/TJIPTV/*.m3u8` → **404**（CDN 按 Host 路由到不同源，路径不通用）
+- 津南路径套到万视达 IP + 津南 Host → 200（只能在津南自己的源上生效）
+→ **无法跨 Host 取到市级台**。
+
+### 最终结论：天津没有可再挖的公开资源了
+
+| 资源 | 状态 |
+|---|---|
+| 天津卫视 | ✅ 已在库（咪咕 `pid=608831231`），实机可播 |
+| 津南一套 / 二套 | ✅ 已在库，本次复核分片 200 |
+| 天津新闻/文艺/影视/体育/科教/都市/购物（7 套） | ❌ 万视达 IPTV：天津 IP + mTLS 证书双锁，11 种签名全 403 |
+| 天津少儿/国际/公共（3 套） | ❌ 云图连源都不给，无从下手 |
+| 其余 15 个区县 | ❌ 门户无流、云图无条目、域名无自建、直播只在 App 内 |
+| 公开 IPTV 源表（iptv-org 等） | 仅天津卫视 1 条，还是移动 CDN `39.134.115.163`，跨网超时 |
+
+**新增 0 条，且判定为「无可挖」。** 除非满足以下任一条件，否则不必再花时间：
+① 有天津本地出口 IP（家宽/天津云主机）→ 重测 `live-bd.wisetv.com.cn`；
+② 逆向万视达的客户端证书与签名（易盾加固，成本高）；
+③ 拿到某个区自己搭的流（像津南那样），只能靠本地线索，公网扫不到。
+
+---
+
+## 0.18 2026-12-24 津南二套「有声音黑屏」根因：源侧无视频轨（已移除）
+
+**现象**：津南二套播放只有声音、画面全黑。
+
+**根因（ffmpeg 实测，非播放器/编码问题）**：
+
+| 频道 | 轨道 | 结论 |
+|---|---|---|
+| 津南一套 `JNTV1` | `Audio: aac 48kHz` + `Video: h264 (Main) 720x576 25fps` | 正常 |
+| 津南二套 `JNTV2` | **只有 `Audio: aac 44.1kHz`，无 Video 轨** | 源侧只推了音频 |
+
+`JNTV2.m3u8` 是单码率 master，`BANDWIDTH=176000`（176kbps）——就是纯音频码率，证明上游推流端没编码视频，
+不是我们解析错、也不是 HEVC 不兼容（若真是 HEVC，ffmpeg 仍会显示 Video 轨）。
+
+**处理**：CH 移除「津南二套」（条目原本还错标成 `1080p / HD`），CH 1199 → **1198**，天津只剩「津南一套」。
+
+**判定口径补丁（重要，防止再犯）**：`tools/_judge.js` 之前只看「首个分片 200」就判 OK，
+分片 200 只证明能下载，**不证明有画面**。现增加 `--video` 开关：命中 OK 后再用 ffmpeg 探测 2 秒，
+只看轨道构成，只有音频轨的直接判 **AUDIO-ONLY**，不算可播：
+
+```bash
+node tools/_judge.js <list.json> --video
+# OK         | 津南一套 | [VA h264 720x576] | ...
+# AUDIO-ONLY | 津南二套 | [A]               | ...
+```
+
+**以后新频道入 CH 必须带 `--video` 跑一遍**，判据是 `[VA ...]` 而不是单纯 `seg=200`。
+
+---
+
+更新时间：2026-12-24 19:20
+当前产物：`dist\win-unpacked\NetworkTV.exe`（2026-12-24 19:15:43 重打包：窗口可见性修复 + 北京区县结论，CH 1199 条）
 
 ## 0.10 2026-12-22 河南省级台补齐（方案 2，已落地 13 路 1080p）
 

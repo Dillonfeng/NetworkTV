@@ -2702,6 +2702,18 @@ if (isElectron && singleInstance) {
     win.webContents.session.setPermissionRequestHandler((wc, permission, cb) => {
       cb(permission === 'media' || permission === 'mediaKeySystem');
     });
+    // 前台可见性广播：窗口最小化/隐藏时 Chromium 会停止出帧，"没有新解码帧"是正常现象。
+    // 页面侧据此暂停黑屏判定，否则最小化期间会被误判成"源黑屏"并反复重建链路。
+    let _vis = null;
+    const pushVisible = () => {
+      const v = !!(win && win.isVisible() && !win.isMinimized());
+      if (v === _vis) return;
+      _vis = v;
+      log('[app] 窗口可见性 -> ' + (v ? 'visible' : 'hidden'));
+      try { win.webContents.send('win-visible', v); } catch (e) {}
+    };
+    ['show', 'hide', 'minimize', 'restore'].forEach((ev) => win.on(ev, pushVisible));
+    win.webContents.on('did-finish-load', () => { _vis = null; pushVisible(); });
     win.loadFile(path.join(__dirname, 'tv_ui.html'));
     win.webContents.on('console-message', (e, level, message) => {
       log('[renderer L' + level + '] ' + message);

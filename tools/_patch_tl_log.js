@@ -1,0 +1,10 @@
+const fs = require('fs');
+const p = 'E:/Home PC/NetworkTV/tv_ui.html';
+let s = fs.readFileSync(p, 'utf8');
+const oldLine = "  if(ct<S.lastPos-5){S.lastPos=ct;S.lastPosAt=Date.now();S.stallSince=null;S._stallOpen=0;S._trStallN=0;S.recovCount=0;hideSpin();}";
+const newLine = "  if(ct<S.lastPos-5){console.log('[tl] 时间轴重置 ct='+ct.toFixed(1)+' 旧基线='+S.lastPos.toFixed(1)+' → 重建基线，不计卡顿');S.lastPos=ct;S.lastPosAt=Date.now();S.stallSince=null;S._stallOpen=0;S._trStallN=0;S.recovCount=0;hideSpin();}";
+const n = s.split(oldLine).length - 1;
+console.log('锚点命中', n);
+if (n !== 1) process.exit(1);
+fs.writeFileSync(p, s.replace(oldLine, newLine), 'utf8');
+console.log('已加日志');

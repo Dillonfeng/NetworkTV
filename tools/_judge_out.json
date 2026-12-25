@@ -1,0 +1,38 @@
+[
+ {
+  "name": "津南一套",
+  "hops": 0,
+  "code": 200,
+  "segCode": 200,
+  "verdict": "OK",
+  "final": "http://183.232.4.12/play.jinnantv.top/live/JNTV1.m3u8?ztianjd&wsSession=91a3b22ebf309b61d5dcf8ab-179812428294831&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279700001765022",
+  "seg": "http://183.232.4.12/play.jinnantv.top/live/JNTV1/1798124282.ts?ztianjd&wsSession=91a3b22ebf309b61d5dcf8ab-179812428294831&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279700001765022&wsApp=HLS",
+  "tracks": {
+   "v": true,
+   "a": true,
+   "codec": "h264",
+   "wh": "720x576"
+  }
+ },
+ {
+  "name": "津南二套(已下线)",
+  "hops": 0,
+  "code": 200,
+  "segCode": 200,
+  "verdict": "AUDIO-ONLY",
+  "final": "http://183.232.4.12/play.jinnantv.top/live/JNTV2.m3u8?ztianjd&wsSession=4864671aebc6ea52ef820cda-179812429258742&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279699959821787",
+  "seg": "http://183.232.4.12/play.jinnantv.top/live/JNTV2/1798124292.ts?ztianjd&wsSession=4864671aebc6ea52ef820cda-179812429258742&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279699959821787&wsApp=HLS",
+  "tracks": {
+   "v": false,
+   "a": true,
+   "codec": "",
+   "wh": ""
+  }
+ },
+ {
+  "name": "天津卫视(咪咕代理)",
+  "entry": "http://127.0.0.1:8321/migu?pid=608831231",
+  "verdict": "ERR",
+  "note": "connect ECONNREFUSED 127.0.0.1:8321"
+ }
+]

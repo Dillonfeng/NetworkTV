@@ -153,3 +153,39 @@ CH 现有：中山综合、汕尾综合、广东系列（新闻/珠江/民生/�
 | 德州新闻综合 | — | qilu 的 dzxwzh 实为山东卫视；www.dztv.tv 不解析；www.dezhoutv.com 域名已被商业站占用 | ❌ 待找 |
 
 合计：山东已收录 13 个台（青岛 6 + 烟台 2 + 潍坊 1 + 青州 1 + 东营 2 + 德州 1 + 菏泽 2 + 日照 1，另山东卫视 1 个省级）。烟台经济科技/影视频道两条虽能拉到 720p，但播放器帧率只有 18.75/13.1fps 且缓冲见底，按不卡优先不收录。
+
+## 北京区县（2026-12-24 全量实测，结论：公网无源）
+
+云图收录 9 个区县台，逐条按 `tools/_judge.js` 判定（分片最终 200 才算可播），**全部不可播，未入库**：
+
+| 台 | 判定 |
+|---|---|
+| 延庆电视台（已在库） | ✅ `videoplaynew.yanqingrmzx.com/yq/ds.m3u8` 分片 200 |
+| 大兴新闻综合 90254 | ❌ KDS 专线 `playUrl error!`（同专线北京新闻 90315 正常 302，属台侧未接） |
+| 平谷电视台 189788 | ❌ 同上 `playUrl error!` |
+| 门头沟电视台 110039 | ❌ 同上 `playUrl error!` |
+| 怀柔电视台 189675 | ❌ KDS error；`pili-live-hdl.huairtv.com` TLS internal error / http 502 |
+| 昌平电视台 189002 | ❌ 云图 `data` 为空（平台侧无源） |
+| 房山电视台 189001 | ❌ `live.funhillrm.com` 无 DNS；新站 funhillrm.cn 只有活动直播（live_list.php 10 条 has_live_video=0） |
+| 石景山 109293 | ❌ `live.sjsrm.com` http 超时、https 证书过期 |
+| 通州电视台 110037 | ❌ `pull.dayuntongzhou.com` 403（华为云 CDN 拒绝）/ 根 500；大运通州网域名已废 |
+| 顺义电视台 110038 | ❌ 签名仍有效（200 + video/x-flv），但房间停推（30s 0 字节 / ffmpeg `Stream ends prematurely at 0`）；官网 bjsytv.cn 只有点播 |
+
+其余排查：16 区政府门户无电视直播入口；融媒域名枚举仅 `yanqingrmzx.com` 解析；`btime.com/live` 只有活动直播。
+东城/西城/朝阳/海淀/丰台/密云 在云图与公网均查不到 24h 频道入口。
+
+## 天津（2026-12-24 全量实测，结论：市级台 IPTV 地域锁，新增 0）
+
+| 台 | 判定 |
+|---|---|
+| 天津卫视（已在库） | ✅ 咪咕 `pid=608831231`（云图另有 `fymb://`、`ytulivea://` 非 http 协议，不可用） |
+| 津南一套（已在库） | ✅ `play.jinnantv.top/live/JNTV1.m3u8?ztianjd`，区自建，`h264 720x576` |
+| ~~津南二套~~ | ❌ **2026-12-24 移除**：源侧只有音频轨（`BANDWIDTH=176000`），播放有声音无画面；原标注 `1080p` 亦为错标 |
+| 天津新闻/文艺/影视/体育/科教/都市/购物 | ❌ `live-bd.wisetv.com.cn/TJIPTV/*.m3u8?secret=&timestamp=` 全部 403（CDN 地域 ACL） |
+| 天津少儿/国际/公共 | ❌ 云图无源 |
+| 其余 18 个区县 | ❌ 云图按名全 null；域名枚举均为噪声 |
+
+- **云图没有天津**：30 省列表无天津，按省接口返回空；但 `get_channel_id_by_name` 能查到 11 个台（省列表缺失≠按名缺失）。
+- 天津台由**万视达**（wisetv.com.cn）分发，用「天津 IP + `CN=tjmntv` mTLS 客户端证书」双锁；
+  用津云 App 里的 mntv AppKey/AppSecret 试了 11 种签名组合全 403 且响应体一致 → 拦在签名校验之前。
+- 已留存：`tools/_tj_iptv.json`（EPG）、`tools/_tj_channels.json`（8 电视 + 12 广播频道 ID）。

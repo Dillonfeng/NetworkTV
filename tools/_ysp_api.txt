@@ -1,0 +1,12 @@
+https://mediadata.xuexi.cn:8443/v.gif
+https://mediadata.xuexi.cn:8443/v.gif
+https://player-api.yangshipin.cn/v1/player/auth
+https://aatc-api.yangshipin.cn/kvcollect
+https://aatc-api.yangshipin.cn/kvcollect
+https://h5access.yangshipin.cn/web/open/token?yspappid=519748109&guid=my03lkys_k74fsa9bwi&vappid=59306155&vsecret=b42702bf7309a179d102f3d51b1add2fda0bc7ada64cb801&raw=1&version=v1&ts=1798028259619&rnd=7fc63a8168ad1493a10075150e45c404
+https://player-api.yangshipin.cn/v1/player/get_live_info
+https://aatc-api.yangshipin.cn/kvcollect
+https://aatc-api.yangshipin.cn/kvcollect
+https://www.yangshipin.cn/Library/CMGPlayer.json
+https://aatc-api.yangshipin.cn/kvcollect
+https://aatc-api.yangshipin.cn/kvcollect

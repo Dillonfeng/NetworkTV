@@ -8243,14 +8243,6 @@ var CH=[
   "http://srs.beijihainews.com.cn/video/jinzhou5/index.m3u8"
 ],
 [
-  "津南二套",
-  "",
-  "天津",
-  "1080p",
-  "HD",
-  "http://play.jinnantv.top/live/JNTV2.m3u8?ztianjd"
-],
-[
   "海南自贸",
   "",
   "海南",
@@ -10223,6 +10215,11 @@ function stallEnd(){
   S._stallOpen=0;
   stallScore(Date.now()-S._stallStartAt);
 }
+// 主窗口渲染心跳：窗口被遮挡/最小化时 Chromium 会停掉 requestAnimationFrame，
+// 这时"没有新解码帧"是正常现象，不能判黑屏（否则会自伤重建）。
+// 页面自己读 document.visibilityState 在部分场景下仍报 visible，主进程的 win-visible 广播才是权威值。
+S._rafAt=Date.now();
+(function rafTick(){S._rafAt=Date.now();requestAnimationFrame(rafTick)})();
 S.stallTimer=setInterval(function(){
   if(S.screen!=='player'||S.cur<0||!S.playStarted||S.offMode||S._allDead)return;
   var ct=video.currentTime||0;
@@ -10231,9 +10228,11 @@ S.stallTimer=setInterval(function(){
   // 这种黑屏不报错、不发 waiting，currentTime 判据也抓不到，正是「播一会儿就黑」的主因。
   var fq=null;try{if(video.getVideoPlaybackQuality)fq=video.getVideoPlaybackQuality();}catch(e){}
   // 只在前台可见时判定：窗口被遮挡/最小化时 Chromium 会停止出帧，此时按帧数判黑屏会误杀。
+  // 三个条件都要满足：页面自己认为可见 + 主进程确认窗口可见（win-visible）+ rAF 心跳还在走。
+  var _onScreen=S.winVisible!==false&&document.visibilityState==='visible'&&Date.now()-(S._rafAt||0)<2000;
   // 刚挂上播放器（含切本地重封装）的头 12s 是起播窗口，解码器还没稳，不参与黑屏判定，
   // 否则会把正常起播误判成黑屏，连着重挂两三次，反而把起播拖长。
-  if(fq&&!video.paused&&S.playStarted&&ct>1&&document.visibilityState==='visible'&&Date.now()-(S._attAt||0)>12000){
+  if(fq&&!video.paused&&S.playStarted&&ct>1&&_onScreen&&Date.now()-(S._attAt||0)>12000){
     var fr=fq.totalVideoFrames||0;
     if(fr>(S.frmLast||0)){S.frmLast=fr;S.frmAt=Date.now();S.frmN=0;}
     else if(Date.now()-(S.frmAt||Date.now())>3500){
@@ -10345,6 +10344,8 @@ video.addEventListener('ended',function(){
  // 用 ipc 状态标志代替 document.fullscreenElement（Electron 系统全屏下该属性不会变）
  if(hasIpc){
    _electron.ipcRenderer.on('fs-state',function(e,v){S.fs=v;sync();if(v){p.classList.remove('hid');hideNowbar()}else{p.classList.remove('hid')};if(S.screen==='cams')$('cams').classList.toggle('fs',v)});
+   // 主进程权威可见性：最小化/隐藏时暂停黑屏判定，避免自伤重建
+   _electron.ipcRenderer.on('win-visible',function(e,v){S.winVisible=!!v});
  }
  document.addEventListener('fullscreenchange',function(){S.fs=!!(document.fullscreenElement||document.webkitFullscreenElement);sync();hideNowbar()});
  b.onclick=function(e){e.stopPropagation();S.fs=!S.fs;sync();if(hasIpc)fs();else{fs()}};
