@@ -9,13 +9,15 @@ const VERIFY_VIDEO = process.argv.includes('--video');
 const FFMPEG = path.join(__dirname, '..', 'bin', 'ffmpeg.exe');
 function probeTracks(url){
   try{
-    const r = spawnSync(FFMPEG, ['-hide_banner','-i',url,'-t','2','-f','null','-'], {encoding:'utf8', timeout:20000, windowsHide:true});
+    const r = spawnSync(FFMPEG, ['-hide_banner','-i',url,'-t','6','-f','null','-'], {encoding:'utf8', timeout:30000, windowsHide:true});
     const s = String(r.stderr||'');
+    const recognized = /Input #\d+,/.test(s);           // ffmpeg 成功识别输入才算数
     const hasV = /Stream #\d+:\d+.*?: Video:/.test(s);
     const hasA = /Stream #\d+:\d+.*?: Audio:/.test(s);
     const codec = (s.match(/Stream #\d+:\d+.*?: Video: ([a-z0-9]+)/i)||[])[1]||'';
     const wh = (s.match(/Video:.*?(\d{2,4})x(\d{2,4})/)||[]).slice(1).join('x');
-    return {v:hasV, a:hasA, codec, wh};
+    // 只有「识别成功 + 有音频 + 无视频」才可判纯音频；ffmpeg 本身失败时返回 v:null，绝不误判
+    return {v: recognized ? hasV : null, a:hasA, codec, wh, recognized};
   }catch(e){ return {v:null, a:null, err:e.message}; }
 }
 
@@ -25,7 +27,7 @@ function get(url, depth, maxBytes){
     const lib = u.protocol==='https:'?https:http;
     let req;
     try{
-      req = lib.get(url, {headers:{'User-Agent':UA,'Referer':u.origin+'/'}, timeout:12000}, r=>{
+      req = lib.get(url, {headers:{'User-Agent':UA,'Referer':u.origin+'/'}, timeout:12000, rejectUnauthorized:false}, r=>{
         const code=r.statusCode;
         if([301,302,303,307,308].includes(code) && r.headers.location && depth<6){
           r.resume();
@@ -76,7 +78,7 @@ async function judge(name, entry){
   else if(segCode===null && code===200 && !/^#EXTM3U/i.test(body.trim())) verdict='MAYBE('+(body.trim().slice(0,20).replace(/\s/g,' ')||'empty')+')';
   let tracks=null;
   if(VERIFY_VIDEO && verdict==='OK'){
-    tracks = probeTracks(seg||final);
+    tracks = probeTracks(final);
     if(tracks.v === false) verdict='AUDIO-ONLY';   // 只有声音没有画面：不可入库
   }
   return {name, hops, code, segCode, verdict, final, seg: seg||'', tracks};

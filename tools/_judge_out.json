@@ -1,38 +1,50 @@
 [
  {
-  "name": "津南一套",
+  "name": "辽宁卫视(咪咕630291707)",
   "hops": 0,
   "code": 200,
   "segCode": 200,
   "verdict": "OK",
-  "final": "http://183.232.4.12/play.jinnantv.top/live/JNTV1.m3u8?ztianjd&wsSession=91a3b22ebf309b61d5dcf8ab-179812428294831&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279700001765022",
-  "seg": "http://183.232.4.12/play.jinnantv.top/live/JNTV1/1798124282.ts?ztianjd&wsSession=91a3b22ebf309b61d5dcf8ab-179812428294831&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279700001765022&wsApp=HLS",
+  "final": "http://127.0.0.1:8321/migu?pid=630291707",
+  "seg": "http://127.0.0.1:8321/proxy?u=http%3A%2F%2Fhlsztemgsplive.miguvideo.com%3A8080%2Fwd_r2%2F2018%2Focn%2Fliaoningwshd%2F2000%2F01.m3u8%3Fmsisdn%3D481b1d6633f15330290f65237714d45c%26mdspid%3D%26spid%3D600572%26netType%3D0%26sid%3D5910022198%26pid%3D2028597139%26timestamp%3D20261226104734%26Channel_ID%3D0116_2600034600-99000-201600010010028%26ProgramID%3D630291707%26ParentNodeID%3D-99%26assertID%3D5910022198%26client_ip%3D120.231.206.156%26SecurityKey%3D20261226104734%26promotionId%3D%26mvid%3D5101043014%26mcid%3D500020%26playurlVersion%3DWX-A1-9.12.2-RELEASE%26userid%3D%26jmhm%3D%26videocodec%3Dh264%26appCode%3Dmiguvideo_ipad%26bean%3Dmgspipad%26tid%3Dipad%26conFee%3D0%26mtv_session%3Df50dfe8a71c180bf534031c883ed27b7%26sv%3D10004%26ct%3Dandroid%26HlsSubType%3D1%26HlsProfileId%3D1%26nphaid%3D0%26encrypt%3D774efa1487122abcc110475f11db4a8a",
   "tracks": {
    "v": true,
    "a": true,
    "codec": "h264",
-   "wh": "720x576"
+   "wh": "1280x720",
+   "recognized": true
   }
  },
  {
-  "name": "津南二套(已下线)",
+  "name": "锦州公共频道(在库)",
+  "hops": 2,
+  "code": 200,
+  "segCode": 200,
+  "verdict": "OK",
+  "final": "https://srs.beijihainews.com.cn/video/jinzhou5/index.m3u8",
+  "seg": "https://srs.beijihainews.com.cn/video/jinzhou5/20260113/ts/1527/1768289258077@12002.ts",
+  "tracks": {
+   "v": true,
+   "a": true,
+   "codec": "h264",
+   "wh": "1280x720",
+   "recognized": true
+  }
+ },
+ {
+  "name": "津南二套(已知纯音频对照)",
   "hops": 0,
   "code": 200,
   "segCode": 200,
   "verdict": "AUDIO-ONLY",
-  "final": "http://183.232.4.12/play.jinnantv.top/live/JNTV2.m3u8?ztianjd&wsSession=4864671aebc6ea52ef820cda-179812429258742&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279699959821787",
-  "seg": "http://183.232.4.12/play.jinnantv.top/live/JNTV2/1798124292.ts?ztianjd&wsSession=4864671aebc6ea52ef820cda-179812429258742&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168279699959821787&wsApp=HLS",
+  "final": "http://120.240.48.82/play.jinnantv.top/live/JNTV2.m3u8?ztianjd&wsSession=cdf810e2d84f1eba2cf7bd38-179825339112025&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168271449905248372",
+  "seg": "http://120.240.48.82/play.jinnantv.top/live/JNTV2/1798253391.ts?ztianjd&wsSession=cdf810e2d84f1eba2cf7bd38-179825339112025&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168271449905248372&wsApp=HLS",
   "tracks": {
    "v": false,
    "a": true,
    "codec": "",
-   "wh": ""
+   "wh": "",
+   "recognized": true
   }
- },
- {
-  "name": "天津卫视(咪咕代理)",
-  "entry": "http://127.0.0.1:8321/migu?pid=608831231",
-  "verdict": "ERR",
-  "note": "connect ECONNREFUSED 127.0.0.1:8321"
  }
 ]

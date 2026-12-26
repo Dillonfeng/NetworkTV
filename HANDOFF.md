@@ -1,5 +1,59 @@
 # NetworkTV 项目状态交接（Handoff）
 
+## 0.19 2026-12-26 辽宁挖掘（新增 0；修活辽宁卫视；移除冻结的锦州公共）
+
+### 云图辽宁 22 台全 404 —— 按「家族」存活，不是平台整体失效
+`get_df_channel_by_province?province=辽宁` 有数据（接口返回 14851 字节），但 **`_mine_prov.js` 内置的 healDec 解不开**，
+直接 `all.length` 抛 TypeError。新增 `tools/_df_fetch.js`（用 `_df_list.js` 里更健壮的 heal）先拉清单缓存到
+`tools/_df_all.json`，`_mine_prov.js` 会优先读缓存，绕过该 bug。辽宁清单 22 条（省级 5 + 大连 4 + 地市/区县）。
+
+判定结果 22/22 失败，且全是 kds 404。**做同族对照后才定位**（方法论第 8 条）：
+
+| 91kds 家族 | 实测 | 影响 |
+|---|---|---|
+| `hetv`（河北） | ✅ 302 → `tv.pull.hebtv.com` 分片 200 | 在库河北台正常 |
+| `iqilu`（山东） | ❌ 跟到底 404 | **在库的胶州/即墨/黄岛/崂山区县台受影响** |
+| `bfgd`（辽宁，c7 系列） | ❌ 302 → `121.40.201.125` 404 | 辽宁 22 台全灭 |
+| `jdtv2`（辽宁生活 lnsh） | ❌ 502 | — |
+
+即 **91kds 是按 f 家族分别存活的**，辽宁的 bfgd 家族已停。`bfgd` 的 302 跳板仍在，落到真实 CDN 才 404。
+
+### 其它通道
+- **辽宁广电 `www.lntv.cn`**：DNS 通（218.25.96.8）但 http/https 均 TCP 超时 → 出口限制，不可用。
+- **大连 `www.dltv.cn`**：https 200（天健网），首页无直播入口。
+- **朝阳新闻综合**（按名补查到 id=192553）：`play.cytv01.cygbdst.com/live/cyxwtv.m3u8` 是**腾讯云直播**，
+  证书是 `*.liveplay.myqcloud.com`（自有域名没配证书），http 与 https 均 403，六组 Referer/UA 变体全 403
+  → 需要 txSecret/txTime 签名，该源不可用。
+- **北斗融媒 App**（`com.beidou.yun` 4.0.82，187MB，**未加固**，dex 完整）：核心域 `lnbdy.bdy.lnyun.com.cn`、
+  `bdrm.bdy.lnyun.com.cn`、`zbhk.lnyun.com.cn`（直播回看 CDN，可访问）、`server.lncloud.net/cloud/apis/`（Spring Boot 活着）。
+  但直播接口路径**不在静态字符串里**（`cloud/apis/*` 全是 AI 聊天/上传），需要真反编译才能继续，本轮未投入。
+- **锦州台的 SRS**（`srs.beijihainews.com.cn/video/<name><n>/index.m3u8`）枚举 jinzhou/shenyang/dalian 等 16 市 × 1-6：
+  **只有 jinzhou1/2/5**，该服务器只承载锦州。
+
+### 在库频道处理
+| 频道 | 处理 | 依据 |
+|---|---|---|
+| 辽宁卫视 | **咪咕源提到首位** | 原首源 `218.13.138.139:59901`（广东 IPTV 转发）超时不可达；咪咕 `pid=630291707` 实测 `h264 High 1280x720 25fps + aac`。原 3 条转发源保留为备用 |
+| 锦州公共频道 | **移除** | m3u8 分片路径停在 `…/jinzhou5/20260113/ts/…`（兄弟频道 jinzhou1/2 都是当天 `20261226`）→ 已冻结 |
+| 锦州新闻综合 / 锦州教育 | 不动 | 实测 `h264 1920x1080`，正常 |
+
+CH 1227 → **1226**。
+
+### ⚠️ `_judge.js --video` 判定曾有两处 bug（已修，影响历史结论可信度）
+1. **探测对象错了**：原来对「分片 URL」探测，HLS 音视频分离时单分片只有一轨 → 误判 AUDIO-ONLY。改为对 **media playlist（final）** 探测。
+2. **`-tls_verify 0` 参数本项目 ffmpeg 不支持**（`Option tls_verify not found`），整个探测直接失败、stderr 无 Stream 行 → 被当成"无视频"。已移除该参数。
+3. 新增保险：**只有 `Input #0` 识别成功 + 有音频 + 无视频才判 AUDIO-ONLY**；ffmpeg 自身失败时 `v=null`，不再误判。
+
+修正后复核：辽宁卫视 OK、锦州公共 OK（但冻结）、津南二套 AUDIO-ONLY（正确）。
+**注意**：§0.18 之前用旧判定的结论若涉及 AUDIO-ONLY，建议用新工具复跑一次。
+
+### 实机验证受阻（环境，非源问题）
+`_cdp_play.js` 连 `npx electron . --remote-debugging-port=9222` 起的实例，辽宁卫视/天津卫视/锦州新闻综合**全部起播失败**
+（ct=0 buf=0），但同一时刻 ffmpeg 对锦州直连源能正常识别 h264 1080p。
+→ 是该新起实例的播放环境问题，不是源失效。**本次结论以 ffmpeg 轨道实测为准**，实机复验待环境正常后补。
+
+---
+
 ## 0.11 2026-12-24 窗口隐藏时黑屏误判（§0.9 待修项已收口）
 
 **现象**：窗口最小化/被其它窗口完全遮挡时，Chromium 停止为隐藏窗口出帧，`totalVideoFrames` 不再增长，

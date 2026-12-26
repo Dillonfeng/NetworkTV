@@ -1,0 +1,5 @@
+[
+ {"name":"朝阳新闻综合","url":"https://play.cytv01.cygbdst.com/live/cyxwtv.m3u8"},
+ {"name":"辽宁生活(kds)","url":"http://127.0.0.1:8321/kds?f=jdtv2&id=lnsh"},
+ {"name":"辽宁卫视(咪咕)","url":"http://127.0.0.1:8321/migu?pid=630291707"}
+]
