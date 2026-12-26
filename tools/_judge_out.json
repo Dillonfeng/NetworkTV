@@ -1,50 +1,26 @@
 [
  {
-  "name": "辽宁卫视(咪咕630291707)",
-  "hops": 0,
-  "code": 200,
-  "segCode": 200,
-  "verdict": "OK",
-  "final": "http://127.0.0.1:8321/migu?pid=630291707",
-  "seg": "http://127.0.0.1:8321/proxy?u=http%3A%2F%2Fhlsztemgsplive.miguvideo.com%3A8080%2Fwd_r2%2F2018%2Focn%2Fliaoningwshd%2F2000%2F01.m3u8%3Fmsisdn%3D481b1d6633f15330290f65237714d45c%26mdspid%3D%26spid%3D600572%26netType%3D0%26sid%3D5910022198%26pid%3D2028597139%26timestamp%3D20261226104734%26Channel_ID%3D0116_2600034600-99000-201600010010028%26ProgramID%3D630291707%26ParentNodeID%3D-99%26assertID%3D5910022198%26client_ip%3D120.231.206.156%26SecurityKey%3D20261226104734%26promotionId%3D%26mvid%3D5101043014%26mcid%3D500020%26playurlVersion%3DWX-A1-9.12.2-RELEASE%26userid%3D%26jmhm%3D%26videocodec%3Dh264%26appCode%3Dmiguvideo_ipad%26bean%3Dmgspipad%26tid%3Dipad%26conFee%3D0%26mtv_session%3Df50dfe8a71c180bf534031c883ed27b7%26sv%3D10004%26ct%3Dandroid%26HlsSubType%3D1%26HlsProfileId%3D1%26nphaid%3D0%26encrypt%3D774efa1487122abcc110475f11db4a8a",
-  "tracks": {
-   "v": true,
-   "a": true,
-   "codec": "h264",
-   "wh": "1280x720",
-   "recognized": true
-  }
+  "name": "沈阳新闻(bfgd直连)",
+  "entry": "http://httplive.slave.bfgd.com.cn:14311/playurl?playtype=live&protocol=http&accesstoken=R5F2408FEU3198804BK78052214IE73560DFP2BF4M340CE68V0Z339CBW1626D4D261E46FEA&playtoken=ABCDEFGH&programid=4200000059",
+  "verdict": "ERR",
+  "note": "timeout"
  },
  {
-  "name": "锦州公共频道(在库)",
-  "hops": 2,
-  "code": 200,
-  "segCode": 200,
-  "verdict": "OK",
-  "final": "https://srs.beijihainews.com.cn/video/jinzhou5/index.m3u8",
-  "seg": "https://srs.beijihainews.com.cn/video/jinzhou5/20260113/ts/1527/1768289258077@12002.ts",
-  "tracks": {
-   "v": true,
-   "a": true,
-   "codec": "h264",
-   "wh": "1280x720",
-   "recognized": true
-  }
+  "name": "龙港综合(programid)",
+  "entry": "http://httplive.slave.bfgd.com.cn:14311/playurl?playtype=live&protocol=http&accesstoken=R5F2408FEU3198804BK78052214IE73560DFP2BF4M340CE68V0Z339CBW1626D4D261E46FEA&playtoken=ABCDEFGH&programid=4200000490",
+  "verdict": "ERR",
+  "note": "timeout"
  },
  {
-  "name": "津南二套(已知纯音频对照)",
-  "hops": 0,
-  "code": 200,
-  "segCode": 200,
-  "verdict": "AUDIO-ONLY",
-  "final": "http://120.240.48.82/play.jinnantv.top/live/JNTV2.m3u8?ztianjd&wsSession=cdf810e2d84f1eba2cf7bd38-179825339112025&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168271449905248372",
-  "seg": "http://120.240.48.82/play.jinnantv.top/live/JNTV2/1798253391.ts?ztianjd&wsSession=cdf810e2d84f1eba2cf7bd38-179825339112025&wsIPSercert=ad389d8495554b8914fbccb97174a502&wsBindIP=2&wsserid=1168271449905248372&wsApp=HLS",
-  "tracks": {
-   "v": false,
-   "a": true,
-   "codec": "",
-   "wh": "",
-   "recognized": true
-  }
+  "name": "连山综合(programid)",
+  "entry": "http://httplive.slave.bfgd.com.cn:14311/playurl?playtype=live&protocol=http&accesstoken=R5F2408FEU3198804BK78052214IE73560DFP2BF4M340CE68V0Z339CBW1626D4D261E46FEA&playtoken=ABCDEFGH&programid=4200000491",
+  "verdict": "ERR",
+  "note": "timeout"
+ },
+ {
+  "name": "鞍山新闻综合(programid)",
+  "entry": "http://httplive.slave.bfgd.com.cn:14311/playurl?playtype=live&protocol=http&accesstoken=R5F2408FEU3198804BK78052214IE73560DFP2BF4M340CE68V0Z339CBW1626D4D261E46FEA&playtoken=ABCDEFGH&programid=4200000274",
+  "verdict": "ERR",
+  "note": "timeout"
  }
 ]
