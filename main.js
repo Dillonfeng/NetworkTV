@@ -1811,6 +1811,46 @@ function zgyjVod(originUrl, cb) {
   q.on('timeout', () => q.destroy(new Error('zgyj timeout')));
   q.on('error', cb);
 }
+// CNTV「4K专区」的 4000 档是未加密 1920×1080（约 2.9 Mbps），比 h5e 的 720p 还高且不限时。
+// 但它的 guid 与普通版不是一套，只能按剧名映射；没收录 4K 版的剧仍走 850/450。
+const CNTV_4K = {
+  '富春山居': '19cd6a9d9c1e4656b7022b74bfdf7af7',
+};
+const CNTV_4K_HOST = 'https://newcntv.qcloudcdn.com';
+function carPick4k(title) {
+  const m = String(title || '').match(/《([^》]+)》/);
+  if (!m) return '';
+  const guid = CNTV_4K[m[1]];
+  return guid ? CNTV_4K_HOST + '/asp/hls/4000/0303000a/3/default/' + guid + '/4000.m3u8' : '';
+}
+// 探一个 m3u8 是否可用：200 且首个数据块就是 #EXTM3U
+function carProbe(url, cb) {
+  let done = false;
+  const fin = ok => { if (done) return; done = true; cb(ok); };
+  let rq;
+  try {
+    // 列表很小，首个数据块到齐就能判定，不必等响应结束（否则易被超时误判成不通）
+    const lib = url.indexOf('https:') === 0 ? https : http;
+    rq = lib.get(url, { headers: { 'User-Agent': UA }, timeout: 3000 }, r => {
+      let d = '';
+      r.setEncoding('utf8');
+      r.on('data', c => {
+        d += c;
+        if (d.length >= 7) fin(r.statusCode === 200 && d.indexOf('#EXTM3U') >= 0);
+      });
+      r.on('end', () => fin(r.statusCode === 200 && d.indexOf('#EXTM3U') >= 0));
+    });
+  } catch (e) { fin(false); return; }
+  rq.on('timeout', () => { rq.destroy(); fin(false); });
+  rq.on('error', () => fin(false));
+}
+function carPickBest(url, cb) {
+  const u850 = /\/asp\/hls\/450\//.test(url) && /\/450\.m3u8(\?|$)/.test(url)
+    ? url.replace('/asp/hls/450/', '/asp/hls/850/').replace(/\/450\.m3u8(\?|$)/, '/850.m3u8$1')
+    : '';
+  if (!u850) { cb(url); return; }
+  carProbe(u850, ok => cb(ok ? u850 : url));
+}
 function _carResolve(id, cb) {
   const hit = CAR_CACHE.get(id);
   if (hit && hit.exp > Date.now()) { cb(null, hit.url, hit.off || 0); return; }
@@ -1824,8 +1864,17 @@ function _carResolve(id, cb) {
       const off = Number(cur.offsetTs) || 0; // 当前这一集已经播到的秒数
       const direct = cur.videos && cur.videos[0] && cur.videos[0].url;
       if (direct) {
-        CAR_CACHE.set(id, { url: direct, off, exp: Date.now() + 60000 });
-        cb(null, direct, off);
+        const save = picked => {
+          CAR_CACHE.set(id, { url: picked, off, exp: Date.now() + 60000 });
+          cb(null, picked, off);
+        };
+        // 先看有没有 4K 版（1080p），没有或探测失败再走 850/450
+        const u4k = carPick4k(cur.title);
+        if (u4k) {
+          carProbe(u4k, ok => { ok ? save(u4k) : carPickBest(direct, save); });
+          return;
+        }
+        carPickBest(direct, save);
         return;
       }
       const page = cur.videoHtml;
@@ -1893,6 +1942,8 @@ function cntvPlayerHtml(guid, offset) {
     'if(v&&v.ended&&!ntvEnded){ntvEnded=true;setTimeout(function(){location.reload();},1200);}' +
     '},700);</script></body></html>';
 }
+// 【已停用】CNTV 720p(h5e) DRM 线对非官方来源只放行约 50 秒（ct≈50s 必 MEDIA_ERR_DECODE），
+// 轮播台已全部改走 /car（未加密 850/450 线）。此端点保留仅供排查，CH 里不再使用。
 function serveCntv(u, res) {
   const id = (u.searchParams.get('tvId') || '').trim();
   if (!id) { res.writeHead(400, Object.assign({}, CORS)); res.end('cntv bad tvId'); return; }
@@ -2186,6 +2237,62 @@ function serveHntv(u, res) {
     res.end();
   });
 }
+// ===== 吉祥新闻（吉林广播电视台）看电视：腾讯云签名约 4 小时过期，每次从官网现取 =====
+const JLTV_PAGE = 'https://www.jlntv.cn/tv?id=104';
+const JLTV_CHANNELS = {
+  '1532': { name: '吉林都市', hash: '7e8474e6daea44ccaa5aa2300191439e' },
+  '1534': { name: '吉林生活', hash: '0a76740c72b74fabae611845aa21e06a' },
+  '1535': { name: '吉林影视', hash: '906341e6f19b4c4bacdc89941eb85d12' },
+  '1536': { name: '吉林乡村', hash: '3ffc4824dce54b92be185555923ce382' },
+  '1538': { name: '吉林综艺文化', hash: 'b3925adaf01e41f287f482f0aea3d233' },
+};
+let JLTV_STREAMS = null;
+let JLTV_AT = 0;
+let JLTV_WAIT = null;
+function _jltvFetch(cb) {
+  getWithRedirects(JLTV_PAGE, 15000).then(({ res: r }) => {
+    if (r.statusCode !== 200) { r.resume(); cb(new Error('jltv page ' + r.statusCode)); return; }
+    let d = ''; r.setEncoding('utf8');
+    r.on('data', c => { if (d.length < 2500000) d += c; });
+    r.on('end', () => {
+      const streams = {};
+      for (const id of Object.keys(JLTV_CHANNELS)) {
+        const hash = JLTV_CHANNELS[id].hash;
+        const re = new RegExp('https?:\\\\u002F\\\\u002Fhls\\.avap\\.jilintv\\.cn[^"\\s]*' + hash + '[^"\\s]*');
+        const m = d.match(re);
+        if (m) streams[id] = m[0].replace(/\\u002F/g, '/');
+      }
+      if (!Object.keys(streams).length) { cb(new Error('jltv no stream')); return; }
+      JLTV_STREAMS = streams; JLTV_AT = Date.now();
+      cb(null, streams);
+    });
+  }).catch(cb);
+}
+function _jltvList(cb) {
+  if (JLTV_STREAMS && Date.now() - JLTV_AT < 600000) { cb(null, JLTV_STREAMS); return; }
+  if (JLTV_WAIT) { JLTV_WAIT.push(cb); return; }
+  JLTV_WAIT = [cb];
+  _jltvFetch((e, streams) => {
+    const q = JLTV_WAIT || []; JLTV_WAIT = null;
+    q.forEach(f => f(e, streams));
+  });
+}
+function serveJltv(u, res) {
+  const id = u.searchParams.get('id') || '';
+  const channel = JLTV_CHANNELS[id];
+  if (!channel) { res.writeHead(404, Object.assign({}, CORS)); res.end('jltv unknown id'); return; }
+  _jltvList((e, streams) => {
+    const play = streams && streams[id];
+    if (e || !play) {
+      res.writeHead(502, Object.assign({}, CORS, { 'content-type': 'text/plain' }));
+      res.end('jltv stream failed: ' + (e ? e.message : channel.name));
+      return;
+    }
+    console.log('[jltv] ' + channel.name + ' -> ' + play.slice(0, 100));
+    res.writeHead(302, Object.assign({}, CORS, { location: proxyPath(play) }));
+    res.end();
+  });
+}
 // ===== 91kds 专线频道（/kds?f=<文件名>&id=<频道id>）=====
 // 云图给部分频道的源是 http://v.91kds.com/b7/xxx.m3u8?id=xxx&pwd=jsdecode：真实主机与签名由
 // 配置接口下发（见 _kdsCfg）。这里按「文件名 + 频道 id」现签一条会话流，用于云图里没有 tvId、
@@ -2368,6 +2475,7 @@ function serveProxy(req, res) {
   if (u.pathname === '/yt') { serveYt(u, res); return; }
   if (u.pathname === '/kds') { serveKds(u, res); return; }
   if (u.pathname === '/hntv') { serveHntv(u, res); return; }
+  if (u.pathname === '/jltv') { serveJltv(u, res); return; }
   const target = u.searchParams.get('u');
   const cut = parseFloat(u.searchParams.get('cut') || '0') || 0; // 轮播台从当前直播位置开始
   const hasCut = u.searchParams.has('cut'); // 带 cut 即轮播：列表强制按 VOD（VOD 标记+ENDLIST）输出

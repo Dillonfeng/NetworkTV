@@ -298,6 +298,69 @@ async function probeQuality(m3u8) {
   }
 }
 
+// ---- CNTV 4K 专区（1080p、未加密）----
+// 云图目录不覆盖这批资源：它们是央视网「4K 专区」的节目，必须单独扫描。
+// 接口 getLastVideoList4K 必须带 serviceId=cctv4k + cid，缺参数会返回 errcode 1100 拒绝访问；
+// 返回 JSONP，每条形如一个节目（专辑），last_video.guid 就是最新一集的 4000 档播放 id。
+// 4000 档是单流 media playlist，实测固定 1920x1080、约 2.9Mbps，且长期有效（无签名）。
+const CNTV4K = {
+  api: 'https://api.cntv.cn/NewVideo/getLastVideoList4K?serviceId=cctv4k&cid=CHAL1558416868484111',
+  base: 'https://newcntv.qcloudcdn.com/asp/hls/4000/0303000a/3/default/',
+  referer: 'https://tv.cctv.com/4K/index.shtml'
+};
+function cntv4kCat(fc, sc) {
+  fc = String(fc || ''); sc = String(sc || '');
+  if (fc === '纪录片' || fc === '科教' || fc === '新闻') return '纪录片';
+  if (fc === '动画片' || fc === '青少') return '儿童动画';
+  if (fc === '综艺') return '综艺';
+  if (fc === '生活') return '其他';
+  if (fc === '特别节目') {
+    if (/综艺|音乐|戏曲/.test(sc)) return '综艺';
+    if (/科教|文化/.test(sc)) return '纪录片';
+    return '其他';
+  }
+  if (/古装|宫廷/.test(sc)) return '古装剧情';
+  if (/革命|战争|军旅|谍战/.test(sc)) return '军旅战争';
+  if (/都市|家庭|青春|爱情/.test(sc)) return '都市生活';
+  if (/年代|农村|现代|生活|剧情|励志/.test(sc)) return '年代岁月';
+  return '央视大剧';
+}
+async function scanCntv4k() {
+  const out = [];
+  for (let p = 1; p <= 6; p++) {
+    let body = '';
+    try {
+      const r = await fetch(CNTV4K.api + '&p=' + p + '&n=50&t=jsonp&cb=Callback',
+        { headers: { 'User-Agent': UA, Referer: CNTV4K.referer }, signal: AbortSignal.timeout(15000) });
+      body = await r.text();
+    } catch (e) { log('[sync] 4K 专区第 ' + p + ' 页失败: ' + e.message); break; }
+    const i = body.indexOf('('); const j = body.lastIndexOf(')');
+    let list = [];
+    try { list = (JSON.parse(i >= 0 && j > i ? body.slice(i + 1, j) : body).data || {}).list || []; } catch (e) { break; }
+    if (!list.length) break;
+    list.forEach((x) => {
+      const lv = x.last_video || {};
+      const name = String(x.title || '').replace(/^《/, '').replace(/》$/, '').replace(/4K$/, '').replace(/\s+/g, ' ').trim();
+      if (!name || !lv.guid) return;
+      out.push({
+        id: lv.guid, name: name, cat: cntv4kCat(x.fc, x.sc),
+        quality: '1080p', tag: '轮播', logo: x.image || '',
+        src: CNTV4K.base + lv.guid + '/4000.m3u8'
+      });
+    });
+    if (list.length < 50) break;
+    await sleep(200);
+  }
+  return out;
+}
+async function probe4k(url) {
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': UA, Referer: 'https://tv.cctv.com/' }, signal: AbortSignal.timeout(8000) });
+    if (r.status !== 200) return false;
+    return (await r.text()).indexOf('#EXTM3U') >= 0;
+  } catch (e) { return false; }
+}
+
 // 并发受限的 map，探测分辨率时用，避免一条条等超时
 async function mapLimit(arr, limit, fn) {
   const ret = new Array(arr.length);
@@ -425,12 +488,34 @@ async function runSync(opt) {
   });
   log('[sync] 新增可入库=' + newAdded.length + '（不达标剔除=' + lowQ + '，探测过分辨率=' + quals.filter((q) => q.height > 0).length + '）');
 
+  // ---- CNTV 4K 专区：云图目录覆盖不到，单独扫描并入新增 ----
+  try {
+    log('[sync] 扫描 CNTV 4K 专区…');
+    const k4 = await scanCntv4k();
+    const known = new Set([...blocks.map((b) => b.name), ...newAdded.map((a) => a.name), ...prev.added.map((a) => a.name)]);
+    const cand = k4.filter((x) => !known.has(x.name));
+    log('[sync] 4K 节目=' + k4.length + '，待验证=' + cand.length);
+    const okList = await mapLimit(cand, 6, async (x) => ((await probe4k(x.src)) ? x : null));
+    const good = okList.filter(Boolean);
+    good.forEach((x) => newAdded.push(x));
+    log('[sync] 4K 可用=' + good.length);
+  } catch (e) {
+    log('[sync] 4K 专区扫描失败: ' + e.message);
+  }
+
   // ---- 重核已有新增：源会随时间降质（上次 720p 这次可能变 480p/低码率），重新探测剔除 ----
   const keptPrev = [];
   let droppedPrev = 0;
   for (const a of prev.added) {
     if (!a || !a.id) continue;
     if (!(await waitIdle())) return { aborted: true, reason: 'busy' };
+    // 4K 专区条目是单流 media playlist、固定 1080p，走轻量 200 检查；
+    // 用 probeQuality 会因 ffmpeg 8s 超时被误判降质而剔除
+    if (String(a.src).indexOf('/asp/hls/4000/') >= 0) {
+      if (await probe4k(a.src)) keptPrev.push(a);
+      else { droppedPrev++; log('[sync] 4K 失效剔除 ' + a.name); }
+      continue;
+    }
     const q = await probeQuality(a.src);
     if (q.height >= MIN_HEIGHT && q.bitrate >= MIN_BITRATE) {
       keptPrev.push({ ...a, quality: qualityOf(q.height) });
